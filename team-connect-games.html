@@ -1,0 +1,1858 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:">
+<title>Team Connect Games</title>
+<style>
+/* =====================================================================
+   TEAM CONNECT GAMES: styles
+   Everything is sized in rem; the root size scales with the window so
+   the layout looks the same at 1280x720 and 1920x1080.
+   ===================================================================== */
+:root{
+  --bg:#fff6e9; --bg2:#ffe9cc; --panel:#ffffff; --ink:#1d1640; --ink2:#4a4170;
+  --line:#1d1640; --accent:#6c2bd9; --accent2:#ff4f8b; --teal:#00a39a; --sun:#ffb400;
+  --good:#11a650; --bad:#e23b3b; --amber:#f59e0b; --shadow:0 .35rem 0 var(--line);
+  --tile1:#ffd84d; --tile2:#7fe0d4; --tile3:#ffa3c4; --tile4:#b9a4ff;
+  --emoji:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji","Twemoji Mozilla",sans-serif;
+  --font:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --display:"Arial Rounded MT Bold","Segoe UI Black","Segoe UI",system-ui,Arial,sans-serif;
+  font-size:min(1.25vw,2.22vh);
+}
+html[data-theme="dark"]{
+  --bg:#141127; --bg2:#1f1a3d; --panel:#2a2450; --ink:#fdf8ff; --ink2:#cfc6f5;
+  --line:#000000; --accent:#a77bff; --accent2:#ff6fa3; --teal:#2fd3c6; --sun:#ffc93c;
+  --good:#2fd36b; --bad:#ff5a5a; --amber:#ffb020; --shadow:0 .35rem 0 #000;
+  --tile1:#8a6d00; --tile2:#0d6f68; --tile3:#9c2f58; --tile4:#4b3aa0;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:1.6rem;line-height:1.25;
+  background-image:radial-gradient(circle at 10% 15%,var(--bg2) 0 12rem,transparent 12.1rem),
+  radial-gradient(circle at 92% 90%,var(--bg2) 0 16rem,transparent 16.1rem);transition:background-color .3s,color .3s}
+button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
+.emoji{font-family:var(--emoji);font-style:normal;line-height:1}
+.hidden{display:none!important}
+
+/* ---------- generic buttons ---------- */
+.btn{white-space:nowrap;border:.22rem solid var(--line);background:var(--panel);color:var(--ink);border-radius:1rem;padding:.6rem 1.3rem;
+  font-weight:800;font-size:1.5rem;box-shadow:var(--shadow);transition:transform .08s,box-shadow .08s,background .2s;display:inline-flex;align-items:center;gap:.5rem;justify-content:center}
+.btn:hover{transform:translateY(-.1rem)}
+.btn:active{transform:translateY(.3rem);box-shadow:0 .05rem 0 var(--line)}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.pink{background:var(--accent2);color:#fff}
+.btn.teal{background:var(--teal);color:#fff}
+.btn.sun{background:var(--sun);color:#1d1640}
+.btn.good{background:var(--good);color:#fff}
+.btn.bad{background:var(--bad);color:#fff}
+.btn.big{font-size:2.4rem;padding:1rem 2.6rem;border-radius:1.4rem}
+.btn.small{font-size:1.1rem;padding:.35rem .8rem;border-radius:.7rem;box-shadow:0 .2rem 0 var(--line)}
+.btn.icon{width:3.4rem;height:3.4rem;padding:0;font-size:1.6rem;border-radius:.9rem}
+.btn:focus-visible{outline:.25rem solid var(--sun);outline-offset:.2rem}
+.btn.on{background:var(--sun);color:#1d1640}
+
+/* ---------- screens ---------- */
+#app{position:fixed;inset:0}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 3rem;
+  animation:fadeIn .35s ease}
+@keyframes fadeIn{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+@keyframes wiggle{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-.6rem)}40%,80%{transform:translateX(.6rem)}}
+
+/* top-right utility bar (always visible) */
+#utilbar{position:fixed;top:1rem;right:1rem;display:flex;gap:.6rem;z-index:50}
+body.ingame #utilbar{top:50%;right:1rem;flex-direction:column;transform:translateY(-50%)}
+
+/* ---------- home ---------- */
+.title{font-family:var(--display);font-weight:900;font-size:4.3rem;margin:0;letter-spacing:-.05rem;text-align:center;line-height:1}
+.title .t1{color:var(--accent)} .title .t2{color:var(--accent2)}
+.subtitle{font-size:1.7rem;color:var(--ink2);margin:.5rem 0 1.4rem;font-weight:600;text-align:center}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:1.4rem;width:100%;max-width:92rem}
+.card{border:.25rem solid var(--line);border-radius:1.6rem;padding:1.4rem 1.2rem 1.2rem;background:var(--panel);box-shadow:0 .5rem 0 var(--line);
+  text-align:center;cursor:pointer;transition:transform .15s;display:flex;flex-direction:column;align-items:center;gap:.5rem;position:relative}
+.card:hover{transform:translateY(-.4rem) rotate(-1deg)}
+.card .ic{font-size:4.4rem;height:5.2rem;display:flex;align-items:center;justify-content:center}
+.card:hover .ic{animation:wiggle .5s ease infinite}
+.card h3{margin:0;font-size:2rem;font-family:var(--display)}
+.card p{margin:0;font-size:1.2rem;color:var(--ink2);font-weight:600}
+.card .band{position:absolute;left:0;right:0;top:0;height:.9rem;border-radius:1.3rem 1.3rem 0 0}
+.homebtns{display:flex;gap:1.2rem;margin-top:1.6rem;flex-wrap:wrap;justify-content:center}
+
+/* ---------- modal ---------- */
+.modalwrap{position:fixed;inset:0;background:rgba(10,6,30,.55);display:flex;align-items:center;justify-content:center;z-index:80;animation:fadeIn .2s}
+.modal{background:var(--panel);border:.3rem solid var(--line);border-radius:1.8rem;box-shadow:0 .7rem 0 var(--line);padding:1.6rem 2.4rem;width:min(72rem,94vw);max-height:92vh;overflow:auto}
+.modal h2{margin:0 0 .6rem;font-family:var(--display);font-size:2.5rem}
+.row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin:.35rem 0 .8rem}
+.lbl{font-weight:800;font-size:1.35rem;margin:.5rem 0 .1rem;color:var(--ink2);text-transform:uppercase;letter-spacing:.06rem}
+.chip{border:.2rem solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);padding:.4rem 1rem;font-weight:800;font-size:1.35rem}
+.chip.on{background:var(--accent);color:#fff}
+.chip.dis{opacity:.4}
+input.txt,textarea.txt{font:inherit;font-size:1.5rem;padding:.5rem .8rem;border:.2rem solid var(--line);border-radius:.8rem;background:var(--bg);color:var(--ink)}
+textarea.txt{width:100%;height:7.5rem;resize:none}
+input.num{width:6rem;text-align:center}
+.modal .foot{display:flex;justify-content:space-between;align-items:center;margin-top:1.4rem;gap:1rem}
+.note{font-size:1.25rem;color:var(--ink2);font-weight:600}
+
+/* ---------- in-game HUD ---------- */
+#hud{position:fixed;top:0;left:0;right:0;height:6.4rem;display:flex;align-items:center;justify-content:space-between;padding:0 1.2rem;z-index:40;pointer-events:none}
+#hud > *{pointer-events:auto}
+#hudgame{display:flex;align-items:center;gap:.8rem;font-family:var(--display);font-size:2.2rem;font-weight:900;background:var(--panel);border:.22rem solid var(--line);border-radius:1rem;padding:.35rem 1rem;box-shadow:0 .25rem 0 var(--line)}
+#hudmid{font-size:1.7rem;font-weight:800;display:flex;gap:.8rem;align-items:center}
+#timerbox{display:flex;align-items:center;gap:.5rem;background:var(--panel);border:.25rem solid var(--line);border-radius:1.1rem;padding:.35rem .6rem;box-shadow:0 .3rem 0 var(--line)}
+#timer{font-family:var(--display);font-size:3rem;font-weight:900;min-width:8.5rem;text-align:center;font-variant-numeric:tabular-nums;border-radius:.7rem;padding:0 .4rem;transition:background .3s,color .3s}
+#timer.amber{background:var(--amber);color:#1d1640}
+#timer.red{background:var(--bad);color:#fff;animation:pulse 1s infinite}
+#timer.paused{opacity:.5}
+#timersub{font-size:1rem;font-weight:800;color:var(--ink2);text-align:center;line-height:1.1}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.pill{background:var(--panel);border:.2rem solid var(--line);border-radius:999px;padding:.3rem 1rem;font-weight:800;box-shadow:0 .2rem 0 var(--line)}
+.pill.last{background:var(--bad);color:#fff;animation:pulse 1s infinite}
+
+/* game stage sits under HUD */
+#stage{position:absolute;top:6.8rem;left:0;right:0;bottom:8.2rem;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 6rem 0 15.5rem}
+#controls{position:fixed;left:0;right:0;bottom:2.9rem;display:flex;justify-content:center;gap:1rem;z-index:41}
+
+/* scoreboard */
+#scoreboard{position:fixed;left:1rem;top:50%;transform:translateY(-50%);z-index:42;display:flex;gap:.5rem;flex-direction:column;width:14rem}
+#scoreboard .sb{background:var(--panel);border:.22rem solid var(--line);border-radius:1rem;padding:.5rem .7rem;box-shadow:0 .25rem 0 var(--line)}
+.sbteam{display:flex;align-items:center;gap:.5rem;font-weight:800;font-size:1.3rem;padding:.15rem .3rem;border-radius:.6rem;cursor:pointer;user-select:none}
+.sbteam:hover{background:var(--bg2)}
+.sbteam .k{background:var(--ink);color:var(--panel);border-radius:.4rem;font-size:1rem;padding:0 .4rem;min-width:1.5rem;text-align:center}
+.sbteam .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbteam .sc{font-family:var(--display);font-size:1.7rem;min-width:2.4rem;text-align:right}
+.sbteam.bump{animation:pop .5s}
+.sbaward{font-size:1.15rem;font-weight:800;color:#fff;background:var(--good);border-radius:.6rem;padding:.2rem .5rem;text-align:center;margin-bottom:.3rem;animation:pulse 1s infinite}
+.streak{font-weight:900;font-size:1.6rem;display:flex;align-items:center;gap:.4rem}
+
+/* key legend */
+#legend{position:fixed;left:50%;transform:translateX(-50%);bottom:.4rem;background:var(--panel);border:.15rem solid var(--line);border-radius:.8rem;padding:.2rem .9rem;z-index:45;font-size:1.05rem;font-weight:700;white-space:nowrap;max-width:calc(100vw - 2rem);overflow:hidden}
+#legend .lrow{display:flex;gap:1.1rem;justify-content:center}
+#legend kbd{font-size:.9rem;border-bottom-width:.2rem}
+#legend table{border-collapse:collapse}
+#legend td{padding:.12rem .4rem}
+kbd{display:inline-block;color:var(--ink);background:var(--bg);border:.15rem solid var(--line);border-bottom-width:.3rem;border-radius:.4rem;padding:0 .45rem;font-family:var(--font);font-weight:900;font-size:1.05rem;min-width:1.8rem;text-align:center}
+
+/* splash / transition / wrap */
+.splash{text-align:center;max-width:80rem}
+.splash .bigic{font-size:9rem;animation:pop .6s}
+.splash h1{font-family:var(--display);font-size:5rem;margin:.4rem 0 1rem}
+.rules{font-size:2.3rem;font-weight:700;line-height:1.35;margin:0 auto 2rem;max-width:70rem}
+.rules div{margin:.4rem 0}
+.count{font-family:var(--display);font-size:8rem;font-weight:900;color:var(--accent2);animation:pop .5s}
+.paused-ov{position:fixed;inset:0;background:rgba(10,6,30,.6);z-index:60;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;font-family:var(--display);font-size:6rem;font-weight:900}
+.paused-ov small{font-size:1.8rem;font-family:var(--font);margin-top:1rem}
+.final{display:grid;grid-template-columns:1fr;gap:.6rem;margin:.8rem auto 1.4rem;min-width:40rem}
+.final.two{grid-template-columns:1fr 1fr;min-width:60rem}
+.frow{display:flex;align-items:center;gap:1rem;background:var(--panel);border:.25rem solid var(--line);border-radius:1.1rem;padding:.4rem 1.2rem;font-size:1.9rem;font-weight:800;box-shadow:0 .3rem 0 var(--line);animation:pop .5s backwards}
+.frow .nm{flex:1;text-align:left}
+.frow .sc{font-family:var(--display);font-size:2.3rem}
+.frow.win{background:var(--sun);color:#1d1640}
+.stats{display:flex;gap:1.4rem;justify-content:center;margin:1rem 0 2rem}
+.stat{background:var(--panel);border:.25rem solid var(--line);border-radius:1.2rem;padding:1rem 1.8rem;box-shadow:0 .3rem 0 var(--line)}
+.stat b{display:block;font-family:var(--display);font-size:4rem;color:var(--accent)}
+.confetti{position:fixed;top:-3rem;font-size:2.4rem;z-index:30;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+/* answer banner shared by games */
+.answer{font-family:var(--display);font-size:4rem;font-weight:900;background:var(--sun);color:#1d1640;border:.3rem solid var(--line);border-radius:1.3rem;padding:.4rem 2rem;box-shadow:0 .4rem 0 var(--line);animation:pop .45s;text-align:center;max-width:90%}
+.hintbox{font-size:2rem;font-weight:800;color:var(--ink);background:var(--panel);border:.22rem dashed var(--ink2);border-radius:1rem;padding:.3rem 1.2rem;animation:pop .35s;margin-top:.6rem;text-align:center}
+.cat{font-size:2.1rem;font-weight:900;background:var(--accent);color:#fff;border-radius:999px;padding:.3rem 1.4rem;border:.22rem solid var(--line)}
+.ptsbadge{font-family:var(--display);font-weight:900;font-size:2.2rem;background:var(--accent2);color:#fff;border:.22rem solid var(--line);border-radius:1rem;padding:.2rem 1rem;min-width:9rem;text-align:center}
+.flash-good{animation:pop .5s}
+.msg{font-size:2.4rem;font-weight:900;margin:.4rem 0;text-align:center}
+.msg.good{color:var(--good)} .msg.bad{color:var(--bad)}
+
+/* ---------- Zoom Out ---------- */
+.zoomframe{width:26rem;height:26rem;border:.35rem solid var(--line);border-radius:2rem;overflow:hidden;background:#fff;box-shadow:0 .5rem 0 var(--line);position:relative}
+html[data-theme="dark"] .zoomframe{background:#f3efff}
+.zoomframe canvas{width:100%;height:100%;display:block}
+.zoomframe.frozen{outline:.5rem solid var(--sun);outline-offset:.2rem}
+.zoomwrap{display:flex;gap:2.5rem;align-items:center}
+.zside{width:22rem;display:flex;flex-direction:column;gap:1rem;align-items:center;justify-content:center;min-height:10rem}
+.zside .answer{font-size:2.8rem;max-width:100%;padding:.4rem 1rem}
+.zside .hintbox{font-size:1.7rem}
+.zside .msg{font-size:2rem}
+.meter{width:1.6rem;height:22rem;border:.22rem solid var(--line);border-radius:1rem;overflow:hidden;background:var(--bg2);position:relative}
+.meter i{position:absolute;bottom:0;left:0;right:0;background:var(--accent2);transition:height .2s linear}
+
+/* ---------- Emoji Decoder ---------- */
+.emojiseq{font-size:8rem;letter-spacing:.6rem;margin:1.6rem 0;text-align:center;line-height:1.15;animation:pop .5s}
+.roundbar{width:44rem;height:1.2rem;border:.2rem solid var(--line);border-radius:999px;overflow:hidden;background:var(--bg2);margin-top:.6rem}
+.roundbar i{display:block;height:100%;background:var(--teal);transition:width .25s linear}
+.roundbar.low i{background:var(--bad)}
+
+/* ---------- Higher or Lower ---------- */
+.hl{display:flex;gap:2.4rem;align-items:stretch;justify-content:center;width:100%}
+.hlcard{width:25rem;min-height:20rem;border:.3rem solid var(--line);border-radius:1.8rem;background:var(--panel);box-shadow:0 .5rem 0 var(--line);padding:1.4rem;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.5rem;animation:pop .4s}
+.hlcard .e{font-size:4.5rem}
+.hlcard .q{font-size:2rem;font-weight:900;line-height:1.15}
+.hlcard .v{font-family:var(--display);font-size:3.6rem;font-weight:900;color:var(--accent);font-variant-numeric:tabular-nums}
+.hlcard .u{font-size:1.6rem;font-weight:800;color:var(--ink2)}
+.hlcard .v.hid{color:var(--ink2)}
+.hlcard.right{border-color:var(--good);box-shadow:0 .5rem 0 var(--good)}
+.hlcard.wrong{border-color:var(--bad);box-shadow:0 .5rem 0 var(--bad);animation:shake .4s}
+.vs{align-self:center;font-family:var(--display);font-size:3rem;font-weight:900;background:var(--accent2);color:#fff;border:.25rem solid var(--line);border-radius:50%;width:6rem;height:6rem;display:flex;align-items:center;justify-content:center}
+.hlbtns{display:flex;flex-direction:column;gap:.8rem;align-self:center}
+.deckname{font-size:1.9rem;font-weight:900;margin-bottom:.8rem;background:var(--teal);color:#fff;border:.22rem solid var(--line);border-radius:999px;padding:.25rem 1.4rem}
+
+/* ---------- Odd One Out ---------- */
+.ootq{font-size:2.4rem;font-weight:900;margin-bottom:1rem}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:1.6rem;width:100%;max-width:96rem}
+.tile{border:.3rem solid var(--line);border-radius:1.6rem;min-height:13rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;padding:1rem;
+  font-size:2rem;font-weight:900;text-align:center;box-shadow:0 .45rem 0 var(--line);cursor:pointer;transition:transform .15s,opacity .3s,filter .3s;position:relative;color:var(--ink);line-height:1.1}
+.tile .e{font-size:4.4rem}
+.tile .n{position:absolute;top:.5rem;left:.7rem;font-size:1.3rem;background:var(--panel);border:.15rem solid var(--line);border-radius:.4rem;padding:0 .4rem}
+.tile:nth-child(1){background:var(--tile1)} .tile:nth-child(2){background:var(--tile2)} .tile:nth-child(3){background:var(--tile3)} .tile:nth-child(4){background:var(--tile4)}
+.tile:hover{transform:translateY(-.3rem)}
+.tile.picked{outline:.55rem solid var(--ink);outline-offset:.25rem;transform:translateY(-.4rem)}
+.tile.dim{opacity:.35;filter:grayscale(.7)}
+.tile.odd{animation:pop .5s;outline:.6rem solid var(--good);outline-offset:.25rem}
+.tile.elim{opacity:.35;filter:grayscale(1)}
+.tile.elim::after{content:"✖";position:absolute;font-size:6rem;color:var(--bad);opacity:.8}
+.why{font-size:2rem;font-weight:800;margin-top:1.6rem;background:var(--panel);border:.25rem solid var(--line);border-radius:1.2rem;padding:.7rem 1.6rem;box-shadow:0 .3rem 0 var(--line);text-align:center;animation:pop .4s;max-width:90rem}
+
+/* ---------- Draw It Back ---------- */
+.drawframe{width:26rem;height:26rem;border:.35rem solid var(--line);border-radius:2rem;background:#fffdf7;box-shadow:0 .5rem 0 var(--line);position:relative;overflow:hidden}
+.drawframe::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 1.9rem,#dfe9ff 1.9rem 2rem);opacity:.7}
+.drawframe svg{position:absolute;inset:0;width:100%;height:100%}
+.drawframe.frozen{outline:.5rem solid var(--sun);outline-offset:.2rem}
+.pen{position:absolute;font-size:3rem;transform:translate(-15%,-85%);pointer-events:none;transition:opacity .3s}
+
+.layout-row{display:flex;gap:2rem;align-items:center}
+#controls .btn.big{font-size:2rem;padding:.65rem 1.8rem}
+.home .screen{padding-top:4.8rem;padding-bottom:2.6rem}
+.splash.compact .bigic{font-size:5.5rem}
+.splash.compact h1{font-size:4rem;margin:.2rem 0 .6rem}
+.homebtns .btn.big{font-size:2.1rem;padding:.8rem 2.2rem}
+/* ---------- responsive tweaks ---------- */
+@media (max-aspect-ratio: 4/3){ .cards{grid-template-columns:repeat(3,1fr)} :root{font-size:min(1.6vw,2.2vh)} }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="utilbar"></div>
+<script>
+"use strict";
+/* =====================================================================
+   GAME CONTENT
+   Edit or add items in these arrays. The game logic is further down and
+   doesn't need touching. Each array has a short format note above it.
+   ===================================================================== */
+
+/* ---------------------------------------------------------------------
+   EMOJI_PUZZLES: Emoji Decoder
+   c: category: "movie" | "tv" | "song" | "phrase" | "aussie"
+   e: the emoji clue
+   a: the answer (titles only, never lyrics)
+   y: (optional) year, shown in the hint
+   h: (optional) extra hint text, shown alongside the first letters
+   d: difficulty 1 (easy) to 3 (hard), used to mix easy and hard puzzles
+   --------------------------------------------------------------------- */
+const EMOJI_PUZZLES = [
+  // ---- Movies ----
+  {c:"movie", e:"🦁👑", a:"The Lion King", y:1994, d:1},
+  {c:"movie", e:"❄️👸⛄", a:"Frozen", y:2013, d:1},
+  {c:"movie", e:"🦈🌊🏖️", a:"Jaws", y:1975, d:1},
+  {c:"movie", e:"🚢🧊💔", a:"Titanic", y:1997, d:1},
+  {c:"movie", e:"🦖🏝️🚙", a:"Jurassic Park", y:1993, d:1},
+  {c:"movie", e:"🔍🐠", a:"Finding Nemo", y:2003, d:1},
+  {c:"movie", e:"👽📞🏠", a:"E.T. the Extra-Terrestrial", y:1982, d:1},
+  {c:"movie", e:"🏠🎈👴", a:"Up", y:2009, d:1},
+  {c:"movie", e:"🧸🤠🚀", a:"Toy Story", y:1995, d:1},
+  {c:"movie", e:"👻🚫📞", a:"Ghostbusters", y:1984, d:2},
+  {c:"movie", e:"🔙🔮🚗", a:"Back to the Future", y:1985, d:2},
+  {c:"movie", e:"🐷🐑🐕", a:"Babe", y:1995, d:2},
+  {c:"movie", e:"😊🦶🐧", a:"Happy Feet", y:2006, d:2},
+  {c:"movie", e:"🍫🏭🎫", a:"Charlie and the Chocolate Factory", y:2005, d:2},
+  {c:"movie", e:"🧙‍♂️💍🌋", a:"The Lord of the Rings", y:2001, d:2},
+  {c:"movie", e:"💍💍💍💍⚰️", a:"Four Weddings and a Funeral", y:1994, d:3},
+  {c:"movie", e:"🐵🌍", a:"Planet of the Apes", y:1968, d:2},
+  {c:"movie", e:"🧜‍♀️🦀🎶", a:"The Little Mermaid", y:1989, d:1},
+  {c:"movie", e:"🐀👨‍🍳🇫🇷", a:"Ratatouille", y:2007, d:2},
+  {c:"movie", e:"🤖🌱🗑️", a:"WALL·E", y:2008, d:2},
+  {c:"movie", e:"🐼🥋", a:"Kung Fu Panda", y:2008, d:1},
+  {c:"movie", e:"👸🐸💋", a:"The Princess and the Frog", y:2009, d:2},
+  {c:"movie", e:"🌪️🏠👠", a:"The Wizard of Oz", y:1939, d:2},
+  {c:"movie", e:"🏠🧒🎄", a:"Home Alone", y:1990, d:1},
+  {c:"movie", e:"🧞🪔🐒", a:"Aladdin", y:1992, d:1},
+  {c:"movie", e:"❓🏋️🐉", a:"How to Train Your Dragon", y:2010, d:3},
+  {c:"movie", e:"🚗⚡🏁", a:"Cars", y:2006, d:1},
+  {c:"movie", e:"🍝🐕🐕", a:"Lady and the Tramp", y:1955, d:2},
+  {c:"movie", e:"1️⃣0️⃣1️⃣🐶", a:"101 Dalmatians", y:1961, d:1},
+  {c:"movie", e:"⚡👓🧹🦉", a:"Harry Potter and the Philosopher's Stone", y:2001, d:1},
+  {c:"movie", e:"🌊🛶🌺", a:"Moana", y:2016, d:1},
+  {c:"movie", e:"🦍🏙️✈️", a:"King Kong", y:1933, d:2},
+  {c:"movie", e:"🐊🤠🇦🇺", a:"Crocodile Dundee", y:1986, d:1},
+  {c:"movie", e:"🚗🔥🏜️😠", a:"Mad Max: Fury Road", y:2015, d:2},
+  {c:"movie", e:"🏠⚖️🇦🇺", a:"The Castle", y:1997, d:3, h:"\"Tell him he's dreamin'\""},
+  {c:"movie", e:"💒👰🎶🇦🇺", a:"Muriel's Wedding", y:1994, d:3},
+  {c:"movie", e:"💃🕺🏆🇦🇺", a:"Strictly Ballroom", y:1992, d:3},
+  {c:"movie", e:"🕺🎸👑", a:"Elvis", y:2022, d:2},
+  {c:"movie", e:"🏃‍♂️🍫📦", a:"Forrest Gump", y:1994, d:2},
+  {c:"movie", e:"😈👗👠", a:"The Devil Wears Prada", y:2006, d:2},
+  {c:"movie", e:"🐝🎬", a:"Bee Movie", y:2007, d:2},
+  {c:"movie", e:"🏴‍☠️🚢🏝️", a:"Pirates of the Caribbean", y:2003, d:2},
+  {c:"movie", e:"⭐⚔️🚀", a:"Star Wars", y:1977, d:1},
+  {c:"movie", e:"👨‍👩‍👧‍👦🦸‍♂️", a:"The Incredibles", y:2004, d:2},
+  {c:"movie", e:"🦊🐰🚓🏙️", a:"Zootopia", y:2016, d:2},
+  {c:"movie", e:"🐭👦🏠", a:"Stuart Little", y:1999, d:3},
+  {c:"movie", e:"🎩🍫🏭", a:"Wonka", y:2023, d:2},
+  {c:"movie", e:"👱‍♀️💗👠🏖️", a:"Barbie", y:2023, d:1},
+
+  // ---- TV shows ----
+  {c:"tv", e:"👨‍👩‍👧‍👦🟡🍩", a:"The Simpsons", y:1989, d:1},
+  {c:"tv", e:"🐕💙🏡🇦🇺", a:"Bluey", y:2018, d:1},
+  {c:"tv", e:"👑🇬🇧🎭", a:"The Crown", y:2016, d:2},
+  {c:"tv", e:"🧽🍍🌊", a:"SpongeBob SquarePants", y:1999, d:1},
+  {c:"tv", e:"☕🛋️👫👫👫", a:"Friends", y:1994, d:1},
+  {c:"tv", e:"🍳👨‍🍳🏆🇦🇺", a:"MasterChef Australia", y:2009, d:1},
+  {c:"tv", e:"🧱🏠🔨🇦🇺", a:"The Block", y:2003, d:2},
+  {c:"tv", e:"🏝️🔥🗳️", a:"Survivor", y:2000, d:2},
+  {c:"tv", e:"🏠➕✈️", a:"Home and Away", y:1988, d:2},
+  {c:"tv", e:"🏡👋🏡", a:"Neighbours", y:1985, d:2},
+  {c:"tv", e:"🙃🚲🧇", a:"Stranger Things", y:2016, d:2},
+  {c:"tv", e:"🏢📋☕😐", a:"The Office", y:2001, d:2},
+  {c:"tv", e:"🇬🇧🎂⛺🏆", a:"The Great British Bake Off", y:2010, d:2},
+  {c:"tv", e:"🩺❓🕰️📦", a:"Doctor Who", y:1963, d:2},
+  {c:"tv", e:"🦕🏠👨‍👩‍👧", a:"The Flintstones", y:1960, d:3},
+  {c:"tv", e:"🐸🐷🎭", a:"The Muppet Show", y:1976, d:2},
+  {c:"tv", e:"🏄🚨🏖️🇦🇺", a:"Bondi Rescue", y:2006, d:2},
+  {c:"tv", e:"💃🕺⭐", a:"Dancing with the Stars", y:2004, d:2},
+  {c:"tv", e:"💅👩‍👧🇦🇺", a:"Kath & Kim", y:2002, d:3, h:"\"Noice, different, unusual\""},
+  {c:"tv", e:"🚀⭐🖖", a:"Star Trek", y:1966, d:1},
+  {c:"tv", e:"📺🧸🎵🇦🇺", a:"Play School", y:1966, d:3},
+  {c:"tv", e:"😮🏃🌍🏁", a:"The Amazing Race", y:2001, d:2},
+  {c:"tv", e:"🐉👑🪑", a:"Game of Thrones", y:2011, d:2},
+  {c:"tv", e:"🌻👨‍🌾📺🇦🇺", a:"Gardening Australia", y:1990, d:2},
+
+  // ---- Songs (titles only) ----
+  {c:"song", e:"💜🌧️", a:"Purple Rain", y:1984, d:1},
+  {c:"song", e:"⬇️🌏🇦🇺", a:"Down Under", y:1981, d:1},
+  {c:"song", e:"👁️🐯", a:"Eye of the Tiger", y:1982, d:1},
+  {c:"song", e:"➡️☀️", a:"Here Comes the Sun", y:1969, d:2},
+  {c:"song", e:"🍓🌾♾️", a:"Strawberry Fields Forever", y:1967, d:2},
+  {c:"song", e:"🟡🚢", a:"Yellow Submarine", y:1966, d:1},
+  {c:"song", e:"📍⬆️🌈", a:"Over the Rainbow", y:1939, d:2},
+  {c:"song", e:"👍⚽🔥", a:"Great Balls of Fire", y:1957, d:3},
+  {c:"song", e:"💃👑", a:"Dancing Queen", y:1976, d:1},
+  {c:"song", e:"🎤☔", a:"Singin' in the Rain", y:1952, d:2, h:"Famous from a 1952 film musical"},
+  {c:"song", e:"🧊🧊👶", a:"Ice Ice Baby", y:1990, d:1},
+  {c:"song", e:"🏄🇺🇸", a:"Surfin' U.S.A.", y:1963, d:2},
+  {c:"song", e:"⚡😲", a:"Thunderstruck", y:1990, d:2},
+  {c:"song", e:"🚶☀️", a:"Walking on Sunshine", y:1983, d:1},
+  {c:"song", e:"🏨🌵🌅", a:"Hotel California", y:1976, d:2},
+  {c:"song", e:"⬆️🏙️🕺", a:"Uptown Funk", y:2014, d:2},
+  {c:"song", e:"👎💕", a:"Bad Romance", y:2009, d:2},
+  {c:"song", e:"💧🚽", a:"Waterloo", y:1974, d:2},
+  {c:"song", e:"👉🗣️🎤🇦🇺", a:"You're the Voice", y:1986, d:3},
+  {c:"song", e:"👍⬇️🌏🏞️", a:"Great Southern Land", y:1982, d:3},
+  {c:"song", e:"💃🌑", a:"Dancing in the Dark", y:1984, d:2},
+  {c:"song", e:"🤘🦞", a:"Rock Lobster", y:1978, d:2},
+  {c:"song", e:"🍬🍬", a:"Sugar, Sugar", y:1969, d:2},
+  {c:"song", e:"9️⃣9️⃣🔴🎈", a:"99 Red Balloons", y:1984, d:2},
+  {c:"song", e:"☔🎤👩", a:"Umbrella", y:2007, d:1},
+  {c:"song", e:"👃🧒👻", a:"Smells Like Teen Spirit", y:1991, d:3},
+  {c:"song", e:"🟡⭐🌌", a:"Yellow", y:2000, d:2},
+  {c:"song", e:"😈🧔", a:"Bad Guy", y:2019, d:2},
+  {c:"song", e:"🎆🎆", a:"Firework", y:2010, d:1},
+  {c:"song", e:"🙈💡", a:"Blinding Lights", y:2019, d:2},
+  {c:"song", e:"👴🏘️🛣️🐴", a:"Old Town Road", y:2018, d:2},
+  {c:"song", e:"1️⃣💃💃💍", a:"Single Ladies", y:2008, d:2},
+  {c:"song", e:"🌀🔄💃🇦🇺", a:"Spinning Around", y:2000, d:2},
+  {c:"song", e:"💔📄🇦🇺", a:"Torn", y:1997, d:3},
+  {c:"song", e:"🎄🎁❤️🎅", a:"All I Want for Christmas Is You", y:1994, d:2},
+  {c:"song", e:"🌍👥🤝", a:"We Are the World", y:1985, d:3},
+
+  // ---- Famous phrases & sayings ----
+  {c:"phrase", e:"🌧️🐱🐶", a:"Raining cats and dogs", d:1},
+  {c:"phrase", e:"🍰🧩", a:"Piece of cake", d:1},
+  {c:"phrase", e:"🐘🛋️🚪", a:"The elephant in the room", d:1},
+  {c:"phrase", e:"🔨🧊", a:"Break the ice", d:1},
+  {c:"phrase", e:"🐱➡️👜", a:"Let the cat out of the bag", d:2},
+  {c:"phrase", e:"🍎👁️", a:"Apple of my eye", d:2},
+  {c:"phrase", e:"1️⃣💙🌕", a:"Once in a blue moon", d:2},
+  {c:"phrase", e:"⏰➡️💰", a:"Time is money", d:1},
+  {c:"phrase", e:"➡️🐴👄", a:"Straight from the horse's mouth", d:3},
+  {c:"phrase", e:"💥🦵", a:"Break a leg", d:2},
+  {c:"phrase", e:"⬇️🌦️", a:"Under the weather", d:2},
+  {c:"phrase", e:"💡🔚🚇", a:"Light at the end of the tunnel", d:2},
+  {c:"phrase", e:"🚫🥚🥚1️⃣🧺", a:"Don't put all your eggs in one basket", d:2},
+  {c:"phrase", e:"➕🐟🌊", a:"Plenty more fish in the sea", d:2},
+  {c:"phrase", e:"✋🐴🐴", a:"Hold your horses", d:2},
+  {c:"phrase", e:"☁️🥈✨", a:"Every cloud has a silver lining", d:3},
+  {c:"phrase", e:"⏰🐦🐛", a:"The early bird catches the worm", d:2},
+  {c:"phrase", e:"👊🌾", a:"Hit the hay", d:3},
+  {c:"phrase", e:"😎🥒", a:"Cool as a cucumber", d:1},
+  {c:"phrase", e:"🐷✈️", a:"When pigs fly", d:1},
+  {c:"phrase", e:"☁️9️⃣", a:"On cloud nine", d:1},
+  {c:"phrase", e:"🐝🐝💼", a:"Busy as a bee", d:1},
+  {c:"phrase", e:"🐛📚", a:"Bookworm", d:1},
+  {c:"phrase", e:"🎂✋😋", a:"Have your cake and eat it too", d:2},
+  {c:"phrase", e:"🧂🤕", a:"Rub salt in the wound", d:3},
+  {c:"phrase", e:"🐦✋2️⃣🌳", a:"A bird in the hand is worth two in the bush", d:3},
+  {c:"phrase", e:"🍏🍊", a:"Apples and oranges", d:2},
+  {c:"phrase", e:"🙊🐵", a:"Monkey business", d:2},
+
+  // ---- Aussie icons ----
+  {c:"aussie", e:"🦐🔥🍖", a:"Shrimp on the barbie", d:1},
+  {c:"aussie", e:"🎭⛵🏛️", a:"Sydney Opera House", d:1},
+  {c:"aussie", e:"⚽👩🦘", a:"The Matildas", d:2},
+  {c:"aussie", e:"🥧🍅", a:"Meat pie with sauce", d:1},
+  {c:"aussie", e:"🍞✨🌈", a:"Fairy bread", d:1},
+  {c:"aussie", e:"🗳️🌭", a:"Democracy sausage", d:2},
+  {c:"aussie", e:"🐨⬇️😱", a:"Drop bear", d:2},
+  {c:"aussie", e:"🐎🏆🌸🇦🇺", a:"Melbourne Cup", d:2, h:"The race that stops a nation"},
+  {c:"aussie", e:"🍫☕🥤", a:"Tim Tam Slam", d:2},
+  {c:"aussie", e:"🍰🥝🍓☁️", a:"Pavlova", d:1},
+  {c:"aussie", e:"🍰🍫🥥", a:"Lamington", d:1},
+  {c:"aussie", e:"🍞🖤😋", a:"Vegemite toast", d:1},
+  {c:"aussie", e:"🏄🌊🏖️", a:"Bondi Beach", d:1},
+  {c:"aussie", e:"🔴⛰️🌅", a:"Uluru", d:1},
+  {c:"aussie", e:"🐠🌊🧱", a:"Great Barrier Reef", d:1},
+  {c:"aussie", e:"🐊🤠💚", a:"Steve Irwin", d:2, h:"\"Crikey!\""},
+  {c:"aussie", e:"👋🦟", a:"Aussie salute", d:2},
+  {c:"aussie", e:"⬆️🍌", a:"The Big Banana", d:1},
+  {c:"aussie", e:"🌈🦜", a:"Rainbow lorikeet", d:1},
+  {c:"aussie", e:"🧢💚🏏", a:"Baggy green", d:3},
+  {c:"aussie", e:"🐦😂🌳", a:"Kookaburra", d:1},
+  {c:"aussie", e:"👕☀️🔄", a:"Hills Hoist", d:3},
+  {c:"aussie", e:"☕⬜", a:"Flat white", d:2},
+  {c:"aussie", e:"🐔🧂🍟", a:"Chicken salt", d:2},
+  {c:"aussie", e:"🔨🌭🏪", a:"Bunnings snag", d:2},
+  {c:"aussie", e:"🌉🧗", a:"Sydney Harbour Bridge climb", d:2},
+  {c:"aussie", e:"🏉🏆🎆", a:"AFL Grand Final", d:2},
+  {c:"aussie", e:"🍍⬆️", a:"The Big Pineapple", d:2},
+  {c:"aussie", e:"🦘🚸🛣️", a:"Kangaroo crossing sign", d:2},
+];
+
+/* ---------------------------------------------------------------------
+   ZOOM_ITEMS: Zoom Out
+   e: a single emoji (drawn big on a canvas, then zoomed into a random detail)
+   a: the answer
+   Pick emoji that look abstract up close but are obvious zoomed out.
+   --------------------------------------------------------------------- */
+const ZOOM_ITEMS = [
+  {e:"🍍", a:"Pineapple"}, {e:"🦔", a:"Hedgehog"}, {e:"🍓", a:"Strawberry"}, {e:"🥝", a:"Kiwi fruit"},
+  {e:"🌻", a:"Sunflower"}, {e:"🐝", a:"Bee"}, {e:"🦓", a:"Zebra"}, {e:"🐯", a:"Tiger"},
+  {e:"🏀", a:"Basketball"}, {e:"⚽", a:"Soccer ball"}, {e:"🎾", a:"Tennis ball"}, {e:"🍕", a:"Pizza"},
+  {e:"🌽", a:"Corn"}, {e:"🥥", a:"Coconut"}, {e:"🍉", a:"Watermelon"}, {e:"🦒", a:"Giraffe"},
+  {e:"🐢", a:"Turtle"}, {e:"🦜", a:"Parrot"}, {e:"🦚", a:"Peacock"}, {e:"🐙", a:"Octopus"},
+  {e:"🦀", a:"Crab"}, {e:"🦩", a:"Flamingo"}, {e:"🌵", a:"Cactus"}, {e:"🍄", a:"Mushroom"},
+  {e:"🧀", a:"Cheese"}, {e:"🍩", a:"Doughnut"}, {e:"🧁", a:"Cupcake"}, {e:"🍔", a:"Burger"},
+  {e:"🌮", a:"Taco"}, {e:"🥐", a:"Croissant"}, {e:"🥨", a:"Pretzel"}, {e:"🍪", a:"Cookie"},
+  {e:"🎸", a:"Guitar"}, {e:"🎻", a:"Violin"}, {e:"🥁", a:"Drum"}, {e:"🚲", a:"Bicycle"},
+  {e:"🚂", a:"Steam train"}, {e:"🚁", a:"Helicopter"}, {e:"⛵", a:"Sailboat"}, {e:"🎈", a:"Balloon"},
+  {e:"🧸", a:"Teddy bear"}, {e:"🎡", a:"Ferris wheel"}, {e:"🏰", a:"Castle"}, {e:"🗽", a:"Statue of Liberty"},
+  {e:"🌈", a:"Rainbow"}, {e:"🌋", a:"Volcano"}, {e:"🐨", a:"Koala"}, {e:"🦘", a:"Kangaroo"},
+  {e:"🦈", a:"Shark"}, {e:"🐧", a:"Penguin"}, {e:"🦉", a:"Owl"}, {e:"🐞", a:"Ladybird"},
+  {e:"🦋", a:"Butterfly"}, {e:"🐌", a:"Snail"}, {e:"🐳", a:"Whale"}, {e:"🥦", a:"Broccoli"},
+  {e:"🍋", a:"Lemon"}, {e:"🍒", a:"Cherries"}, {e:"🍇", a:"Grapes"}, {e:"🧲", a:"Magnet"},
+  {e:"🔑", a:"Key"}, {e:"💡", a:"Light bulb"}, {e:"⏰", a:"Alarm clock"}, {e:"📷", a:"Camera"},
+  {e:"🔭", a:"Telescope"}, {e:"🧭", a:"Compass"}, {e:"🌍", a:"Globe"}, {e:"🦖", a:"T. rex"},
+  {e:"🦄", a:"Unicorn"}, {e:"🐊", a:"Crocodile"}, {e:"🦞", a:"Lobster"}, {e:"🧩", a:"Jigsaw piece"},
+  {e:"🎲", a:"Dice"}, {e:"🧶", a:"Ball of yarn"}, {e:"☂️", a:"Umbrella"}, {e:"🍿", a:"Popcorn"},
+  {e:"🍣", a:"Sushi"}, {e:"🥟", a:"Dumpling"}, {e:"🍦", a:"Soft serve"}, {e:"🥕", a:"Carrot"},
+  {e:"🐸", a:"Frog"}, {e:"🦊", a:"Fox"}, {e:"🐼", a:"Panda"}, {e:"🦁", a:"Lion"},
+];
+
+/* ---------------------------------------------------------------------
+   ODD_ONE_OUT: Odd One Out
+   t: four tiles, each "emoji|Label"
+   o: index (0-3) of the odd one out
+   w: one-line explanation of what links the OTHER three
+   --------------------------------------------------------------------- */
+const ODD_ONE_OUT = [
+  {t:["🦘|Kangaroo","🐨|Koala","🐾|Wombat","🦆|Platypus"], o:3, w:"Kangaroos, koalas and wombats are marsupials. The platypus lays eggs."},
+  {t:["☿️|Mercury","♀️|Venus","🔴|Mars","🌙|The Moon"], o:3, w:"Mercury, Venus and Mars are planets. The Moon is a moon."},
+  {t:["🍅|Tomato","🥒|Cucumber","🎃|Pumpkin","🥕|Carrot"], o:3, w:"Botanically, tomatoes, cucumbers and pumpkins are fruits (they hold seeds). A carrot is a root."},
+  {t:["🐬|Dolphin","🐋|Whale","🌊|Seal","🦈|Shark"], o:3, w:"Dolphins, whales and seals are mammals. A shark is a fish."},
+  {t:["🇪🇸|Spain","🇲🇽|Mexico","🇦🇷|Argentina","🇧🇷|Brazil"], o:3, w:"Spanish is the main language in the other three. Brazil speaks Portuguese."},
+  {t:["🎻|Violin","🎻|Cello","🎼|Harp","🎺|Trumpet"], o:3, w:"Violin, cello and harp are string instruments. The trumpet is brass."},
+  {t:["🐍|Python","🐍|Cobra","🐍|Boa","🦎|Gecko"], o:3, w:"Python, cobra and boa are snakes. A gecko is a lizard."},
+  {t:["⬛|Square","▬|Rectangle","🔷|Rhombus","🔺|Triangle"], o:3, w:"Squares, rectangles and rhombuses have four sides. A triangle has three."},
+  {t:["🍋|Lemon","🟢|Lime","🍊|Orange","🍌|Banana"], o:3, w:"Lemons, limes and oranges are citrus fruits."},
+  {t:["🌉|Sydney","🚋|Melbourne","☀️|Brisbane","🏛️|Canberra"], o:3, w:"Sydney, Melbourne and Brisbane are coastal state capitals. Canberra is inland and isn't a state capital."},
+  {t:["🐧|Penguin","🐦|Dodo","🐦|Ostrich","🦅|Eagle"], o:3, w:"Penguins, dodos and ostriches are (or were) flightless. Eagles can fly."},
+  {t:["🏔️|Everest","🏔️|K2","🏔️|Kangchenjunga","🌋|Kilimanjaro"], o:3, w:"Everest, K2 and Kangchenjunga are in Asia's great ranges. Kilimanjaro is in Africa."},
+  {t:["🏏|Cricket ball","🎾|Tennis ball","⛳|Golf ball","🏉|Rugby ball"], o:3, w:"Cricket, tennis and golf balls are round. A rugby ball is oval."},
+  {t:["🦁|Lion","🐯|Tiger","🐆|Leopard","🐕|Hyena"], o:3, w:"Lions, tigers and leopards are big cats. Hyenas aren't cats at all."},
+  {t:["⚙️|Iron","🟠|Copper","🟡|Gold","🥉|Bronze"], o:3, w:"Iron, copper and gold are chemical elements. Bronze is an alloy (a metal mix)."},
+  {t:["🌳|Oak","🍁|Maple","🌳|Birch","🌲|Pine"], o:3, w:"Oak, maple and birch are deciduous (they drop their leaves). Pine is an evergreen conifer."},
+  {t:["📅|January","📅|March","📅|May","📅|June"], o:3, w:"January, March and May have 31 days. June has 30."},
+  {t:["2️⃣|Two","3️⃣|Three","5️⃣|Five","9️⃣|Nine"], o:3, w:"2, 3 and 5 are prime numbers. 9 is 3 × 3."},
+  {t:["🧀|Cheddar","🧀|Brie","🧀|Mozzarella","⬜|Tofu"], o:3, w:"Cheddar, brie and mozzarella are made from milk. Tofu is made from soybeans."},
+  {t:["🐝|Bee","🦋|Butterfly","🐞|Beetle","🦇|Bat"], o:3, w:"Bees, butterflies and beetles are insects. A bat is a mammal."},
+  {t:["🪐|Saturn","🟠|Jupiter","🔵|Neptune","🔴|Mars"], o:3, w:"Saturn, Jupiter and Neptune are giant planets. Mars is small and rocky."},
+  {t:["🖼️|Mona Lisa","🌌|The Starry Night","😱|The Scream","🗿|The Thinker"], o:3, w:"The other three are paintings. The Thinker is a sculpture."},
+  {t:["🗼|Tokyo","🏯|Beijing","🏙️|Seoul","🌆|Shanghai"], o:3, w:"Tokyo, Beijing and Seoul are capital cities. Shanghai isn't."},
+  {t:["⛵|Auckland","🏛️|Wellington","🌸|Christchurch","⛰️|Hobart"], o:3, w:"Auckland, Wellington and Christchurch are in New Zealand. Hobart is in Tasmania."},
+  {t:["⬡|Hexagon","🛑|Octagon","⬠|Pentagon","⭕|Circle"], o:3, w:"Hexagons, octagons and pentagons have straight sides. A circle has none."},
+  {t:["🎤|Soprano","🎤|Alto","🎤|Tenor","🎹|Piano"], o:3, w:"Soprano, alto and tenor are singing voices. The piano is an instrument."},
+  {t:["🎾|Tennis","🏸|Badminton","🟢|Squash","⛳|Golf"], o:3, w:"Tennis, badminton and squash are racquet sports."},
+  {t:["🐊|Crocodile","🐢|Turtle","🐍|Snake","🐸|Frog"], o:3, w:"Crocodiles, turtles and snakes are reptiles. Frogs are amphibians."},
+  {t:["🦅|Eagle","🕊️|Albatross","🐦|Birdie","👻|Bogey"], o:3, w:"In golf, eagle, albatross and birdie are scores under par. A bogey is over par."},
+  {t:["🎼|Mozart","🎼|Beethoven","🎼|Bach","🎨|Picasso"], o:3, w:"Mozart, Beethoven and Bach were composers. Picasso was a painter."},
+  {t:["🎺|Trumpet","🎺|Trombone","📯|Tuba","🎷|Saxophone"], o:3, w:"Trumpet, trombone and tuba are brass instruments. The sax is made of brass but is a woodwind (it uses a reed)."},
+  {t:["💧|Water","🧊|Ice","♨️|Steam","🧂|Salt"], o:3, w:"Water, ice and steam are all H₂O."},
+  {t:["🌡️|Celsius","🌡️|Fahrenheit","🌡️|Kelvin","🔊|Decibel"], o:3, w:"Celsius, Fahrenheit and Kelvin measure temperature. Decibels measure sound."},
+  {t:["🏝️|Tasmania","🏝️|K'gari (Fraser Island)","🦘|Kangaroo Island","🔴|Uluru"], o:3, w:"Tasmania, K'gari and Kangaroo Island are islands. Uluru is in the middle of the desert."},
+  {t:["🌊|Brisbane River","🚣|Yarra","🛶|Murray","🇬🇧|Thames"], o:3, w:"The Brisbane, Yarra and Murray are Australian rivers. The Thames is in England."},
+  {t:["🍝|Spaghetti","🍝|Penne","🌀|Fusilli","🍚|Basmati"], o:3, w:"Spaghetti, penne and fusilli are pasta. Basmati is rice."},
+  {t:["♟️|Chess","⚫|Draughts","⚪|Go","🎲|Monopoly"], o:3, w:"Chess, draughts and Go are pure strategy. Monopoly uses dice."},
+  {t:["🎲|Snakes & Ladders","🎲|Ludo","🎩|Monopoly","♟️|Chess"], o:3, w:"Snakes & Ladders, Ludo and Monopoly all use dice. Chess doesn't."},
+  {t:["🎈|Hydrogen","🎈|Helium","💨|Oxygen","💧|Water"], o:3, w:"Hydrogen, helium and oxygen are elements. Water is a compound."},
+  {t:["🌍|Earth","💨|Air","💧|Water","⛰️|Stone"], o:3, w:"Earth, air and water are classical elements (along with fire)."},
+  {t:["⚖️|Kilogram","⚖️|Gram","🚛|Tonne","🥛|Litre"], o:3, w:"Kilograms, grams and tonnes measure mass. Litres measure volume."},
+  {t:["🌹|Rose","🌷|Tulip","🌼|Daisy","🌿|Fern"], o:3, w:"Roses, tulips and daisies flower. Ferns never flower."},
+  {t:["🎱|Snooker","🎱|Pool","🎱|Billiards","🎯|Darts"], o:3, w:"Snooker, pool and billiards are played on a table with a cue."},
+  {t:["📅|2016","📅|2020","📅|2024","📅|2022"], o:3, w:"2016, 2020 and 2024 are leap years."},
+  {t:["🔢|16","🔢|25","🔢|36","🔢|48"], o:3, w:"16, 25 and 36 are square numbers (4², 5², 6²)."},
+  {t:["🔢|7","🔢|14","🔢|21","🔢|26"], o:3, w:"7, 14 and 21 are multiples of 7."},
+  {t:["🗼|Paris","🏛️|Rome","💃|Madrid","⚽|Barcelona"], o:3, w:"Paris, Rome and Madrid are capital cities. Barcelona isn't."},
+  {t:["📚|Hermione","🧹|Ron","⚡|Harry","💍|Frodo"], o:3, w:"Hermione, Ron and Harry are from Harry Potter. Frodo is from The Lord of the Rings."},
+  {t:["🤠|Woody","🚀|Buzz","🦖|Rex","🟢|Shrek"], o:3, w:"Woody, Buzz and Rex are Toy Story characters."},
+  {t:["❄️|Elsa","🧜‍♀️|Ariel","🌊|Moana","💗|Barbie"], o:3, w:"Elsa, Ariel and Moana are Disney characters. Barbie is a Mattel doll."},
+  {t:["⛵|James Cook","⛵|Matthew Flinders","⛵|Abel Tasman","🚀|Neil Armstrong"], o:3, w:"Cook, Flinders and Tasman explored by sea. Armstrong went to the Moon."},
+  {t:["🦉|Owl","🦇|Bat","🐾|Possum","🐦|Magpie"], o:3, w:"Owls, bats and possums are nocturnal. Magpies are out during the day (and swooping in spring)."},
+  {t:["🐼|Giant panda","❄️|Polar bear","🐻|Grizzly","🐨|Koala"], o:3, w:"Pandas, polar bears and grizzlies are bears. A koala is a marsupial, not a bear."},
+  {t:["⏱️|Minute","⏰|Hour","📅|Day","📏|Metre"], o:3, w:"Minutes, hours and days measure time. A metre measures length."},
+  {t:["☁️|Cumulus","🌫️|Stratus","☁️|Cirrus","🌊|Tsunami"], o:3, w:"Cumulus, stratus and cirrus are types of cloud."},
+  {t:["⬆️|North","⬇️|South","➡️|East","🔝|Up"], o:3, w:"North, south and east are compass points."},
+  {t:["🚲|Bicycle","🚲|Tricycle","🎪|Unicycle","🛹|Skateboard"], o:3, w:"Bicycles, tricycles and unicycles have pedals."},
+  {t:["❤️|Ruby","💚|Emerald","💙|Sapphire","🤍|Pearl"], o:3, w:"Ruby, emerald and sapphire are mineral gemstones. Pearls grow inside oysters."},
+  {t:["🥭|Mango","🍍|Pineapple","🧡|Papaya","🍎|Apple"], o:3, w:"Mango, pineapple and papaya are tropical fruits."},
+  {t:["🎭|Shakespeare","📖|Dickens","✒️|Jane Austen","🎨|Leonardo da Vinci"], o:3, w:"Shakespeare, Dickens and Austen were writers. Da Vinci was mainly a painter and inventor."},
+  {t:["🏔️|Mount Everest","🏜️|Sahara","🌳|Amazon","🔱|Atlantis"], o:3, w:"Everest, the Sahara and the Amazon are real places. Atlantis is a myth."},
+  {t:["⚡|Zeus","🔱|Poseidon","☀️|Apollo","🔨|Thor"], o:3, w:"Zeus, Poseidon and Apollo are Greek gods. Thor is Norse."},
+  {t:["🔤|Scrabble","🔠|Boggle","🍌|Bananagrams","🧱|Jenga"], o:3, w:"Scrabble, Boggle and Bananagrams are word games."},
+  {t:["🌸|Haiku","📜|Sonnet","😄|Limerick","💃|Waltz"], o:3, w:"Haiku, sonnets and limericks are kinds of poem. The waltz is a dance."},
+  {t:["💃|Tango","💃|Salsa","🕺|Foxtrot","🦢|Origami"], o:3, w:"Tango, salsa and foxtrot are dances. Origami is paper folding."},
+  {t:["🥉|Bronze","🎺|Brass","🔩|Steel","🟠|Copper"], o:3, w:"Bronze, brass and steel are alloys. Copper is a pure element."},
+  {t:["🌺|Waratah","🌿|Kangaroo paw","🌸|Sturt's desert pea","🌷|Tulip"], o:3, w:"Waratahs, kangaroo paws and Sturt's desert peas are native Australian wildflowers."},
+  {t:["🌳|Eucalyptus","💛|Wattle","🌾|Banksia","🍁|Maple"], o:3, w:"Eucalyptus, wattle and banksia are native to Australia."},
+  {t:["🌊|Atlantic","🌊|Pacific","🌊|Indian","⛵|Mediterranean"], o:3, w:"The Atlantic, Pacific and Indian are oceans. The Mediterranean is a sea."},
+  {t:["🏜️|Gobi","🐪|Sahara","🦎|Simpson","🌳|Amazon"], o:3, w:"The Gobi, Sahara and Simpson are deserts. The Amazon is a rainforest."},
+  {t:["🍰|Lamington","☁️|Pavlova","🍪|Anzac biscuit","🥐|Croissant"], o:3, w:"Lamingtons, pavlova and Anzac biscuits are Aussie and Kiwi classics. The croissant is French."},
+  {t:["🐕|Bluey","🐕|Bingo","🐕|Bandit","🐷|Peppa"], o:3, w:"Bluey, Bingo and Bandit are the Heeler family. Peppa is from a different show."},
+  {t:["🏏|Cricket","⚾|Baseball","🥎|Softball","🏑|Hockey"], o:3, w:"In cricket, baseball and softball you bat at a pitched ball."},
+  {t:["📦|Microwave","❄️|Fridge","🍞|Toaster","🛋️|Sofa"], o:3, w:"Microwaves, fridges and toasters are electrical appliances."},
+  {t:["☿️|Mercury","♀️|Venus","🔴|Mars","🌍|Earth"], o:3, w:"Mercury, Venus and Mars are named after Roman gods. Earth isn't."},
+  {t:["🕷️|Spider","🦂|Scorpion","🔴|Tick","🐜|Ant"], o:3, w:"Spiders, scorpions and ticks are arachnids (eight legs). Ants are insects (six legs)."},
+  {t:["⭐|Starfish","🌊|Jellyfish","🐙|Octopus","🐟|Goldfish"], o:3, w:"Despite the names, starfish, jellyfish and octopuses aren't fish. A goldfish is."},
+  {t:["🌰|Almond","🥜|Cashew","🌰|Walnut","🥜|Peanut"], o:3, w:"Almonds, cashews and walnuts grow on trees. Peanuts are legumes that grow underground."},
+  {t:["🐴|Seahorse","🐠|Clownfish","🦈|Shark","🐬|Dolphin"], o:3, w:"Seahorses, clownfish and sharks are fish. Dolphins are mammals."},
+  {t:["👓|Glasses","🔭|Telescope","🔍|Magnifying glass","📢|Megaphone"], o:3, w:"Glasses, telescopes and magnifying glasses help you see. A megaphone helps you be heard."},
+  {t:["🎾|Wimbledon","🎾|US Open","🎾|Australian Open","⛳|The Masters"], o:3, w:"Wimbledon, the US Open and the Australian Open are tennis Grand Slams. The Masters is golf."},
+  {t:["💀|Hamlet","👑|Macbeth","💕|Romeo and Juliet","🥣|Oliver Twist"], o:3, w:"Hamlet, Macbeth and Romeo and Juliet are by Shakespeare. Oliver Twist is by Dickens."},
+  {t:["☀️|The Sun","✨|Sirius","⭐|Polaris","🌙|The Moon"], o:3, w:"The Sun, Sirius and Polaris are stars."},
+  {t:["⚡|Pikachu","🍄|Mario","💨|Sonic","🐭|Mickey Mouse"], o:3, w:"Pikachu, Mario and Sonic started out as video game characters. Mickey started in cartoons."},
+  {t:["☕|Cappuccino","🥛|Latte","☕|Flat white","🍵|Green tea"], o:3, w:"Cappuccinos, lattes and flat whites are coffees."},
+  {t:["🐼|Panda","🦓|Zebra","🐧|Penguin","🦩|Flamingo"], o:3, w:"Pandas, zebras and penguins are black and white."},
+  {t:["🥬|Lettuce","🌿|Spinach","🥬|Kale","🥕|Carrot"], o:3, w:"Lettuce, spinach and kale are leafy greens."},
+  {t:["💛|Daffodil","🌻|Sunflower","🌼|Buttercup","💙|Bluebell"], o:3, w:"Daffodils, sunflowers and buttercups are yellow flowers."},
+  {t:["🏂|Snowboard","⛷️|Skis","🛷|Toboggan","🏄|Surfboard"], o:3, w:"Snowboards, skis and toboggans are used on snow."},
+  {t:["🌉|Sydney","🏖️|Rio de Janeiro","⛰️|Cape Town","🐪|Cairo"], o:3, w:"Sydney, Rio and Cape Town are in the Southern Hemisphere. Cairo is in the north."},
+  {t:["👍|Thumb","☝️|Index finger","💍|Ring finger","🦶|Big toe"], o:3, w:"Thumb, index finger and ring finger are on your hand."},
+  {t:["🌡️|Mercury","🟠|Copper","🟡|Gold","⚙️|Iron"], o:0, w:"Copper, gold and iron are solid at room temperature. Mercury is a liquid metal."},
+  {t:["🎸|John","🎸|Paul","🥁|Ringo","🎤|Mick"], o:3, w:"John, Paul and Ringo were Beatles. Mick Jagger is a Rolling Stone."},
+  {t:["🐄|Cow","🐐|Goat","🐑|Sheep","🐖|Pig"], o:3, w:"Cows, goats and sheep chew the cud (they're ruminants). Pigs don't."},
+  {t:["🍫|Cocoa","☕|Coffee","🍵|Tea","🍊|Orange juice"], o:3, w:"Cocoa, coffee and tea all contain caffeine."},
+  {t:["🦘|Joey","🐐|Kid","🐄|Calf","🐣|Chick"], o:3, w:"Joeys, kids and calves are baby mammals. A chick hatches from an egg."},
+  {t:["🟥|Red","🟨|Yellow","🟦|Blue","🟪|Purple"], o:3, w:"Red, yellow and blue are the painter's primary colours. Purple is a mix of red and blue."},
+  {t:["🇯🇵|Japan","🇳🇿|New Zealand","🇮🇪|Ireland","🇨🇭|Switzerland"], o:3, w:"Japan, New Zealand and Ireland are island nations. Switzerland is landlocked."},
+  {t:["🦀|Crab","🦞|Lobster","🦐|Prawn","🐙|Octopus"], o:3, w:"Crabs, lobsters and prawns are crustaceans with shells. An octopus is a mollusc."},
+  {t:["🍞|Bread","🧀|Cheese","🥛|Yoghurt","🥚|Egg"], o:3, w:"Bread, cheese and yoghurt are made with the help of microbes (fermentation)."},
+  {t:["🔥|Sydney 2000","🔥|Melbourne 1956","🔥|Brisbane 2032","🔥|Gold Coast 2018"], o:3, w:"Sydney, Melbourne and Brisbane are (or will be) Summer Olympics hosts. The Gold Coast hosted the Commonwealth Games."},
+];
+
+/* ---------------------------------------------------------------------
+   HIGHER_LOWER_DECKS: Higher or Lower
+   Each deck compares ONE metric, so every pair makes sense.
+     name: deck title shown on screen
+     q:    what's being compared (shown under each item)
+     unit: unit shown after the number
+     dp:   decimal places to show (optional, default 0)
+     gap:  minimum difference between two items before they can be paired,
+           so close calls caused by rounding are never asked.
+           A number below 1 means a ratio (0.12 = 12% apart);
+           1 or more means an absolute gap (e.g. 3 years).
+     items: n = name, e = emoji, v = value, s = source note (for checking)
+   Figures are rounded, well-established values.
+   --------------------------------------------------------------------- */
+const HIGHER_LOWER_DECKS = [
+  { id:"heights", name:"🏙️ Famous structures", q:"Height", unit:"m", gap:0.12, items:[
+    {n:"Eiffel Tower", e:"🗼", v:330, s:"To antenna tip since 2022. SETE / Wikipedia"},
+    {n:"Sydney Harbour Bridge", e:"🌉", v:134, s:"Top of arch above water. Transport for NSW"},
+    {n:"Sydney Opera House", e:"🎭", v:65, s:"Highest shell above sea level. Sydney Opera House"},
+    {n:"Statue of Liberty", e:"🗽", v:93, s:"Ground to torch, incl. pedestal. US National Park Service"},
+    {n:"Big Ben (Elizabeth Tower)", e:"🕰️", v:96, s:"UK Parliament"},
+    {n:"Burj Khalifa", e:"🏙️", v:828, s:"CTBUH"},
+    {n:"Empire State Building", e:"🏢", v:443, s:"To tip. CTBUH"},
+    {n:"Leaning Tower of Pisa", e:"🏛️", v:56, s:"Lower side, approx. Wikipedia"},
+    {n:"Great Pyramid of Giza", e:"🔺", v:139, s:"Present height ~138.5 m. Wikipedia"},
+    {n:"Christ the Redeemer", e:"✝️", v:38, s:"Including 8 m pedestal. Wikipedia"},
+    {n:"Q1 Tower, Gold Coast", e:"🏖️", v:323, s:"To spire. CTBUH"},
+    {n:"Sydney Tower Eye", e:"📡", v:309, s:"Wikipedia"},
+    {n:"Uluru", e:"🔴", v:348, s:"Above the surrounding plain. Parks Australia"},
+    {n:"Taipei 101", e:"🎋", v:508, s:"CTBUH"},
+    {n:"Petronas Towers", e:"🏙️", v:452, s:"CTBUH"},
+    {n:"Shanghai Tower", e:"🌆", v:632, s:"CTBUH"},
+    {n:"CN Tower, Toronto", e:"🍁", v:553, s:"Wikipedia"},
+    {n:"Space Needle, Seattle", e:"🛸", v:184, s:"Wikipedia"},
+    {n:"Gateway Arch, St. Louis", e:"🌈", v:192, s:"US National Park Service"},
+    {n:"Golden Gate Bridge towers", e:"🌁", v:227, s:"Above water. Golden Gate Bridge District"},
+    {n:"Tokyo Skytree", e:"🗼", v:634, s:"Wikipedia"},
+    {n:"Arc de Triomphe", e:"🇫🇷", v:50, s:"Centre des monuments nationaux"},
+    {n:"Washington Monument", e:"🇺🇸", v:169, s:"US National Park Service"},
+    {n:"One World Trade Center", e:"🗽", v:541, s:"To spire (1,776 ft). CTBUH"},
+    {n:"Australia 108, Melbourne", e:"🏢", v:317, s:"Roof height. CTBUH"},
+    {n:"Telstra Tower, Canberra", e:"📶", v:195, s:"Wikipedia"},
+    {n:"The Big Pineapple", e:"🍍", v:16, s:"Sunshine Coast icon. Wikipedia"},
+    {n:"Stonehenge (tallest stone)", e:"🗿", v:7, s:"Tallest standing sarsen ~7.3 m. English Heritage"},
+  ]},
+  { id:"speeds", name:"🐾 Animal top speeds", q:"Top speed (approx.)", unit:"km/h", dp:0, gap:0.15, items:[
+    {n:"Cheetah", e:"🐆", v:110, s:"Commonly cited 100–120 km/h. National Geographic"},
+    {n:"Pronghorn", e:"🦌", v:88, s:"Wikipedia"},
+    {n:"Lion", e:"🦁", v:80, s:"Short bursts. National Geographic"},
+    {n:"Racehorse", e:"🐎", v:70, s:"Thoroughbred at full gallop. Wikipedia"},
+    {n:"Ostrich", e:"🐦", v:70, s:"Fastest bird on land. San Diego Zoo"},
+    {n:"Red kangaroo", e:"🦘", v:70, s:"Short bursts. Australian Museum"},
+    {n:"Giraffe", e:"🦒", v:60, s:"San Diego Zoo"},
+    {n:"Zebra", e:"🦓", v:65, s:"Wikipedia"},
+    {n:"Grizzly bear", e:"🐻", v:56, s:"US National Park Service"},
+    {n:"Orca", e:"🐋", v:56, s:"NOAA"},
+    {n:"Emu", e:"🦆", v:50, s:"Australian Museum"},
+    {n:"House cat", e:"🐈", v:48, s:"Sprint, approx. Wikipedia"},
+    {n:"Usain Bolt (top speed)", e:"🏃", v:44, s:"Peak in 2009 100 m world record. World Athletics"},
+    {n:"African elephant", e:"🐘", v:40, s:"Wikipedia"},
+    {n:"Common wombat", e:"🐻", v:40, s:"Short bursts. Australian Museum"},
+    {n:"Bottlenose dolphin", e:"🐬", v:35, s:"NOAA"},
+    {n:"Hippopotamus", e:"🦛", v:30, s:"On land. San Diego Zoo"},
+    {n:"Chicken", e:"🐔", v:14, s:"Wikipedia"},
+    {n:"Person walking", e:"🚶", v:5, s:"Typical walking pace"},
+    {n:"Giant tortoise", e:"🐢", v:0.3, dp:1, s:"Wikipedia"},
+    {n:"Three-toed sloth", e:"🦥", v:0.24, dp:2, s:"Wikipedia"},
+    {n:"Garden snail", e:"🐌", v:0.05, dp:2, s:"Guinness World Records"},
+    {n:"Peregrine falcon (diving)", e:"🦅", v:320, s:"Commonly cited 320+ km/h stoop. Wikipedia"},
+    {n:"Greyhound", e:"🐕", v:65, s:"Wikipedia"},
+  ]},
+  { id:"films", name:"🎬 Movie release years", q:"Released in", unit:"", gap:2, plain:true, items:[
+    {n:"Star Wars", e:"⭐", v:1977, s:"Original US release"},
+    {n:"Jaws", e:"🦈", v:1975, s:"US release"},
+    {n:"E.T. the Extra-Terrestrial", e:"👽", v:1982, s:"US release"},
+    {n:"Ghostbusters", e:"👻", v:1984, s:"US release"},
+    {n:"Back to the Future", e:"⏰", v:1985, s:"US release"},
+    {n:"Crocodile Dundee", e:"🐊", v:1986, s:"Australian release"},
+    {n:"Mad Max", e:"🚗", v:1979, s:"Australian release"},
+    {n:"Home Alone", e:"🏠", v:1990, s:"US release"},
+    {n:"Strictly Ballroom", e:"💃", v:1992, s:"Australian release"},
+    {n:"Jurassic Park", e:"🦖", v:1993, s:"US release"},
+    {n:"The Lion King", e:"🦁", v:1994, s:"US release"},
+    {n:"Toy Story", e:"🧸", v:1995, s:"US release"},
+    {n:"Titanic", e:"🚢", v:1997, s:"US release"},
+    {n:"The Castle", e:"🏡", v:1997, s:"Australian release"},
+    {n:"The Matrix", e:"💊", v:1999, s:"US release"},
+    {n:"Shrek", e:"🟢", v:2001, s:"US release"},
+    {n:"Finding Nemo", e:"🐠", v:2003, s:"US release"},
+    {n:"Happy Feet", e:"🐧", v:2006, s:"US release"},
+    {n:"Mamma Mia!", e:"🎶", v:2008, s:"Film release"},
+    {n:"Avatar", e:"🌿", v:2009, s:"US release"},
+    {n:"Inception", e:"🌀", v:2010, s:"US release"},
+    {n:"Frozen", e:"❄️", v:2013, s:"US release"},
+    {n:"Moana", e:"🌊", v:2016, s:"US release"},
+    {n:"Black Panther", e:"🐾", v:2018, s:"US release"},
+    {n:"Elvis (Baz Luhrmann)", e:"🎸", v:2022, s:"Film release"},
+    {n:"Barbie", e:"💗", v:2023, s:"Film release"},
+    {n:"The Wizard of Oz", e:"🌪️", v:1939, s:"US release"},
+    {n:"Mary Poppins", e:"☂️", v:1964, s:"US release"},
+    {n:"The Sound of Music", e:"🎵", v:1965, s:"US release"},
+    {n:"Grease", e:"🕺", v:1978, s:"US release"},
+    {n:"Top Gun", e:"✈️", v:1986, s:"US release"},
+    {n:"Forrest Gump", e:"🏃", v:1994, s:"US release"},
+  ]},
+  { id:"years", name:"📅 When did it happen?", q:"Year", unit:"", gap:3, plain:true, items:[
+    {n:"Federation of Australia", e:"🇦🇺", v:1901, s:"1 January 1901"},
+    {n:"Vegemite is invented", e:"🍞", v:1922, s:"Created by Cyril Callister, Melbourne"},
+    {n:"Penicillin is discovered", e:"🧫", v:1928, s:"Alexander Fleming"},
+    {n:"Phar Lap wins the Melbourne Cup", e:"🐎", v:1930, s:"Victoria Racing Club"},
+    {n:"Sydney Harbour Bridge opens", e:"🌉", v:1932, s:"Opened 19 March 1932"},
+    {n:"The Hills Hoist is invented", e:"👕", v:1945, s:"Lance Hill, Adelaide"},
+    {n:"TV broadcasting starts in Australia", e:"📺", v:1956, s:"TCN-9 Sydney, September 1956"},
+    {n:"Modern LEGO brick is patented", e:"🧱", v:1958, s:"LEGO Group"},
+    {n:"Tim Tams go on sale", e:"🍫", v:1964, s:"Arnott's"},
+    {n:"Australia switches to decimal currency", e:"💵", v:1966, s:"14 February 1966, RBA"},
+    {n:"First Moon landing", e:"🌕", v:1969, s:"Apollo 11, NASA"},
+    {n:"Sydney Opera House opens", e:"🎭", v:1973, s:"Opened 20 October 1973"},
+    {n:"Rubik's Cube is invented", e:"🧩", v:1974, s:"Ernő Rubik"},
+    {n:"Sony Walkman goes on sale", e:"🎧", v:1979, s:"Sony"},
+    {n:"Uluru is handed back to traditional owners", e:"🔴", v:1985, s:"26 October 1985, Parks Australia"},
+    {n:"World's first polymer banknote (Australia)", e:"💷", v:1988, s:"$10 note, RBA"},
+    {n:"Fall of the Berlin Wall", e:"🧱", v:1989, s:"9 November 1989"},
+    {n:"Pokémon Red & Green released (Japan)", e:"⚡", v:1996, s:"Nintendo"},
+    {n:"Google is founded", e:"🔎", v:1998, s:"Google"},
+    {n:"Sydney Olympic Games", e:"🔥", v:2000, s:"IOC"},
+    {n:"Facebook launches", e:"👍", v:2004, s:"Meta"},
+    {n:"First iPhone goes on sale", e:"📱", v:2007, s:"Apple"},
+    {n:"Instagram launches", e:"📸", v:2010, s:"Meta"},
+    {n:"Nintendo Switch released", e:"🎮", v:2017, s:"Nintendo"},
+    {n:"Titanic sinks", e:"🚢", v:1912, s:"15 April 1912"},
+    {n:"First FIFA World Cup", e:"⚽", v:1930, s:"Uruguay, FIFA"},
+    {n:"Melbourne Olympic Games", e:"🏅", v:1956, s:"IOC"},
+    {n:"Wikipedia launches", e:"📖", v:2001, s:"Wikimedia Foundation"},
+    {n:"YouTube launches", e:"▶️", v:2005, s:"Google"},
+    {n:"First email sent", e:"📧", v:1971, s:"Ray Tomlinson, ARPANET"},
+  ]},
+  { id:"pop", name:"👥 Population", q:"Population (approx.)", unit:"people", gap:0.15, big:true, items:[
+    {n:"Sydney", e:"🌉", v:5450000, s:"Greater Sydney, ABS 2023"},
+    {n:"Melbourne", e:"🚋", v:5210000, s:"Greater Melbourne, ABS 2023"},
+    {n:"Brisbane", e:"☀️", v:2710000, s:"Greater Brisbane, ABS 2023"},
+    {n:"Perth", e:"🦢", v:2310000, s:"Greater Perth, ABS 2023"},
+    {n:"Adelaide", e:"⛪", v:1430000, s:"Greater Adelaide, ABS 2023"},
+    {n:"Canberra", e:"🏛️", v:470000, s:"ABS 2023"},
+    {n:"Hobart", e:"⛰️", v:250000, s:"Greater Hobart, ABS 2023"},
+    {n:"Darwin", e:"🐊", v:150000, s:"Greater Darwin, ABS 2023"},
+    {n:"Gold Coast", e:"🏄", v:730000, s:"Gold Coast–Tweed Heads, ABS 2023"},
+    {n:"Australia", e:"🇦🇺", v:27000000, s:"ABS 2024"},
+    {n:"New Zealand", e:"🇳🇿", v:5200000, s:"Stats NZ 2023"},
+    {n:"United Kingdom", e:"🇬🇧", v:68000000, s:"ONS 2023"},
+    {n:"United States", e:"🇺🇸", v:335000000, s:"US Census Bureau 2023"},
+    {n:"Canada", e:"🇨🇦", v:40000000, s:"Statistics Canada 2023"},
+    {n:"Japan", e:"🇯🇵", v:124000000, s:"Statistics Bureau of Japan 2023"},
+    {n:"Indonesia", e:"🇮🇩", v:278000000, s:"UN 2023"},
+    {n:"Fiji", e:"🇫🇯", v:930000, s:"UN 2023"},
+    {n:"Iceland", e:"🇮🇸", v:390000, s:"Statistics Iceland 2023"},
+    {n:"Singapore", e:"🇸🇬", v:5900000, s:"Singstat 2023"},
+    {n:"Germany", e:"🇩🇪", v:84000000, s:"Destatis 2023"},
+    {n:"Italy", e:"🇮🇹", v:59000000, s:"ISTAT 2023"},
+    {n:"Brazil", e:"🇧🇷", v:203000000, s:"IBGE 2022 census"},
+    {n:"Mexico", e:"🇲🇽", v:129000000, s:"UN 2023"},
+    {n:"South Korea", e:"🇰🇷", v:52000000, s:"Statistics Korea 2023"},
+    {n:"India", e:"🇮🇳", v:1430000000, s:"UN 2023"},
+    {n:"Greenland", e:"🧊", v:56000, s:"Statistics Greenland"},
+    {n:"Vatican City", e:"⛪", v:800, s:"Approx. resident population"},
+    {n:"Ireland", e:"🇮🇪", v:5150000, s:"CSO 2023"},
+  ]},
+  { id:"kj", name:"🍽️ Energy in food", q:"Energy per 100 g", unit:"kJ", gap:0.15, items:[
+    {n:"Olive oil", e:"🌿", v:3700, s:"USDA FoodData Central (884 kcal)"},
+    {n:"Butter", e:"🧈", v:3000, s:"USDA (717 kcal)"},
+    {n:"Macadamia nuts", e:"🌰", v:3000, s:"USDA (718 kcal)"},
+    {n:"Almonds", e:"🌰", v:2420, s:"USDA (579 kcal)"},
+    {n:"Milk chocolate", e:"🍫", v:2240, s:"USDA (535 kcal)"},
+    {n:"Cheddar cheese", e:"🧀", v:1690, s:"USDA (403 kcal)"},
+    {n:"Honey", e:"🍯", v:1270, s:"USDA (304 kcal)"},
+    {n:"White bread", e:"🍞", v:1110, s:"USDA (265 kcal)"},
+    {n:"Salmon (raw)", e:"🐟", v:870, s:"USDA, farmed Atlantic (208 kcal)"},
+    {n:"Grilled chicken breast", e:"🍗", v:690, s:"USDA (165 kcal)"},
+    {n:"Avocado", e:"🥑", v:670, s:"USDA (160 kcal)"},
+    {n:"Boiled egg", e:"🥚", v:650, s:"USDA (155 kcal)"},
+    {n:"Cooked white rice", e:"🍚", v:540, s:"USDA (130 kcal)"},
+    {n:"Baked potato", e:"🥔", v:390, s:"USDA (93 kcal)"},
+    {n:"Banana", e:"🍌", v:370, s:"USDA (89 kcal)"},
+    {n:"Mango", e:"🥭", v:250, s:"USDA (60 kcal)"},
+    {n:"Apple", e:"🍎", v:220, s:"USDA (52 kcal)"},
+    {n:"Orange", e:"🍊", v:200, s:"USDA (47 kcal)"},
+    {n:"Carrot", e:"🥕", v:170, s:"USDA, raw (41 kcal)"},
+    {n:"Broccoli", e:"🥦", v:140, s:"USDA, raw (34 kcal)"},
+    {n:"Strawberries", e:"🍓", v:130, s:"USDA (32 kcal)"},
+    {n:"Watermelon", e:"🍉", v:130, s:"USDA (30 kcal)"},
+    {n:"Cucumber", e:"🥒", v:65, s:"USDA (15 kcal)"},
+    {n:"Iceberg lettuce", e:"🥬", v:60, s:"USDA (14 kcal)"},
+    {n:"Potato chips", e:"🥔", v:2240, s:"USDA, plain salted (536 kcal)"},
+    {n:"Air-popped popcorn", e:"🍿", v:1620, s:"USDA (387 kcal)"},
+    {n:"Cooked pasta", e:"🍝", v:660, s:"USDA, enriched (158 kcal)"},
+  ]},
+  { id:"dist", name:"✈️ How far from Sydney?", q:"Straight-line distance from Sydney", unit:"km", gap:0.12, items:[
+    {n:"Melbourne", e:"🚋", v:710, s:"Great-circle distance from city coordinates"},
+    {n:"Brisbane", e:"☀️", v:730, s:"Great-circle distance"},
+    {n:"Canberra", e:"🏛️", v:250, s:"Great-circle distance"},
+    {n:"Adelaide", e:"⛪", v:1160, s:"Great-circle distance"},
+    {n:"Perth", e:"🦢", v:3300, s:"Great-circle distance"},
+    {n:"Hobart", e:"⛰️", v:1060, s:"Great-circle distance"},
+    {n:"Darwin", e:"🐊", v:3100, s:"Great-circle distance"},
+    {n:"Cairns", e:"🐠", v:1960, s:"Great-circle distance"},
+    {n:"Broome", e:"🐪", v:3400, s:"Great-circle distance"},
+    {n:"Uluru", e:"🔴", v:2200, s:"Great-circle distance"},
+    {n:"Gold Coast", e:"🏄", v:680, s:"Great-circle distance"},
+    {n:"Auckland", e:"🇳🇿", v:2200, s:"Great-circle distance"},
+    {n:"Nadi, Fiji", e:"🇫🇯", v:3200, s:"Great-circle distance"},
+    {n:"Bali (Denpasar)", e:"🌺", v:4600, s:"Great-circle distance"},
+    {n:"Singapore", e:"🇸🇬", v:6300, s:"Great-circle distance"},
+    {n:"Tokyo", e:"🗾", v:7800, s:"Great-circle distance"},
+    {n:"Hong Kong", e:"🇭🇰", v:7400, s:"Great-circle distance"},
+    {n:"Dubai", e:"🇦🇪", v:12000, s:"Great-circle distance"},
+    {n:"London", e:"🇬🇧", v:17000, s:"Great-circle distance"},
+    {n:"Los Angeles", e:"🌴", v:12100, s:"Great-circle distance"},
+    {n:"New York", e:"🗽", v:16000, s:"Great-circle distance"},
+    {n:"Honolulu", e:"🌺", v:8200, s:"Great-circle distance"},
+    {n:"Johannesburg", e:"🇿🇦", v:11000, s:"Great-circle distance"},
+    {n:"Santiago, Chile", e:"🇨🇱", v:11300, s:"Great-circle distance"},
+    {n:"Bangkok", e:"🇹🇭", v:7500, s:"Great-circle distance"},
+    {n:"Port Moresby", e:"🇵🇬", v:2700, s:"Great-circle distance"},
+  ]},
+  { id:"area", name:"🗺️ Land area", q:"Area", unit:"km²", gap:0.15, items:[
+    {n:"Western Australia", e:"🦢", v:2527000, s:"Geoscience Australia"},
+    {n:"Queensland", e:"☀️", v:1730000, s:"Geoscience Australia"},
+    {n:"Northern Territory", e:"🐊", v:1348000, s:"Geoscience Australia"},
+    {n:"South Australia", e:"🍷", v:983000, s:"Geoscience Australia"},
+    {n:"New South Wales", e:"🌉", v:801000, s:"Geoscience Australia"},
+    {n:"Victoria", e:"🚋", v:227000, s:"Geoscience Australia"},
+    {n:"Tasmania", e:"🍏", v:68000, s:"Geoscience Australia"},
+    {n:"Australian Capital Territory", e:"🏛️", v:2400, s:"Geoscience Australia"},
+    {n:"Australia", e:"🇦🇺", v:7690000, s:"Geoscience Australia"},
+    {n:"Greenland", e:"🧊", v:2166000, s:"CIA World Factbook"},
+    {n:"New Zealand", e:"🇳🇿", v:268000, s:"CIA World Factbook"},
+    {n:"United Kingdom", e:"🇬🇧", v:243000, s:"CIA World Factbook"},
+    {n:"Japan", e:"🇯🇵", v:378000, s:"CIA World Factbook"},
+    {n:"France (mainland)", e:"🇫🇷", v:552000, s:"INSEE, metropolitan France"},
+    {n:"Texas", e:"🤠", v:696000, s:"US Census Bureau"},
+    {n:"Alaska", e:"🐻", v:1723000, s:"US Census Bureau"},
+    {n:"Egypt", e:"🇪🇬", v:1002000, s:"CIA World Factbook"},
+    {n:"Indonesia", e:"🇮🇩", v:1905000, s:"CIA World Factbook"},
+    {n:"Mongolia", e:"🇲🇳", v:1564000, s:"CIA World Factbook"},
+    {n:"Iceland", e:"🇮🇸", v:103000, s:"CIA World Factbook"},
+    {n:"Ireland", e:"🇮🇪", v:70000, s:"CIA World Factbook"},
+    {n:"Fiji", e:"🇫🇯", v:18300, s:"CIA World Factbook"},
+    {n:"Singapore", e:"🇸🇬", v:730, s:"CIA World Factbook"},
+    {n:"Monaco", e:"🇲🇨", v:2, s:"About 2 km². CIA World Factbook"},
+    {n:"Kangaroo Island", e:"🦘", v:4400, s:"Geoscience Australia"},
+    {n:"K'gari (Fraser Island)", e:"🏝️", v:1660, s:"Queensland Government"},
+  ]},
+];
+
+/* ---------------------------------------------------------------------
+   DRAWINGS: Draw It Back
+   a: answer
+   s: list of strokes, drawn in order. Put generic shapes first and the
+      giveaway detail last. Each stroke is an SVG path on a 200x200 canvas.
+      Helper shorthands (defined just below):
+        C(cx,cy,r)        circle
+        E(cx,cy,rx,ry)    ellipse
+        R(x,y,w,h)        rectangle
+        L(x1,y1,x2,y2,…)  straight line(s) through the points
+      or write any SVG path string, e.g. "M10 10 Q50 0 90 10".
+   --------------------------------------------------------------------- */
+function C(cx,cy,r){return `M${cx} ${cy-r} A${r} ${r} 0 1 1 ${cx} ${cy+r} A${r} ${r} 0 1 1 ${cx} ${cy-r}`;}
+function E(cx,cy,rx,ry){return `M${cx} ${cy-ry} A${rx} ${ry} 0 1 1 ${cx} ${cy+ry} A${rx} ${ry} 0 1 1 ${cx} ${cy-ry}`;}
+function R(x,y,w,h){return `M${x} ${y} L${x+w} ${y} L${x+w} ${y+h} L${x} ${y+h} Z`;}
+function L(...p){let d=`M${p[0]} ${p[1]}`;for(let i=2;i<p.length;i+=2)d+=` L${p[i]} ${p[i+1]}`;return d;}
+
+const DRAWINGS = [
+  {a:"House", s:[R(50,95,100,80), L(38,100,100,45,162,100), L(126,72,126,48,141,48,141,86), R(62,110,22,22), L(73,110,73,132), L(62,121,84,121), R(108,135,26,40), C(128,156,2)]},
+  {a:"Tree", s:[L(10,178,190,178), L(91,178,93,120), L(109,178,107,120), "M70 122 C38 122 34 86 60 80 C54 50 90 40 100 56 C110 36 152 46 143 76 C172 84 162 124 130 122 Z", L(100,140,100,122,90,108), L(100,128,112,112)]},
+  {a:"Sun", s:[C(100,100,38), "M85 95 Q88 90 91 95", "M109 95 Q112 90 115 95", "M84 110 Q100 125 116 110", L(100,48,100,28), L(100,152,100,172), L(48,100,28,100), L(152,100,172,100), L(63,63,49,49), L(137,63,151,49), L(63,137,49,151), L(137,137,151,151)]},
+  {a:"Car", s:["M37 140 L20 140 L20 118 Q22 108 38 106 L62 104 L80 80 Q84 76 92 76 L132 76 Q140 76 146 82 L164 104 L178 108 Q186 111 186 122 L186 140 L168 140", L(132,140,73,140), C(55,140,17), C(150,140,17), C(55,140,6), C(150,140,6), "M86 102 L97 84 L113 84 L113 102 Z", "M121 102 L121 84 L136 84 L150 102 Z", L(180,116,186,116)]},
+  {a:"Bicycle", s:[C(50,135,30), C(150,135,30), L(50,135,82,92,136,92,150,135), L(82,92,100,135,136,92), L(100,135,50,135), C(100,135,6), L(82,92,76,74), L(64,72,88,72), L(136,92,130,70), L(122,66,146,66)]},
+  {a:"Fish", s:["M40 100 Q90 48 140 100 Q90 152 40 100 Z", "M86 72 Q100 56 116 74", "M80 84 Q90 100 80 116", C(62,94,5), C(28,70,5), C(20,52,4), "M140 100 L172 74 L164 100 L172 126 Z"]},
+  {a:"Cat", s:[C(100,112,48), E(80,105,6,10), E(120,105,6,10), "M95 122 L105 122 L100 128 Z", "M100 128 Q93 140 84 134", "M100 128 Q107 140 116 134", "M64 82 L60 40 L94 66", "M106 66 L140 40 L136 82", L(48,118,80,124), L(46,132,80,130), L(152,118,120,124), L(154,132,120,130)]},
+  {a:"Apple", s:["M100 66 C80 50 40 56 42 100 C44 140 70 170 100 158 C130 170 156 140 158 100 C160 56 120 50 100 66 Z", "M62 98 Q63 82 74 76", "M100 66 Q98 50 106 36", "M104 50 Q126 28 142 42 Q124 60 104 50 Z"]},
+  {a:"Umbrella", s:["M30 100 Q100 20 170 100", "M30 100 Q47 88 65 100 Q82 88 100 100 Q117 88 135 100 Q152 88 170 100", L(100,60,100,160), "M100 160 Q100 176 88 176 Q78 176 78 166", L(100,60,100,48), "M65 100 Q75 70 100 60", "M135 100 Q125 70 100 60"]},
+  {a:"Cup of coffee", s:["M55 80 L65 150 Q68 160 80 160 L120 160 Q132 160 135 150 L145 80 Z", "M143 96 Q172 96 168 118 Q165 135 137 132", "M32 166 Q100 186 168 166", "M86 66 Q76 56 86 46 Q96 36 86 26", "M112 66 Q102 56 112 46 Q122 36 112 26"]},
+  {a:"Glasses", s:[C(65,100,27), C(135,100,27), "M92 98 Q100 90 108 98", L(38,95,16,84), L(162,95,184,84)]},
+  {a:"Key", s:[L(80,100,168,100), C(56,100,25), C(56,100,8), L(140,100,140,118), L(153,100,153,122), L(166,100,166,114)]},
+  {a:"Clock", s:[C(100,105,62), L(100,48,100,58), L(157,105,147,105), L(100,162,100,152), L(43,105,53,105), L(100,105,100,70), L(100,105,126,116), C(100,105,3), "M55 55 Q50 30 74 34", "M145 55 Q150 30 126 34", L(70,162,60,178), L(130,162,140,178)]},
+  {a:"Light bulb", s:["M80 130 C80 110 60 100 60 75 C60 50 80 35 100 35 C120 35 140 50 140 75 C140 100 120 110 120 130 Z", L(82,140,118,140), L(84,150,116,150), "M88 158 L112 158 L105 166 L95 166 Z", "M90 130 L90 100 L95 90 L100 100 L105 90 L110 100 L110 130", L(100,12,100,24), L(152,28,144,36), L(48,28,56,36), L(166,75,154,75), L(34,75,46,75)]},
+  {a:"Ice cream cone", s:["M68 98 L100 178 L132 98", "M86 98 L112 152", "M104 98 L120 132", "M114 98 L88 152", "M96 98 L80 132", "M65 100 C54 86 62 62 80 60 C82 40 118 40 120 60 C138 62 146 86 135 100 Q100 110 65 100 Z", C(100,38,8), "M100 30 Q104 20 112 18"]},
+  {a:"Slice of pizza", s:["M38 52 Q100 22 162 52 L100 178 Z", "M43 62 Q100 34 157 62", C(84,80,10), C(118,84,9), C(100,116,10), C(96,150,7), "M70 74 L66 92", "M128 100 L124 116"]},
+  {a:"Rocket", s:["M100 22 C126 48 132 90 126 140 L74 140 C68 90 74 48 100 22 Z", C(100,76,12), "M75 108 L50 152 L77 138", "M125 108 L150 152 L123 138", L(100,140,100,152), "M84 146 Q88 170 100 188 Q112 170 116 146"]},
+  {a:"Guitar", s:["M100 96 C80 92 72 108 78 122 C60 130 58 164 75 177 C90 189 110 189 125 177 C142 164 140 130 122 122 C128 108 120 92 100 96 Z", C(100,146,10), L(90,168,110,168), R(94,28,12,68), "M92 28 L90 12 L110 12 L108 28", L(98,28,98,168), L(102,28,102,168), L(88,16,84,16), L(112,16,116,16)]},
+  {a:"Sailboat", s:["M18 176 Q34 168 50 176 Q66 184 82 176 Q98 168 114 176 Q130 184 146 176 Q162 168 182 176", "M38 140 L162 140 L142 164 L58 164 Z", L(100,140,100,32), "M105 38 L105 132 L156 132 Z", "M95 54 L95 132 L54 132 Z", "M100 32 L118 38 L100 44"]},
+  {a:"Kite", s:["M100 22 L146 80 L100 150 L54 80 Z", L(100,22,100,150), L(54,80,146,80), "M100 150 Q84 162 100 172 Q116 182 100 194", "M92 160 L82 154 L84 168 Z", "M106 180 L116 174 L116 188 Z"]},
+  {a:"Snowman", s:[C(100,148,38), C(100,90,26), C(100,48,19), L(75,88,46,68), L(125,88,154,68), L(46,68,40,60), L(154,68,160,60), C(100,84,2.5), C(100,98,2.5), C(93,44,2), C(107,44,2), "M100 49 L120 54 L100 56", "M82 30 L118 30", "M89 30 L89 10 L111 10 L111 30"]},
+  {a:"Flower", s:["M100 106 Q94 140 100 180", "M98 146 Q70 130 64 146 Q80 157 98 146", "M100 162 Q128 146 136 160 Q118 172 100 162", C(100,80,13), C(100,53,13), C(124,66,13), C(124,94,13), C(100,107,13), C(76,94,13), C(76,66,13)]},
+  {a:"Butterfly", s:["M100 62 L100 146", "M100 76 C70 34 28 50 44 90 C54 106 86 100 100 95", "M100 76 C130 34 172 50 156 90 C146 106 114 100 100 95", "M100 100 C80 104 54 124 70 146 C86 156 98 130 100 116", "M100 100 C120 104 146 124 130 146 C114 156 102 130 100 116", C(66,74,7), C(134,74,7), "M100 62 Q92 40 80 34", "M100 62 Q108 40 120 34"]},
+  {a:"Spider", s:[C(100,118,22), C(100,84,13), "M80 108 Q56 84 38 94", "M79 116 Q50 106 32 122", "M80 126 Q56 134 42 154", "M86 134 Q72 154 66 174", "M120 108 Q144 84 162 94", "M121 116 Q150 106 168 122", "M120 126 Q144 134 158 154", "M114 134 Q128 154 134 174", L(100,71,100,8)]},
+  {a:"Snail", s:["M28 150 L168 150 Q176 150 172 142 Q160 136 150 136", "M150 136 L60 136 Q48 136 44 124 L40 100", "M28 150 Q24 140 30 132 L40 100", "M140 136 C170 128 168 82 138 70 C108 58 80 80 86 106 C92 128 120 126 124 106 C127 92 114 86 106 96", L(40,100,32,74), L(46,102,52,76), C(32,71,4), C(52,73,4)]},
+  {a:"Mushroom", s:[L(40,172,160,172), "M80 110 L76 168 Q100 176 124 168 L120 110", "M36 112 C36 46 164 46 164 112 Z", C(78,84,9), C(118,74,11), C(142,98,6), C(58,100,6), C(100,98,5)]},
+  {a:"Cactus", s:["M70 170 L130 170 L124 192 L76 192 Z", "M88 170 L88 52 Q100 34 112 52 L112 170", "M88 124 L68 124 Q60 124 60 114 L60 88 Q66 80 72 88 L72 110 L88 110", "M112 104 L132 104 Q140 104 140 94 L140 72 Q134 64 128 72 L128 90 L112 90", L(96,70,92,66), L(104,90,108,86), L(96,120,92,116), L(104,146,108,142), L(64,98,58,96), L(136,82,142,80)]},
+  {a:"Banana", s:["M56 52 Q54 152 162 146 Q164 140 158 136 Q78 132 72 52 Z", "M66 70 Q72 126 140 140", "M56 52 L58 40 L70 40 L72 52", "M162 146 L170 148"]},
+  {a:"Cherries", s:[C(68,150,21), C(132,146,21), "M60 140 Q62 134 68 132", "M68 129 Q80 80 116 44", "M132 125 Q126 80 116 44", "M116 44 Q142 24 162 40 Q142 56 116 44 Z"]},
+  {a:"Watermelon slice", s:["M28 76 A72 72 0 0 0 172 76 Z", "M40 76 A60 60 0 0 0 160 76", E(78,98,3,6), E(100,112,3,6), E(122,98,3,6), E(100,90,3,6), E(64,86,3,6), E(136,86,3,6), E(88,124,3,6), E(112,124,3,6)]},
+  {a:"Hamburger", s:["M38 136 L162 136 Q162 162 140 162 L60 162 Q38 162 38 136 Z", "M40 110 L160 110 Q167 120 160 130 L40 130 Q33 120 40 110 Z", "M36 104 Q46 96 56 104 Q66 112 76 104 Q86 96 96 104 Q106 112 116 104 Q126 96 136 104 Q146 112 164 104", "M40 98 Q40 46 100 46 Q160 46 160 98 Z", E(80,66,4,2.5), E(100,58,4,2.5), E(120,66,4,2.5), E(96,78,4,2.5), E(132,82,4,2.5), E(68,84,4,2.5)]},
+  {a:"Doughnut", s:[C(100,100,60), C(100,100,20), "M48 86 Q56 54 86 46 Q100 52 114 44 Q148 52 152 88 Q144 100 152 116 Q140 150 106 154 Q90 148 74 152 Q48 140 50 116 Q57 100 48 86 Z", L(70,70,77,64), L(120,62,127,68), L(136,108,140,117), L(80,134,87,129), L(62,98,63,107), L(110,138,118,137), L(98,60,106,58), L(128,128,134,124)]},
+  {a:"Cupcake", s:["M55 112 L70 176 L130 176 L145 112 Z", L(76,112,84,176), L(96,112,97,176), L(116,112,112,176), L(134,112,124,176), "M50 114 C34 102 50 80 65 86 C62 60 90 54 98 70 C106 50 140 60 135 86 C152 82 166 104 150 114 Z", C(100,48,9), "M100 39 Q104 28 114 24"]},
+  {a:"Teapot", s:["M56 150 C40 120 50 82 100 82 C150 82 160 120 144 150 Z", L(62,156,138,156), "M74 82 Q100 62 126 82", C(100,64,6), "M144 98 Q180 102 172 130 Q166 146 148 140", "M56 120 Q30 110 24 84 L35 81 Q42 104 60 108"]},
+  {a:"Scissors", s:["M86 140 L142 34 L130 40 L80 136", "M114 140 L58 34 L70 40 L120 136", C(100,112,4), C(74,160,18), C(126,160,18)]},
+  {a:"Pencil", s:["M42 150 L140 52 L160 72 L62 170 Z", L(130,62,150,82), "M140 52 L150 42 Q158 34 166 42 L170 48 Q177 56 170 62 L160 72", "M42 150 L26 186 L62 170", "M32 172 L26 186 L40 180"]},
+  {a:"Envelope", s:[R(32,58,136,88), L(32,146,84,100), L(168,146,116,100), L(32,58,100,112,168,58), R(138,66,20,22)]},
+  {a:"Book", s:["M100 62 Q70 46 30 56 L30 152 Q70 142 100 158 Z", "M100 62 Q130 46 170 56 L170 152 Q130 142 100 158", "M42 76 Q65 68 88 78", "M42 92 Q65 84 88 94", "M42 108 Q65 100 88 110", "M42 124 Q65 116 88 126", "M112 78 Q135 68 158 76", "M112 94 Q135 84 158 92", "M112 110 Q135 100 158 108"]},
+  {a:"Chair", s:["M50 116 L150 116 L154 128 L46 128 Z", L(52,128,52,182), L(148,128,148,182), L(70,128,72,170), L(130,128,128,170), "M60 116 L60 38 L140 38 L140 116", L(60,58,140,58), L(60,78,140,78)]},
+  {a:"Hot air balloon", s:["M84 140 C50 110 40 90 40 70 C40 38 68 14 100 14 C132 14 160 38 160 70 C160 90 150 110 116 140 Z", "M100 14 C80 50 80 110 93 140", "M100 14 C120 50 120 110 107 140", L(86,140,88,162), L(114,140,112,162), R(84,162,32,22), L(84,170,116,170)]},
+  {a:"Lighthouse", s:["M36 176 Q56 164 80 170 L120 170 Q144 164 164 176", "M80 170 L88 72 L112 72 L120 170 Z", L(83,136,117,136), L(86,102,114,102), L(80,72,120,72), R(90,50,20,22), "M85 50 L100 34 L115 50 Z", "M112 58 L172 40", "M112 66 L172 84", "M88 58 L28 40", "M88 66 L28 84"]},
+  {a:"Sydney Opera House", s:["M14 178 Q34 172 54 178 Q74 184 94 178 Q114 172 134 178 Q154 184 186 178", "M22 150 L178 150 L172 162 L28 162 Z", "M36 150 Q40 104 86 80 Q74 116 82 150", "M70 150 Q78 98 128 76 Q110 114 116 150", "M110 150 Q118 112 156 98 Q142 126 146 150", "M140 150 Q148 124 176 118 Q164 136 168 150"]},
+  {a:"Sydney Harbour Bridge", s:[L(8,118,192,118), R(22,92,22,48), R(156,92,22,48), "M44 140 Q100 18 156 140", "M52 140 Q100 50 148 140", L(70,113,70,118), L(85,99,85,118), L(100,95,100,118), L(115,99,115,118), L(130,113,130,118), "M10 172 Q30 166 50 172 Q70 178 90 172 Q110 166 130 172 Q150 178 190 172"]},
+  {a:"Eiffel Tower", s:["M52 186 Q84 120 95 34", "M148 186 Q116 120 105 34", L(69,142,131,142), L(82,96,118,96), "M74 186 Q100 150 126 186", L(72,142,116,98), L(128,142,84,98), L(95,34,100,12,105,34), L(92,58,108,58)]},
+  {a:"Pyramids", s:[L(8,162,192,162), "M36 162 L100 58 L164 162", "M126 162 L162 104 L196 162", L(100,58,116,162), L(162,104,170,162), C(48,48,14)]},
+  {a:"Castle", s:[R(46,96,108,76), R(22,66,30,106), R(148,66,30,106), "M84 172 L84 138 Q100 118 116 138 L116 172", "M46 96 L46 86 L58 86 L58 96 M70 96 L70 86 L82 86 L82 96 M94 96 L94 86 L106 86 L106 96 M118 96 L118 86 L130 86 L130 96 M142 96 L142 86 L154 86 L154 96", "M22 66 L22 56 L32 56 L32 66 M42 66 L42 56 L52 56 L52 66", "M148 66 L148 56 L158 56 L158 66 M168 66 L168 56 L178 56 L178 66", R(32,90,10,16), R(158,90,10,16), "M37 56 L37 30 L56 37 L37 44"]},
+  {a:"Tent", s:[L(8,162,192,162), "M30 162 L100 52 L170 162 Z", "M86 162 L100 108 L114 162", L(100,52,100,38), L(30,162,14,174), L(170,162,186,174), "M100 38 L116 43 L100 48"]},
+  {a:"Rainbow", s:["M30 140 A70 70 0 0 1 170 140", "M44 140 A56 56 0 0 1 156 140", "M58 140 A42 42 0 0 1 142 140", "M8 152 Q8 132 30 136 Q38 120 54 134 Q68 134 66 152 Z", "M134 152 Q132 134 146 134 Q162 120 170 136 Q192 132 192 152 Z"]},
+  {a:"Anchor", s:[L(100,52,100,168), "M44 126 Q54 172 100 168 Q146 172 156 126", L(68,72,132,72), C(100,40,12), "M44 126 L36 140", "M44 126 L58 134", "M156 126 L164 140", "M156 126 L142 134"]},
+  {a:"Crown", s:["M40 152 L34 72 L70 112 L100 56 L130 112 L166 72 L160 152 Z", L(40,132,160,132), C(100,142,6), C(68,142,5), C(132,142,5), C(34,64,7), C(100,48,7), C(166,64,7)]},
+  {a:"Bell", s:["M60 142 C60 120 62 90 70 75 C78 54 122 54 130 75 C138 90 140 120 140 142 Q150 146 150 152 L50 152 Q50 146 60 142 Z", "M80 82 Q74 102 76 126", C(100,162,9), "M92 58 Q92 42 100 42 Q108 42 108 58", L(40,96,26,90), L(42,112,28,114), L(160,96,174,90), L(158,112,172,114)]},
+  {a:"T-shirt", s:["M70 40 Q100 58 130 40 L170 66 L155 96 L135 86 L135 172 L65 172 L65 86 L45 96 L30 66 Z", "M80 45 Q100 70 120 45", R(108,96,16,16)]},
+  {a:"Top hat", s:[E(100,150,72,14), "M60 146 L66 50 L134 50 L140 146", E(100,50,34,7), "M62 124 Q100 134 138 124", "M63 108 Q100 118 137 108"]},
+  {a:"Penguin", s:["M100 30 C66 30 55 80 55 120 C55 160 75 180 100 180 C125 180 145 160 145 120 C145 80 134 30 100 30 Z", "M100 62 C80 62 72 100 75 130 C78 160 90 170 100 170 C110 170 122 160 125 130 C128 100 120 62 100 62 Z", "M58 96 Q34 122 44 152 Q56 136 60 120", "M142 96 Q166 122 156 152 Q144 136 140 120", "M82 180 L70 192 L96 190 Z", "M118 180 L130 192 L104 190 Z", C(88,50,4), C(112,50,4), "M92 60 L100 74 L108 60 Z"]},
+  {a:"Owl", s:[L(28,180,172,180), E(100,112,50,64), "M80 142 Q85 150 90 142 Q95 150 100 142 Q105 150 110 142 Q115 150 120 142", "M84 158 Q89 166 94 158 Q99 166 104 158 Q109 166 116 158", C(80,86,16), C(120,86,16), C(80,86,5), C(120,86,5), "M94 102 L100 118 L106 102 Z", "M60 64 L54 32 L80 50", "M140 64 L146 32 L120 50", L(86,176,86,184), L(114,176,114,184)]},
+  {a:"Whale", s:["M28 112 C28 70 80 60 120 74 C146 84 156 100 160 110 C140 136 60 146 28 112 Z", "M30 117 Q60 128 86 120", C(56,100,4), "M158 106 L186 84 L180 110 L190 132 L160 116", "M72 66 Q66 46 50 40", "M72 66 Q74 42 72 28", "M72 66 Q80 44 94 40"]},
+  {a:"Turtle", s:["M44 132 C44 70 156 70 156 132 Z", "M60 132 L56 150 L74 150 L76 132", "M124 132 L126 150 L144 150 L140 132", "M80 132 L88 102 L112 102 L120 132", "M54 112 L88 102", "M146 112 L112 102", L(100,80,100,102), "M44 130 L28 138 L44 134", "M156 120 Q176 104 188 118 Q182 134 156 132", C(176,115,2.5)]},
+  {a:"Koala", s:[C(100,108,48), C(80,98,4), C(120,98,4), "M90 144 Q100 150 110 144", C(52,72,24), C(148,72,24), C(52,74,12), C(148,74,12), "M90 102 Q86 132 100 134 Q114 132 110 102 Q100 96 90 102 Z"]},
+  {a:"Kangaroo", s:["M12 182 Q50 176 78 152", "M78 152 C56 126 70 86 108 78 C118 74 124 64 130 56", "M130 56 L130 30 L140 50 L162 60 L156 68 L138 68", "M138 68 C130 88 136 110 126 130 C122 140 124 150 130 160", "M130 96 L148 106 L146 112", "M78 152 C84 170 100 174 112 178 L160 178 Q166 184 158 186 L104 186", "M130 160 Q140 170 150 178", C(144,57,2)]},
+  {a:"Palm tree island", s:["M10 182 Q30 176 50 182 Q70 188 90 182 Q110 176 130 182 Q150 188 190 182", "M30 172 Q100 140 170 172", "M100 158 Q95 110 110 60", "M112 160 Q106 110 120 62", "M116 60 Q80 40 50 70", "M116 60 Q92 28 66 30", "M116 60 Q142 28 168 44", "M116 60 Q152 56 172 86", C(110,68,5), C(122,68,5)]},
+  {a:"Bee", s:[E(100,112,40,28), "M88 85 Q80 112 88 139", "M112 85 Q104 112 112 139", L(140,112,156,112), "M95 86 C70 38 48 70 86 90", "M106 86 C132 38 154 70 116 90", C(72,106,3), "M66 92 Q58 74 50 70", "M74 89 Q72 72 66 64"]},
+  {a:"Ladybird", s:[C(100,112,50), L(100,62,100,162), C(78,96,9), C(122,96,9), C(80,132,8), C(120,132,8), "M74 70 Q100 40 126 70", "M92 52 Q85 34 74 30", "M108 52 Q115 34 126 30"]},
+  {a:"Crab", s:[E(100,122,45,28), "M60 126 L36 136 L28 150", "M64 136 L42 150 L40 166", "M72 144 L58 160 L58 176", "M140 126 L164 136 L172 150", "M136 136 L158 150 L160 166", "M128 144 L142 160 L142 176", "M62 108 Q44 88 50 66", "M138 108 Q156 88 150 66", "M50 66 Q34 56 42 40 Q52 50 60 48 Q58 62 50 66", "M150 66 Q166 56 158 40 Q148 50 140 48 Q142 62 150 66", L(90,96,88,80), L(110,96,112,80), C(88,77,4), C(112,77,4)]},
+  {a:"Octopus", s:["M56 104 C44 30 156 30 144 104 Q100 116 56 104 Z", "M60 104 Q34 112 26 134 Q22 150 38 148", "M76 110 Q62 136 70 158 Q76 172 88 164", "M100 114 Q102 146 94 168 Q90 182 104 180", "M124 110 Q138 136 130 158 Q124 172 112 164", "M140 104 Q166 112 174 134 Q178 150 162 148", C(84,74,6), C(116,74,6), "M90 90 Q100 98 110 90", C(46,128,3), C(154,128,3), C(72,148,3), C(128,148,3)]},
+  {a:"Boomerang", s:["M22 96 Q58 50 100 40 Q142 50 178 96 Q172 110 160 104 Q132 72 100 64 Q68 72 40 104 Q28 110 22 96 Z", C(46,88,3), C(68,66,3), C(100,52,3), C(132,66,3), C(154,88,3)]},
+  {a:"Thong (flip-flop)", s:["M100 20 C136 20 142 70 132 100 C124 126 136 160 122 180 C110 194 88 192 80 176 C70 156 78 126 72 100 C62 66 68 20 100 20 Z", C(100,58,4), "M100 58 Q84 74 76 104", "M100 58 Q116 74 128 104"]},
+  {a:"Meat pie", s:["M34 112 L48 154 L152 154 L166 112", "M34 112 Q100 74 166 112", "M34 112 Q100 128 166 112", "M88 98 L94 108", "M106 98 L112 108", "M60 104 Q80 86 100 100 Q120 112 140 96"]},
+];
+
+/* =====================================================================
+   ENGINE: you shouldn't need to edit below here to add content.
+   ===================================================================== */
+const EMOJI_FONT = '"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji","Twemoji Mozilla",sans-serif';
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rand = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const fmtTime = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+const firstLetters = a => a.replace(/[^\p{L}\p{N}' ]/gu, " ").split(/\s+/).filter(Boolean).map(w => w[0].toUpperCase()).join(" ");
+const letterBlanks = a => a.split(" ").map(w => w.replace(/[\p{L}\p{N}]/gu, "_").split("").join(" ")).join("   ");
+
+/* ---------- safe storage: the app works fine without it ---------- */
+const Store = {
+  get(k, def) { try { const v = window.localStorage.getItem("tcg." + k); return v == null ? def : JSON.parse(v); } catch (e) { return def; } },
+  set(k, v) { try { window.localStorage.setItem("tcg." + k, JSON.stringify(v)); } catch (e) { /* storage unavailable: ignore */ } },
+};
+
+const DEFAULTS = { dark: false, mute: false, legend: true, decoderTimer: 30, drawSpeed: "normal", zoomSecs: 20,
+  minutes: 3, customMin: 7, scoring: "group", teams: "Team Koala, Team Wombat", mode: "single", mix: ["zoom", "decoder"] };
+const S = Object.assign({}, DEFAULTS, Store.get("settings", {}));
+const saveSettings = () => Store.set("settings", S);
+
+/* ---------- sound (Web Audio, generated, no files) ---------- */
+const Sound = {
+  ctx: null,
+  init() {
+    try { if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) this.ctx = new AC(); }
+      if (this.ctx && this.ctx.state === "suspended") this.ctx.resume(); } catch (e) {}
+  },
+  tone(f, dur, type = "sine", vol = .12, when = 0, slide) {
+    if (S.mute || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime + when, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + dur + .05);
+    } catch (e) {}
+  },
+  tick() { this.tone(1200, .045, "square", .035); },
+  click() { this.tone(520, .05, "triangle", .06); },
+  chime() { [784, 988, 1319].forEach((f, i) => this.tone(f, .55, "sine", .1, i * .09)); },
+  good() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, .3, "triangle", .09, i * .07)); },
+  bad() { this.tone(260, .25, "sawtooth", .05, 0, 180); this.tone(180, .35, "sawtooth", .05, .15, 120); },
+  buzzer() { this.tone(130, 1.0, "square", .07); this.tone(138, 1.0, "sawtooth", .05); },
+  whoosh() { this.tone(300, .3, "sine", .05, 0, 900); },
+  freeze() { this.tone(880, .12, "square", .05); this.tone(660, .15, "square", .05, .1); },
+};
+
+/* ---------- no-repeat decks (per session + recent history across sessions) ---------- */
+const History = {
+  data: Store.get("history", {}),
+  list(g) { return this.data[g] || []; },
+  add(g, key, pool) {
+    const a = this.data[g] || (this.data[g] = []); const i = a.indexOf(key); if (i >= 0) a.splice(i, 1); a.push(key);
+    const cap = Math.max(3, Math.floor(pool * 0.7)); while (a.length > cap) a.shift(); Store.set("history", this.data);
+  },
+  reset() { this.data = {}; Store.set("history", {}); },
+};
+class Deck {
+  constructor(gid, items, keyFn) { this.gid = gid; this.items = items; this.key = keyFn; this.used = new Set(); }
+  left(filter) { return this.items.filter(it => !this.used.has(this.key(it)) && (!filter || filter(it))).length; }
+  next(filter, prefer) {
+    let avail = this.items.filter(it => !this.used.has(this.key(it)) && (!filter || filter(it)));
+    if (!avail.length) { if (filter) return null; this.used.clear(); App.toast("🔄 Seen them all! Reshuffling"); avail = this.items.slice(); }
+    if (prefer) { const p = avail.filter(prefer); if (p.length) avail = p; }
+    const hist = History.list(this.gid);
+    const fresh = avail.filter(it => !hist.includes(this.key(it)));
+    let pick;
+    if (fresh.length) pick = rand(fresh);
+    else { avail.sort((a, b) => hist.indexOf(this.key(a)) - hist.indexOf(this.key(b))); pick = avail[0]; }
+    this.used.add(this.key(pick)); History.add(this.gid, this.key(pick), this.items.length);
+    return pick;
+  }
+}
+
+/* =====================================================================
+   GAME DEFINITIONS
+   ===================================================================== */
+const GAME_DEFS = {};
+
+/* ---------------- 1. ZOOM OUT ---------------- */
+GAME_DEFS.zoom = {
+  id: "zoom", name: "Zoom Out", icon: "🔍", color: "#ff4f8b",
+  desc: "Extreme close-up. Guess it before it zooms out!",
+  rules: ["We start <b>super zoomed in</b> on something and slowly zoom out.",
+          "Shout out what it is! The sooner you get it, the more points it's worth."],
+  keys: [["Space", "Freeze for a guess"], ["Y", "Correct!"], ["N", "Keep going"], ["R", "Reveal"]],
+  create() {
+    let item, prep, phase, elapsed = 0, canvas, ctx, frame, dur, hinted = false;
+    const ZMAX = 8;
+    const prepEmoji = (emoji) => {
+      const N = 900, off = document.createElement("canvas"); off.width = off.height = N;
+      const c = off.getContext("2d", { willReadFrequently: true });
+      c.textAlign = "center"; c.textBaseline = "middle"; c.font = `600px ${EMOJI_FONT}`;
+      c.fillText(emoji, N / 2, N / 2 + 30);
+      let d; try { d = c.getImageData(0, 0, N, N).data; } catch (e) { return { off, cx: N / 2, cy: N / 2, size: 640, fx: N / 2 + 40, fy: N / 2 - 30 }; }
+      const A = (x, y) => d[(y * N + x) * 4 + 3];
+      let minx = N, miny = N, maxx = 0, maxy = 0;
+      for (let y = 0; y < N; y += 3) for (let x = 0; x < N; x += 3) if (A(x, y) > 40) { if (x < minx) minx = x; if (x > maxx) maxx = x; if (y < miny) miny = y; if (y > maxy) maxy = y; }
+      if (maxx - minx < 50) return null; // emoji not supported by this system's font
+      const lum = (x, y) => { const i = (y * N + x) * 4; return d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11; };
+      const cands = [];
+      for (let k = 0; k < 700; k++) {
+        const x = Math.floor(minx + 30 + Math.random() * (maxx - minx - 60)), y = Math.floor(miny + 30 + Math.random() * (maxy - miny - 60));
+        if (x < 30 || y < 30 || x > N - 30 || y > N - 30 || A(x, y) < 220) continue;
+        let n = 0, s = 0, s2 = 0, inside = true;
+        for (let dy = -24; dy <= 24; dy += 8) for (let dx = -24; dx <= 24; dx += 8) {
+          if (A(x + dx, y + dy) < 150) { inside = false; break; }
+          const l = lum(x + dx, y + dy); n++; s += l; s2 += l * l;
+        }
+        if (!inside) continue;
+        cands.push({ x, y, v: s2 / n - (s / n) ** 2 });
+      }
+      cands.sort((a, b) => b.v - a.v);
+      const top = cands.slice(0, Math.max(1, Math.ceil(cands.length * .2)));
+      const f = top.length ? rand(top) : { x: (minx + maxx) / 2, y: (miny + maxy) / 2 };
+      return { off, cx: (minx + maxx) / 2, cy: (miny + maxy) / 2, size: Math.max(maxx - minx, maxy - miny) * 1.1, fx: f.x, fy: f.y };
+    };
+    const pts = () => clamp(5 - Math.floor((elapsed / dur) * 5), 1, 5);
+    const draw = () => {
+      if (!ctx || !prep) return;
+      const t = clamp(elapsed / dur, 0, 1), Z = Math.pow(ZMAX, 1 - t), k = (Z - 1) / (ZMAX - 1);
+      const cx = prep.cx + (prep.fx - prep.cx) * k, cy = prep.cy + (prep.fy - prep.cy) * k, w = prep.size / Z;
+      const W = canvas.width;
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, W);
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(prep.off, cx - w / 2, cy - w / 2, w, w, 0, 0, W, W);
+      const m = $("#zmeter"); if (m) m.style.height = (100 - t * 100) + "%";
+      App.setStatus(`<span class="ptsbadge">Worth ${pts()} pt${pts() > 1 ? "s" : ""}</span>`);
+    };
+    const controls = () => {
+      const c = App.controlsEl;
+      if (phase === "zoom") c.innerHTML = `<button class="btn sun big" data-z="freeze">✋ Freeze <kbd>Space</kbd></button><button class="btn" data-z="hint">💡 Hint <kbd>H</kbd></button><button class="btn" data-z="reveal">👀 Reveal <kbd>R</kbd></button>`;
+      else if (phase === "frozen" || phase === "done") c.innerHTML = `<button class="btn good big" data-z="yes">✅ Correct <kbd>Y</kbd></button>${phase === "frozen" ? `<button class="btn big" data-z="go">▶ Keep going <kbd>N</kbd></button>` : ""}<button class="btn" data-z="reveal">👀 Reveal <kbd>R</kbd></button>`;
+      else c.innerHTML = `<button class="btn primary big" data-z="next">Next ➜ <kbd>Space</kbd></button>`;
+      $$("[data-z]", c).forEach(b => b.onclick = () => act(b.dataset.z));
+    };
+    const act = (a) => {
+      if (a === "freeze" && phase === "zoom") { phase = "frozen"; Sound.freeze(); frame.classList.add("frozen"); controls(); }
+      else if (a === "go" && phase === "frozen") { phase = "zoom"; frame.classList.remove("frozen"); controls(); }
+      else if (a === "yes" && (phase === "frozen" || phase === "done")) finish(true);
+      else if (a === "reveal" && phase !== "revealed") finish(false);
+      else if (a === "hint") hint();
+      else if (a === "next" && phase === "revealed") App.nextRound();
+    };
+    const finish = (ok) => {
+      const p = pts(); phase = "revealed"; frame.classList.remove("frozen");
+      const start = elapsed, t0 = performance.now();
+      const anim = () => { const k = clamp((performance.now() - t0) / 700, 0, 1); elapsed = start + (dur - start) * (1 - Math.pow(1 - k, 3)); draw(); if (k < 1) requestAnimationFrame(anim); else App.setStatus(ok ? `<span class="ptsbadge">+${p}</span>` : ""); };
+      anim();
+      $("#zans").innerHTML = `<div class="answer">${esc(item.e)} ${esc(item.a)}</div>` + (ok ? `<div class="msg good">Nice! +${p} point${p > 1 ? "s" : ""}</div>` : "");
+      ok ? Sound.good() : Sound.chime();
+      App.result(ok, p); controls();
+    };
+    const hint = () => {
+      if (phase === "revealed" || hinted) return; hinted = true;
+      $("#zans").innerHTML = `<div class="hintbox">💡 ${esc(item.a[0])}… · ${item.a.replace(/[^\p{L}]/gu, "").length} letters · <span style="letter-spacing:.1rem">${esc(letterBlanks(item.a))}</span></div>`;
+    };
+    return {
+      mount(stage) {
+        dur = (S.zoomSecs || 20) * 1000;
+        stage.innerHTML = `<div class="layout-row"><div class="meter" title="Zoom level"><i id="zmeter" style="height:100%"></i></div>
+          <div class="zoomframe" id="zframe"><canvas id="zc"></canvas></div><div class="zside" id="zans"></div></div>`;
+        frame = $("#zframe"); canvas = $("#zc"); ctx = canvas.getContext("2d");
+      },
+      round() {
+        const deck = App.deck("zoom", ZOOM_ITEMS, x => x.e);
+        for (let tries = 0; tries < 10; tries++) { item = deck.next(); prep = prepEmoji(item.e); if (prep) break; }
+        const px = Math.round(frame.clientWidth * (window.devicePixelRatio || 1)); canvas.width = canvas.height = Math.max(200, px);
+        elapsed = 0; phase = "zoom"; hinted = false; $("#zans").innerHTML = ""; frame.classList.remove("frozen");
+        draw(); controls();
+      },
+      frame(dt) {
+        if (phase !== "zoom") return;
+        elapsed += dt; if (elapsed >= dur) { elapsed = dur; phase = "done"; Sound.freeze(); controls(); App.toast("🔍 Fully zoomed out. Anyone?"); }
+        draw();
+      },
+      onSpace() { if (phase === "zoom") act("freeze"); else if (phase === "frozen") act("go"); else if (phase === "done") act("reveal"); else act("next"); },
+      onSkip() { App.nextRound(true); },
+      onHint() { hint(); },
+      onKey(k) { if (k === "y" || k === "enter") { act("yes"); return true; } if (k === "n") { act("go"); return true; } if (k === "r") { act("reveal"); return true; } return false; },
+      pickingNumbers: () => false,
+      destroy() {},
+    };
+  },
+};
+
+/* ---------------- 2. EMOJI DECODER ---------------- */
+const CAT_LABEL = { movie: "🎬 Movie", tv: "📺 TV show", song: "🎵 Song", phrase: "💬 Saying", aussie: "🦘 Aussie icon" };
+GAME_DEFS.decoder = {
+  id: "decoder", name: "Emoji Decoder", icon: "🎬", color: "#6c2bd9",
+  desc: "Movies, songs, shows and Aussie icons in emoji.",
+  rules: ["Decode the emoji into a <b>movie, TV show, song, saying or Aussie icon</b>.",
+          "First to call it out wins the round. Hints cost a point!"],
+  keys: [["Space", "Reveal / Next"], ["Y", "They got it!"], ["H", "Hint"]],
+  create() {
+    let p, phase, hintLvl = 0, remain = 0, lastTick = 99, marked = false;
+    const pts = () => Math.max(1, 3 - hintLvl);
+    const controls = () => {
+      const c = App.controlsEl;
+      if (phase === "ask") c.innerHTML = `<button class="btn good big" data-d="yes">✅ Got it <kbd>Y</kbd></button><button class="btn" data-d="hint">💡 Hint <kbd>H</kbd></button><button class="btn primary big" data-d="reveal">👀 Reveal <kbd>Space</kbd></button>`;
+      else if (!marked) c.innerHTML = `<button class="btn good big" data-d="yes">✅ They got it <kbd>Y</kbd></button><button class="btn bad big" data-d="no">❌ Nobody <kbd>N</kbd></button><button class="btn primary" data-d="next">Next ➜ <kbd>Space</kbd></button>`;
+      else c.innerHTML = `<button class="btn primary big" data-d="next">Next ➜ <kbd>Space</kbd></button>`;
+      $$("[data-d]", c).forEach(b => b.onclick = () => act(b.dataset.d));
+    };
+    const reveal = () => {
+      phase = "revealed"; Sound.chime();
+      $("#dans").innerHTML = `<div class="answer">${esc(p.a)}${p.y ? ` <span style="opacity:.6;font-size:.6em;white-space:nowrap">(${p.y})</span>` : ""}</div>`;
+      bar(); controls();
+    };
+    const mark = (ok) => {
+      if (marked) return; marked = true; const v = pts();
+      App.result(ok, v);
+      $("#dans").insertAdjacentHTML("beforeend", ok ? `<div class="msg good">Nice! +${v} point${v > 1 ? "s" : ""}</div>` : `<div class="msg bad">Tricky one!</div>`);
+      ok ? Sound.good() : Sound.bad(); controls();
+    };
+    const act = (a) => {
+      if (a === "yes") { if (phase === "ask") reveal(); mark(true); }
+      else if (a === "no" && phase === "revealed") mark(false);
+      else if (a === "reveal" && phase === "ask") reveal();
+      else if (a === "hint") hint();
+      else if (a === "next" && phase === "revealed") { if (!marked) mark(false); App.nextRound(); }
+    };
+    const hint = () => {
+      if (phase !== "ask") return;
+      if (hintLvl >= 2) { App.toast("That's all the hints!"); return; }
+      hintLvl++; Sound.click();
+      const lines = [];
+      if (hintLvl >= 1) lines.push(p.h ? esc(p.h) : p.y ? `📅 ${p.y}` : `🔤 ${p.a.split(/\s+/).length} words`);
+      if (hintLvl >= 2) lines.push(`First letters: <b>${esc(firstLetters(p.a))}</b>`);
+      $("#dans").innerHTML = lines.map(l => `<div class="hintbox">💡 ${l}</div>`).join("");
+      App.setStatus(`<span class="ptsbadge">Worth ${pts()} pt${pts() > 1 ? "s" : ""}</span>`);
+    };
+    const bar = () => {
+      const b = $("#dbar"); if (!b) return;
+      if (!S.decoderTimer) { b.style.visibility = "hidden"; return; }
+      b.style.visibility = phase === "ask" ? "visible" : "hidden";
+      b.querySelector("i").style.width = (remain / S.decoderTimer * 100) + "%";
+      b.classList.toggle("low", remain <= 5); $("#dsec").textContent = phase === "ask" ? Math.ceil(remain) + "s" : "";
+    };
+    let n = 0;
+    return {
+      mount(stage) {
+        stage.innerHTML = `<div class="cat" id="dcat"></div><div class="emojiseq emoji" id="dseq"></div>
+          <div style="display:flex;align-items:center;gap:1rem"><div class="roundbar" id="dbar"><i></i></div><b id="dsec" style="font-size:1.8rem;min-width:3rem"></b></div>
+          <div id="dans" style="min-height:8rem;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-top:1rem"></div>`;
+      },
+      round() {
+        const order = [1, 1, 2, 2, 3, 2];
+        const want = order[n++ % order.length];
+        p = App.deck("decoder", EMOJI_PUZZLES, x => x.a).next(null, x => x.d === want);
+        phase = "ask"; hintLvl = 0; marked = false; remain = S.decoderTimer || 0; lastTick = 99;
+        $("#dcat").textContent = CAT_LABEL[p.c] || p.c;
+        const seq = $("#dseq"); seq.textContent = p.e; seq.style.animation = "none"; void seq.offsetWidth; seq.style.animation = "";
+        $("#dans").innerHTML = ""; bar(); controls();
+        App.setStatus(`<span class="ptsbadge">Worth ${pts()} pts</span>`);
+      },
+      frame(dt) {
+        if (phase !== "ask" || !S.decoderTimer) return;
+        remain -= dt / 1000;
+        const s = Math.ceil(remain); if (s <= 5 && s > 0 && s < lastTick) { lastTick = s; Sound.tick(); }
+        if (remain <= 0) { remain = 0; App.toast("⏰ Out of time!"); reveal(); }
+        bar();
+      },
+      onSpace() { act(phase === "ask" ? "reveal" : "next"); },
+      onSkip() { App.nextRound(true); },
+      onHint() { hint(); },
+      onKey(k) { if (k === "y" || k === "enter") { act("yes"); return true; } if (k === "n") { act("no"); return true; } if (k === "r") { act("reveal"); return true; } return false; },
+      pickingNumbers: () => false,
+      destroy() {},
+    };
+  },
+};
+
+/* ---------------- 3. HIGHER OR LOWER ---------------- */
+GAME_DEFS.hl = {
+  id: "hl", name: "Higher or Lower", icon: "⬆️⬇️", color: "#00a39a",
+  desc: "Is the next one higher or lower? Build a streak!",
+  rules: ["Is the hidden value <b>higher ⬆️ or lower ⬇️</b> than the one on the left?",
+          "The group votes. Every correct call adds to the streak. One wrong call and the chain starts again."],
+  keys: [["↑", "Higher"], ["↓", "Lower"], ["Space", "Next"]],
+  create() {
+    let deckDef, deck, left, right, phase, chain = 0, bestChain = 0, raf;
+    const fmt = (it, v = it.v) => {
+      const dp = it.dp != null ? it.dp : deckDef.dp || 0;
+      if (deckDef.plain) return String(Math.round(v));
+      if (deckDef.big && v >= 1e9) return (v / 1e9).toLocaleString("en-AU", { maximumFractionDigits: 2 }) + " billion";
+      if (deckDef.big && v >= 1e6) return (v / 1e6).toLocaleString("en-AU", { maximumFractionDigits: 2 }) + " million";
+      return v.toLocaleString("en-AU", { minimumFractionDigits: dp, maximumFractionDigits: dp });
+    };
+    const unit = () => deckDef.unit && !deckDef.big ? deckDef.unit : "";
+    const okGap = (a, b) => deckDef.gap < 1 ? Math.abs(a.v - b.v) / Math.max(a.v, b.v) >= deckDef.gap : Math.abs(a.v - b.v) >= deckDef.gap;
+    const newChain = () => {
+      const ok = HIGHER_LOWER_DECKS.filter(d => App.deck("hl-" + d.id, d.items, x => x.n).left() >= 4);
+      deckDef = rand(ok.length ? ok : HIGHER_LOWER_DECKS);
+      deck = App.deck("hl-" + deckDef.id, deckDef.items, x => x.n);
+      left = deck.next(); chain = 0;
+    };
+    const pickRight = () => { right = deck.next(it => okGap(it, left)); if (!right) { newChain(); right = deck.next(it => okGap(it, left)); } };
+    const card = (it, hidden, id) => `<div class="hlcard" id="${id}"><div class="e emoji">${esc(it.e)}</div><div class="q">${esc(it.n)}</div><div class="u">${esc(deckDef.q)}</div>
+        <div class="v ${hidden ? "hid" : ""}" id="${id}v">${hidden ? "?" : esc(fmt(it))}</div><div class="u">${hidden ? "&nbsp;" : esc(unit())}</div></div>`;
+    const render = () => {
+      App.stageEl.innerHTML = `<div class="deckname">${esc(deckDef.name)}</div>
+        <div class="hl">${card(left, false, "hlL")}<div class="vs">VS</div>${card(right, true, "hlR")}
+        </div><div id="hlmsg" style="min-height:5rem;display:flex;align-items:center;justify-content:center;margin-top:.6rem"></div>`;
+      controls(); status();
+    };
+    const status = () => App.setStatus(`<span class="pill">⛓️ Chain: <b>${chain}</b></span>${bestChain ? `<span class="pill">🏅 Best: ${bestChain}</span>` : ""}`);
+    const controls = () => {
+      const c = App.controlsEl;
+      if (phase === "guess") c.innerHTML = `<button class="btn good big" data-h="up">⬆️ Higher <kbd>↑</kbd></button><button class="btn bad big" data-h="down">⬇️ Lower <kbd>↓</kbd></button><button class="btn" data-h="skip">⏭ New pair <kbd>→</kbd></button>`;
+      else c.innerHTML = phase === "revealed" ? `<button class="btn primary big" data-h="next">Next ➜ <kbd>Space</kbd></button>` : "";
+      $$("[data-h]").forEach(x => x.onclick = () => act(x.dataset.h));
+    };
+    const act = (a) => {
+      if ((a === "up" || a === "down") && phase === "guess") guess(a === "up");
+      else if (a === "next" && phase === "revealed") App.nextRound();
+      else if (a === "skip") App.nextRound(true);
+    };
+    const guess = (up) => {
+      phase = "counting"; controls(); Sound.whoosh();
+      const correct = up ? right.v > left.v : right.v < left.v;
+      const vEl = $("#hlRv"); vEl.classList.remove("hid");
+      const t0 = performance.now(), D = 1300;
+      const step = () => {
+        if (App.paused) { raf = requestAnimationFrame(step); return; }
+        const k = clamp((performance.now() - t0) / D, 0, 1), e = 1 - Math.pow(1 - k, 3);
+        let v = right.v * e; if (deckDef.plain) v = Math.round(1900 + (right.v - 1900) * e);
+        vEl.textContent = fmt(right, k < 1 ? v : right.v);
+        if (k < 1) { if (Math.random() < .35) Sound.tick(); raf = requestAnimationFrame(step); }
+        else done(correct);
+      };
+      $("#hlR .u:last-child").innerHTML = esc(unit()) || "&nbsp;";
+      raf = requestAnimationFrame(step);
+    };
+    const done = (correct) => {
+      phase = "revealed";
+      const R = $("#hlR"); R.classList.add(correct ? "right" : "wrong");
+      if (correct) { chain++; bestChain = Math.max(bestChain, chain); Sound.good();
+        $("#hlmsg").innerHTML = `<div class="msg good">✅ Correct! Chain: ${chain} 🔥</div>`; }
+      else { Sound.bad(); $("#hlmsg").innerHTML = `<div class="msg bad">❌ Oh no! The chain ends at ${chain}.</div>`; }
+      App.result(correct, 1); this_.lastCorrect = correct; status(); controls();
+    };
+    const this_ = {
+      lastCorrect: null,
+      mount() {},
+      round(skipped) {
+        if (!deckDef || this_.lastCorrect === false) newChain();
+        else if (this_.lastCorrect === true) left = right;
+        this_.lastCorrect = null;
+        pickRight(); phase = "guess"; render();
+      },
+      frame() {},
+      onSpace() { act("next"); },
+      onSkip() { if (phase !== "counting") { this_.lastCorrect = null; App.nextRound(true); } },
+      onHint() { App.toast("No hints here. Trust your gut! 🤔"); },
+      onKey(k) { if (k === "arrowup") { act("up"); return true; } if (k === "arrowdown") { act("down"); return true; } return false; },
+      pickingNumbers: () => false,
+      destroy() { cancelAnimationFrame(raf); },
+    };
+    return this_;
+  },
+};
+
+/* ---------------- 4. ODD ONE OUT ---------------- */
+GAME_DEFS.odd = {
+  id: "odd", name: "Odd One Out", icon: "🤔", color: "#ffb400",
+  desc: "Four tiles. One doesn't belong. Debate!",
+  rules: ["Three of these tiles have something in common. <b>Which one is the odd one out?</b>",
+          "Debate as a group, then lock in your pick before the reveal."],
+  keys: [["1–4", "Pick a tile"], ["Space", "Reveal / Next"], ["H", "Rule one out"]],
+  create() {
+    let q, order, pick = -1, phase, elim = -1;
+    const controls = () => {
+      const c = App.controlsEl;
+      c.innerHTML = phase === "pick"
+        ? `<button class="btn" data-o="hint">💡 Rule one out <kbd>H</kbd></button><button class="btn primary big" data-o="reveal">👀 Reveal <kbd>Space</kbd></button>`
+        : `<button class="btn primary big" data-o="next">Next ➜ <kbd>Space</kbd></button>`;
+      $$("[data-o]", c).forEach(b => b.onclick = () => act(b.dataset.o));
+    };
+    const select = (i) => {
+      if (phase !== "pick" || i === elim) return;
+      pick = pick === i ? -1 : i; Sound.click();
+      $$(".tile").forEach((t, j) => t.classList.toggle("picked", j === pick));
+    };
+    const act = (a) => {
+      if (a === "reveal" && phase === "pick") reveal();
+      else if (a === "next" && phase === "revealed") App.nextRound();
+      else if (a === "hint") hint();
+    };
+    const reveal = () => {
+      phase = "revealed"; const oddPos = order.indexOf(q.o);
+      $$(".tile").forEach((t, j) => { t.classList.remove("elim"); t.classList.toggle("odd", j === oddPos); t.classList.toggle("dim", j !== oddPos); });
+      const ok = pick === oddPos, pts = elim >= 0 ? 1 : 2;
+      let msg = pick < 0 ? "" : ok ? `<div class="msg good">✅ Spot on! +${pts}</div>` : `<div class="msg bad">❌ Not quite!</div>`;
+      $("#oans").innerHTML = msg + `<div class="why">💡 ${esc(q.w)}</div>`;
+      if (pick < 0) Sound.chime(); else ok ? Sound.good() : Sound.bad();
+      App.result(pick < 0 ? false : ok, pts); controls();
+    };
+    const hint = () => {
+      if (phase !== "pick" || elim >= 0) return;
+      const oddPos = order.indexOf(q.o);
+      const cands = [0, 1, 2, 3].filter(i => i !== oddPos && i !== pick);
+      elim = rand(cands); Sound.click();
+      $$(".tile")[elim].classList.add("elim");
+      App.toast("💡 It's definitely not that one");
+      App.setStatus(`<span class="ptsbadge">Worth 1 pt</span>`);
+    };
+    return {
+      mount(stage) { stage.innerHTML = `<div class="ootq">Which one is the odd one out?</div><div class="tiles" id="otiles"></div><div id="oans" style="min-height:8rem;display:flex;flex-direction:column;align-items:center;justify-content:center"></div>`; },
+      round() {
+        q = App.deck("odd", ODD_ONE_OUT, x => x.t.join()).next();
+        order = shuffle([0, 1, 2, 3]); pick = -1; elim = -1; phase = "pick";
+        $("#otiles").innerHTML = order.map((i, j) => { const [e, n] = q.t[i].split("|"); return `<div class="tile" data-i="${j}"><span class="n">${j + 1}</span><div class="e emoji">${esc(e)}</div><div>${esc(n)}</div></div>`; }).join("");
+        $$(".tile").forEach(t => t.onclick = () => select(+t.dataset.i));
+        $("#oans").innerHTML = ""; controls();
+        App.setStatus(`<span class="ptsbadge">Worth 2 pts</span>`);
+      },
+      frame() {},
+      onSpace() { act(phase === "pick" ? "reveal" : "next"); },
+      onSkip() { App.nextRound(true); },
+      onHint() { hint(); },
+      onKey(k) { if (phase === "pick" && /^[1-4]$/.test(k)) { select(+k - 1); return true; } if (k === "enter") { this.onSpace(); return true; } return false; },
+      pickingNumbers: () => phase === "pick",
+      destroy() {},
+    };
+  },
+};
+
+/* ---------------- 5. DRAW IT BACK ---------------- */
+GAME_DEFS.draw = {
+  id: "draw", name: "Draw It Back", icon: "✏️", color: "#3b82f6",
+  desc: "Watch it being drawn. Guess before it's finished!",
+  rules: ["I'm drawing something, line by line, <b>Pictionary style</b>.",
+          "Shout out what it is! The less of the drawing you need, the more points you get."],
+  keys: [["Space", "Pause for a guess"], ["Y", "Correct!"], ["N", "Keep drawing"], ["R", "Reveal"]],
+  create() {
+    let d, phase, elapsed = 0, dur, segs = [], paths = [], svg, frame, pen, hinted = false;
+    const SPEED = { slow: 32000, normal: 23000, fast: 15000 };
+    const pts = () => { const f = elapsed / dur; return f < .35 ? 5 : f < .55 ? 4 : f < .7 ? 3 : f < .85 ? 2 : 1; };
+    const build = () => {
+      const NS = "http://www.w3.org/2000/svg";
+      svg.innerHTML = `<defs><filter id="wob" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="${Math.floor(Math.random() * 99)}"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></defs><g filter="url(#wob)" id="dg"></g>`;
+      const g = svg.querySelector("#dg"); paths = [];
+      d.s.forEach(str => {
+        const p = document.createElementNS(NS, "path"); p.setAttribute("d", str);
+        p.setAttribute("fill", "none"); p.setAttribute("stroke", "#241a4d"); p.setAttribute("stroke-width", "4.2");
+        p.setAttribute("stroke-linecap", "round"); p.setAttribute("stroke-linejoin", "round"); g.appendChild(p);
+        let len = 100; try { len = p.getTotalLength() || 100; } catch (e) {}
+        p.style.strokeDasharray = len + " " + len; p.style.strokeDashoffset = len; paths.push({ p, len });
+      });
+      // timeline: time per stroke proportional to length, plus a short pen-lift gap
+      const GAP = 0.25, total = paths.reduce((a, x) => a + x.len, 0) + GAP * 60 * paths.length;
+      let t = 0; segs = paths.map(x => { const s = t; t += x.len / total; const e = t; t += GAP * 60 / total; return { s, e, ...x }; });
+    };
+    const draw = () => {
+      const f = clamp(elapsed / dur, 0, 1); let cur = null;
+      segs.forEach(sg => {
+        const k = clamp((f - sg.s) / (sg.e - sg.s), 0, 1);
+        sg.p.style.strokeDashoffset = sg.len * (1 - k);
+        if (k > 0 && k < 1) cur = { sg, k };
+      });
+      if (cur && pen) {
+        try { const pt = cur.sg.p.getPointAtLength(cur.sg.len * cur.k), sc = frame.clientWidth / 200;
+          pen.style.left = pt.x * sc + "px"; pen.style.top = pt.y * sc + "px"; pen.style.opacity = phase === "drawing" ? 1 : .5; } catch (e) {}
+      } else if (pen) pen.style.opacity = 0;
+      if (phase !== "revealed") App.setStatus(`<span class="ptsbadge">Worth ${pts()} pt${pts() > 1 ? "s" : ""}</span><span class="pill">✏️ ${Math.round(f * 100)}% drawn</span>`);
+    };
+    const controls = () => {
+      const c = App.controlsEl;
+      if (phase === "drawing") c.innerHTML = `<button class="btn sun big" data-w="freeze">✋ Pause for a guess <kbd>Space</kbd></button><button class="btn" data-w="hint">💡 Hint <kbd>H</kbd></button><button class="btn" data-w="reveal">👀 Reveal <kbd>R</kbd></button>`;
+      else if (phase === "frozen" || phase === "done") c.innerHTML = `<button class="btn good big" data-w="yes">✅ Correct <kbd>Y</kbd></button>${phase === "frozen" ? `<button class="btn big" data-w="go">✏️ Keep drawing <kbd>N</kbd></button>` : ""}<button class="btn" data-w="reveal">👀 Reveal <kbd>R</kbd></button>`;
+      else c.innerHTML = `<button class="btn primary big" data-w="next">Next ➜ <kbd>Space</kbd></button>`;
+      $$("[data-w]", c).forEach(b => b.onclick = () => act(b.dataset.w));
+    };
+    const act = (a) => {
+      if (a === "freeze" && phase === "drawing") { phase = "frozen"; Sound.freeze(); frame.classList.add("frozen"); controls(); draw(); }
+      else if (a === "go" && phase === "frozen") { phase = "drawing"; frame.classList.remove("frozen"); controls(); }
+      else if (a === "yes" && (phase === "frozen" || phase === "done")) finish(true);
+      else if (a === "reveal" && phase !== "revealed") finish(false);
+      else if (a === "hint") hint();
+      else if (a === "next" && phase === "revealed") App.nextRound();
+    };
+    const finish = (ok) => {
+      const p = pts(); const pct = Math.round(clamp(elapsed / dur, 0, 1) * 100);
+      phase = "revealed"; frame.classList.remove("frozen"); elapsed = dur; draw(); if (pen) pen.style.opacity = 0;
+      $("#wans").innerHTML = `<div class="answer">${esc(d.a)}</div>` + (ok ? `<div class="msg good">Got it at ${pct}% drawn! +${p}</div>` : "");
+      App.setStatus(ok ? `<span class="ptsbadge">+${p}</span>` : "");
+      ok ? Sound.good() : Sound.chime(); App.result(ok, p); controls();
+    };
+    const hint = () => {
+      if (phase === "revealed" || hinted) return; hinted = true;
+      $("#wans").innerHTML = `<div class="hintbox">💡 <span style="letter-spacing:.1rem">${esc(letterBlanks(d.a))}</span></div>`;
+    };
+    return {
+      mount(stage) {
+        stage.innerHTML = `<div class="layout-row"><div class="drawframe" id="wframe"><svg viewBox="0 0 200 200" id="wsvg"></svg><div class="pen emoji" id="wpen">✏️</div></div>
+          <div class="zside" id="wans"></div></div>`;
+        svg = $("#wsvg"); frame = $("#wframe"); pen = $("#wpen");
+      },
+      round() {
+        d = App.deck("draw", DRAWINGS, x => x.a).next();
+        dur = SPEED[S.drawSpeed] || SPEED.normal; elapsed = 0; phase = "drawing"; hinted = false;
+        $("#wans").innerHTML = ""; frame.classList.remove("frozen"); build(); draw(); controls();
+      },
+      frame(dt) {
+        if (phase !== "drawing") return;
+        elapsed += dt; if (elapsed >= dur) { elapsed = dur; phase = "done"; controls(); App.toast("✏️ Finished! Anyone?"); }
+        draw();
+      },
+      onSpace() { if (phase === "drawing") act("freeze"); else if (phase === "frozen") act("go"); else if (phase === "done") act("reveal"); else act("next"); },
+      onSkip() { App.nextRound(true); },
+      onHint() { hint(); },
+      onKey(k) { if (k === "y" || k === "enter") { act("yes"); return true; } if (k === "n") { act("go"); return true; } if (k === "r") { act("reveal"); return true; } return false; },
+      pickingNumbers: () => false,
+      destroy() {},
+    };
+  },
+};
+
+const GAME_ORDER = ["zoom", "decoder", "hl", "odd", "draw"];
+
+/* =====================================================================
+   APP SHELL: screens, session timer, scoreboard, keyboard
+   ===================================================================== */
+const App = {
+  screen: "home", session: null, game: null, gameDef: null, paused: false, modal: null,
+  stageEl: null, controlsEl: null, lastTs: 0,
+
+  init() {
+    document.documentElement.dataset.theme = S.dark ? "dark" : "light";
+    this.renderUtil(); this.home();
+    document.addEventListener("keydown", e => this.onKey(e));
+    ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => Sound.init(), { passive: true }));
+    document.addEventListener("fullscreenchange", () => this.renderUtil());
+    setInterval(() => this.tickTimer(), 200);
+    const loop = (ts) => { const dt = this.lastTs ? Math.min(100, ts - this.lastTs) : 16; this.lastTs = ts;
+      if (this.screen === "game" && this.game && !this.paused) { try { this.game.frame(dt); } catch (e) { console.error(e); } }
+      requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  },
+
+  /* ---------- utility bar ---------- */
+  renderUtil() {
+    const fs = !!document.fullscreenElement;
+    $("#utilbar").innerHTML = `
+      <button class="btn icon" title="Fullscreen (F)" data-u="fs"><span class="emoji">${fs ? "🗗" : "⛶"}</span></button>
+      <button class="btn icon" title="Mute (M)" data-u="mute"><span class="emoji">${S.mute ? "🔇" : "🔊"}</span></button>
+      <button class="btn icon" title="Dark mode" data-u="dark"><span class="emoji">${S.dark ? "☀️" : "🌙"}</span></button>
+      <button class="btn icon ${S.legend ? "on" : ""}" title="Keyboard legend (K)" data-u="keys"><span class="emoji">⌨️</span></button>
+      ${this.screen === "home" ? `<button class="btn icon" title="Settings" data-u="settings"><span class="emoji">⚙️</span></button>` : ""}`;
+    $$("[data-u]").forEach(b => b.onclick = () => this.util(b.dataset.u));
+  },
+  util(u) {
+    if (u === "fs") this.fullscreen();
+    if (u === "mute") { S.mute = !S.mute; saveSettings(); this.toast(S.mute ? "🔇 Sound off" : "🔊 Sound on"); }
+    if (u === "dark") { S.dark = !S.dark; saveSettings(); document.documentElement.dataset.theme = S.dark ? "dark" : "light"; }
+    if (u === "keys") { S.legend = !S.legend; saveSettings(); this.renderLegend(); }
+    if (u === "settings") this.settings();
+    this.renderUtil();
+  },
+  fullscreen() {
+    try { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => this.toast("Fullscreen isn't available here. Try F11"));
+      else document.exitFullscreen(); } catch (e) { this.toast("Fullscreen isn't available here. Try F11"); }
+  },
+  toast(msg) {
+    let t = $("#toast"); if (!t) { t = document.createElement("div"); t.id = "toast"; document.body.appendChild(t);
+      t.style.cssText = "position:fixed;left:50%;top:7.4rem;transform:translateX(-50%);z-index:90;background:var(--ink);color:var(--panel);font-weight:800;font-size:1.7rem;padding:.6rem 1.4rem;border-radius:1rem;pointer-events:none;transition:opacity .3s"; }
+    t.textContent = msg; t.style.opacity = 1; clearTimeout(this._tt); this._tt = setTimeout(() => t.style.opacity = 0, 1800);
+  },
+
+  /* ---------- legend ---------- */
+  renderLegend() {
+    let el = $("#legend"); if (el) el.remove();
+    if (!S.legend) return;
+    el = document.createElement("div"); el.id = "legend";
+    let rows;
+    if (this.screen === "game" && this.gameDef) {
+      rows = [...this.gameDef.keys, ["→", "Skip"], ["P", "Pause"]];
+      if (this.session && this.session.teams) rows.push(["1–" + this.session.teams.length, this.gameDef.id === "odd" ? "Pick tile / award" : "Award points"]);
+      rows.push(["Esc", "Menu"], ["K", "Hide keys"]);
+    } else if (this.screen === "home") rows = [["1–5", "Choose game"], ["S", "Surprise me"], ["X", "Mix mode"], ["F", "Fullscreen"], ["M", "Mute"], ["K", "Hide keys"]];
+    else if (this.screen === "rules") rows = [["Space", "Start"], ["Esc", "Menu"], ["F", "Fullscreen"], ["M", "Mute"], ["K", "Hide keys"]];
+    else if (this.screen === "wrap") rows = [["Space", "Play again"], ["Esc", "Menu"]];
+    else rows = [["Esc", "Menu"]];
+    el.innerHTML = `<div class="lrow">${rows.map(r => `<span><kbd>${r[0]}</kbd> ${r[1]}</span>`).join("")}</div>`;
+    document.body.appendChild(el);
+  },
+
+  /* ---------- screens ---------- */
+  setScreen(name, html) {
+    this.screen = name; this.paused = false; $("#pauseov") && $("#pauseov").remove();
+    document.body.classList.toggle("ingame", name !== "home");
+    $("#app").innerHTML = html; $("#app").className = name; this.renderUtil(); this.renderLegend();
+  },
+  home() {
+    if (this.game) { try { this.game.destroy(); } catch (e) {} this.game = null; }
+    this.session = null; this.closeModal();
+    const cards = GAME_ORDER.map((id, i) => { const g = GAME_DEFS[id];
+      return `<div class="card" data-g="${id}" tabindex="0"><div class="band" style="background:${g.color}"></div><div class="ic emoji">${g.icon}</div><h3>${g.name}</h3><p>${g.desc}</p><kbd>${i + 1}</kbd></div>`; }).join("");
+    this.setScreen("home", `<div class="screen">
+      <h1 class="title"><span class="emoji">🎉</span> <span class="t1">Team</span> <span class="t2">Connect</span> Games</h1>
+      <div class="subtitle">Quick-fire games to kick off the meeting. Pick one and go!</div>
+      <div class="cards">${cards}</div>
+      <div class="homebtns">
+        <button class="btn pink big" data-h="surprise"><span class="emoji">🎲</span> Surprise me <kbd>S</kbd></button>
+        <button class="btn teal big" data-h="mix"><span class="emoji">🔀</span> Mix it up <kbd>X</kbd></button>
+      </div></div>`);
+    $$(".card").forEach(c => c.onclick = () => this.setup({ mode: "single", game: c.dataset.g }));
+    $$("[data-h]").forEach(b => b.onclick = () => b.dataset.h === "surprise" ? this.surprise() : this.setup({ mode: "mix" }));
+  },
+  surprise() {
+    const cards = $$(".card"); if (!cards.length) return;
+    const target = Math.floor(Math.random() * cards.length); let i = 0, steps = 12 + target;
+    const spin = () => {
+      cards.forEach(c => c.style.outline = ""); const c = cards[i % cards.length];
+      c.style.outline = ".5rem solid var(--sun)"; Sound.tick();
+      if (i < steps) { i++; setTimeout(spin, 60 + i * 9); }
+      else { Sound.chime(); setTimeout(() => { c.style.outline = ""; this.setup({ mode: "single", game: c.dataset.g }); }, 450); }
+    };
+    spin();
+  },
+
+  /* ---------- modal helpers ---------- */
+  openModal(html, onKey) {
+    this.closeModal();
+    const w = document.createElement("div"); w.className = "modalwrap"; w.innerHTML = `<div class="modal">${html}</div>`;
+    w.addEventListener("pointerdown", e => { if (e.target === w) this.closeModal(); });
+    document.body.appendChild(w); this.modal = { el: w, onKey };
+    return w;
+  },
+  closeModal() { if (this.modal) { this.modal.el.remove(); this.modal = null; } },
+
+  /* ---------- session setup ---------- */
+  setup(opts) {
+    const st = { mode: opts.mode || "single", game: opts.game || GAME_ORDER[0], mix: (S.mix || []).filter(g => GAME_DEFS[g]).slice(0, 3),
+      minutes: S.minutes, custom: S.customMin, scoring: S.scoring, teams: S.teams };
+    if (st.mode === "mix" && st.mix.length < 2) st.mix = ["zoom", "decoder"];
+    const draw = () => {
+      const gchips = GAME_ORDER.map(id => { const g = GAME_DEFS[id];
+        const on = st.mode === "single" ? st.game === id : st.mix.includes(id);
+        const dis = st.mode === "mix" && !on && st.mix.length >= 3;
+        const ord = st.mode === "mix" && on ? ` <b>#${st.mix.indexOf(id) + 1}</b>` : "";
+        return `<button class="chip ${on ? "on" : ""} ${dis ? "dis" : ""}" data-sg="${id}"><span class="emoji">${g.icon}</span> ${g.name}${ord}</button>`; }).join("");
+      const lens = [2, 3, 4, 5].map(m => `<button class="chip ${st.minutes === m ? "on" : ""}" data-sm="${m}">${m} min</button>`).join("");
+      const per = st.mode === "mix" && st.minutes !== 0 && st.mix.length ? ` · about ${fmtTime(this.totalSecs(st) / st.mix.length)} per game` : "";
+      w.querySelector(".modal").innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap"><h2 style="margin:0">${st.mode === "mix" ? "🔀 Mix it up" : `<span class="emoji">${GAME_DEFS[st.game].icon}</span> ${GAME_DEFS[st.game].name}`}</h2>
+        <div class="row" style="margin:0"><button class="chip ${st.mode === "single" ? "on" : ""}" data-mode="single">🎯 One game</button><button class="chip ${st.mode === "mix" ? "on" : ""}" data-mode="mix">🔀 Mix 2–3 games</button></div></div>
+        <div class="lbl">${st.mode === "mix" ? "Tick 2 or 3 games (played in this order)" : "Game"}</div>
+        <div class="row">${gchips}</div>
+        <div class="lbl">Session length <span class="note" style="text-transform:none;letter-spacing:0">${st.minutes === 0 ? "· play until you press Esc" : `· total ${fmtTime(this.totalSecs(st))}${per}`}</span></div>
+        <div class="row">${lens}
+          <button class="chip ${st.minutes === -1 ? "on" : ""}" data-sm="-1">Custom</button>
+          <input class="txt num" id="custmin" type="number" min="1" max="60" step="0.5" value="${st.custom}" ${st.minutes === -1 ? "" : "disabled"}> <span class="note">min</span>
+          <button class="chip ${st.minutes === 0 ? "on" : ""}" data-sm="0">∞ No timer</button></div>
+        <div class="lbl">Scoring</div>
+        <div class="row"><button class="chip ${st.scoring === "group" ? "on" : ""}" data-sc="group">🔥 Group mode (team streak)</button><button class="chip ${st.scoring === "teams" ? "on" : ""}" data-sc="teams">🏆 Teams mode</button></div>
+        ${st.scoring === "teams" ? `<input class="txt" style="width:100%" id="teamnames" placeholder="2–6 names, separated by commas" value="${esc(st.teams.split(/[\n,]+/).map(x => x.trim()).filter(Boolean).join(", "))}"><div class="note" style="margin-top:.3rem">2–6 names or teams, separated by commas. Award points by clicking a name or pressing its number key.</div>` : ""}
+        <div class="foot"><button class="btn" data-x="cancel">Cancel <kbd>Esc</kbd></button><span id="seterr" class="note" style="color:var(--bad)"></span><button class="btn primary big" data-x="go">Let's play ▶ <kbd>Enter</kbd></button></div>`;
+      const m = w.querySelector(".modal");
+      $$("[data-mode]", m).forEach(b => b.onclick = () => { st.mode = b.dataset.mode; if (st.mode === "mix" && st.mix.length < 2) st.mix = [st.game, GAME_ORDER.find(g => g !== st.game)]; draw(); });
+      $$("[data-sg]", m).forEach(b => b.onclick = () => { const id = b.dataset.sg;
+        if (st.mode === "single") st.game = id;
+        else if (st.mix.includes(id)) st.mix = st.mix.filter(x => x !== id); else if (st.mix.length < 3) st.mix.push(id);
+        draw(); });
+      $$("[data-sm]", m).forEach(b => b.onclick = () => { st.minutes = +b.dataset.sm; draw(); if (st.minutes === -1) $("#custmin").focus(); });
+      $$("[data-sc]", m).forEach(b => b.onclick = () => { if (st.scoring === "teams") st.teams = $("#teamnames").value; st.scoring = b.dataset.sc; draw(); if (st.scoring === "teams") $("#teamnames").focus(); });
+      const cm = $("#custmin", m); cm.oninput = () => { st.custom = parseFloat(cm.value) || 1; };
+      const tn = $("#teamnames", m); if (tn) tn.oninput = () => st.teams = tn.value;
+      $("[data-x=cancel]", m).onclick = () => this.closeModal();
+      $("[data-x=go]", m).onclick = go;
+    };
+    const go = () => {
+      const tn = $("#teamnames"); if (tn) st.teams = tn.value;
+      const err = $("#seterr");
+      if (st.mode === "mix" && st.mix.length < 2) { err.textContent = "Tick at least 2 games"; return; }
+      let teams = null;
+      if (st.scoring === "teams") {
+        const names = st.teams.split(/[\n,]+/).map(s => s.trim()).filter(Boolean).slice(0, 6);
+        if (names.length < 2) { err.textContent = "Enter at least 2 team names"; return; }
+        teams = names.map(n => ({ name: n.slice(0, 24), score: 0 }));
+      }
+      Object.assign(S, { mode: st.mode, minutes: st.minutes, customMin: st.custom, scoring: st.scoring, teams: st.teams });
+      if (st.mode === "mix") S.mix = st.mix; saveSettings();
+      this.closeModal();
+      this.startSession({ games: st.mode === "mix" ? st.mix.slice() : [st.game], total: this.totalSecs(st), teams });
+    };
+    const w = this.openModal("", (k, e) => {
+      if (k === "escape") { this.closeModal(); return true; }
+      if (k === "enter") { go(); return true; }
+      return false;
+    });
+    draw();
+  },
+  totalSecs(st) { return st.minutes === 0 ? 0 : st.minutes === -1 ? Math.round(clamp(st.custom || 1, .5, 60) * 60) : st.minutes * 60; },
+
+  /* ---------- settings ---------- */
+  settings() {
+    const w = this.openModal("", (k) => { if (k === "escape") { this.closeModal(); return true; } return false; });
+    const draw = () => {
+      const opt = (key, vals, lab) => vals.map((v, i) => `<button class="chip ${S[key] === v ? "on" : ""}" data-k="${key}" data-v="${v}">${lab[i]}</button>`).join("");
+      w.querySelector(".modal").innerHTML = `<h2>⚙️ Settings</h2>
+        <div class="lbl">Emoji Decoder: per-round countdown</div><div class="row">${opt("decoderTimer", [0, 15, 20, 30, 45, 60], ["Off", "15s", "20s", "30s", "45s", "60s"])}</div>
+        <div class="lbl">Draw It Back: drawing speed</div><div class="row">${opt("drawSpeed", ["slow", "normal", "fast"], ["🐢 Slow (~32s)", "🚶 Normal (~23s)", "🐇 Fast (~15s)"])}</div>
+        <div class="lbl">Zoom Out: zoom duration</div><div class="row">${opt("zoomSecs", [12, 20, 30], ["Quick (12s)", "Normal (20s)", "Slow (30s)"])}</div>
+        <div class="lbl">Display & sound</div><div class="row">
+          <button class="chip ${S.dark ? "on" : ""}" data-t="dark">🌙 Dark mode</button>
+          <button class="chip ${S.mute ? "on" : ""}" data-t="mute">🔇 Mute</button>
+          <button class="chip ${S.legend ? "on" : ""}" data-t="legend">⌨️ Keyboard legend</button></div>
+        <div class="lbl">No-repeat history</div>
+        <div class="row"><button class="btn bad small" data-r="hist">🗑️ Reset history</button><span class="note" id="histnote">The app avoids items you've seen in recent sessions${this.storageOK() ? "." : " (browser storage is unavailable, so history only lasts this session)."}</span></div>
+        <div class="foot"><span class="note">Content counts: ${ZOOM_ITEMS.length} zooms · ${EMOJI_PUZZLES.length} emoji puzzles · ${HIGHER_LOWER_DECKS.reduce((a, d) => a + d.items.length, 0)} higher/lower items · ${ODD_ONE_OUT.length} odd-one-outs · ${DRAWINGS.length} drawings</span><button class="btn primary" data-x="close">Done</button></div>`;
+      const m = w.querySelector(".modal");
+      $$("[data-k]", m).forEach(b => b.onclick = () => { const v = b.dataset.v; S[b.dataset.k] = isNaN(+v) ? v : +v; saveSettings(); draw(); });
+      $$("[data-t]", m).forEach(b => b.onclick = () => { const k = b.dataset.t; S[k] = !S[k]; saveSettings();
+        document.documentElement.dataset.theme = S.dark ? "dark" : "light"; this.renderUtil(); this.renderLegend(); draw(); });
+      $("[data-r]", m).onclick = () => { History.reset(); $("#histnote").textContent = "✅ History cleared. Everything is fresh again."; Sound.chime(); };
+      $("[data-x]", m).onclick = () => this.closeModal();
+    };
+    draw();
+  },
+  storageOK() { try { localStorage.setItem("tcg._t", "1"); localStorage.removeItem("tcg._t"); return true; } catch (e) { return false; } },
+
+  /* ---------- session ---------- */
+  startSession({ games, total, teams }) {
+    const n = games.length, untimed = !total;
+    const base = Math.floor(total / n), segs = games.map((_, i) => untimed ? 0 : base + (i < total - base * n ? 1 : 0));
+    this.session = { games, segs, segIdx: 0, untimed, timeUp: false, segUp: false, running: false, rounds: 0, correct: 0,
+      streak: 0, best: 0, teams, pending: 0, decks: {}, lastTick: 99, cfg: { games: games.slice(), total, teams: teams ? teams.map(t => t.name) : null } };
+    this.rules(games[0]);
+  },
+  deck(gid, items, keyFn) { const d = this.session.decks; return d[gid] || (d[gid] = new Deck(gid, items, keyFn)); },
+  remaining() { const s = this.session; return s.segs.slice(s.segIdx).reduce((a, b) => a + b, 0); },
+  rules(gid) {
+    const g = GAME_DEFS[gid], s = this.session;
+    this.gameDef = g;
+    const info = [s.untimed ? "∞ No timer" : `⏱️ ${fmtTime(this.remaining())}${s.games.length > 1 ? ` · ${s.games.length} games` : ""}`,
+      s.teams ? `🏆 ${s.teams.map(t => esc(t.name)).join(" vs ")}` : "🔥 Group mode"].join(" &nbsp;·&nbsp; ");
+    this.setScreen("rules", `<div class="screen"><div class="splash">
+      <div class="bigic emoji">${g.icon}</div><h1>${g.name}</h1>
+      <div class="rules">${g.rules.map(r => `<div>${r}</div>`).join("")}</div>
+      <button class="btn primary big" id="startbtn">Start ▶ <kbd>Space</kbd></button>
+      <div class="note" style="margin-top:1.4rem;font-size:1.5rem">${info}</div></div></div>`);
+    $("#startbtn").onclick = () => this.beginGame(gid);
+  },
+  beginGame(gid) {
+    const g = GAME_DEFS[gid], s = this.session;
+    this.gameDef = g;
+    this.setScreen("game", `<div id="hud">
+        <div id="hudgame"><span class="emoji">${g.icon}</span> ${g.name}${s.games.length > 1 ? ` <span class="note" style="font-size:1.2rem">(${s.segIdx + 1}/${s.games.length})</span>` : ""}</div>
+        <div id="hudmid"><span id="status"></span><span id="lastpill"></span></div>
+        <div id="timerbox">
+          <div><div id="timer">${s.untimed ? "∞" : fmtTime(this.remaining())}</div><div id="timersub"></div></div>
+          <button class="btn icon" data-t="pause" title="Pause (P)"><span class="emoji" id="pauseic">⏸️</span></button>
+          ${s.untimed ? "" : `<button class="btn small" data-t="minus" title="Remove 30 seconds">−30s</button><button class="btn small" data-t="plus" title="Add 30 seconds">+30s</button>`}
+        </div></div>
+      <div id="stage"></div><div id="controls"></div><div id="scoreboard"></div>`);
+    $$("[data-t]").forEach(b => b.onclick = () => { const t = b.dataset.t; if (t === "pause") this.togglePause(); else this.adjust(t === "plus" ? 30 : -30); });
+    this.stageEl = $("#stage"); this.controlsEl = $("#controls");
+    if (this.game) { try { this.game.destroy(); } catch (e) {} }
+    this.game = g.create(); this.game.mount(this.stageEl, this.controlsEl);
+    s.running = true; s.lastTick = 99;
+    this.renderScore(); this.renderTimer();
+    this.game.round();
+  },
+  setStatus(html) { const el = $("#status"); if (el) el.innerHTML = html; },
+
+  /* called by games when the host moves on to the next round */
+  nextRound(skipped) {
+    const s = this.session; if (!s) return;
+    s.pending = 0; this.renderScore();
+    if (s.timeUp) { this.wrap(); return; }
+    if (s.segUp) { this.nextGame(); return; }
+    if (skipped) Sound.whoosh();
+    this.game.round(skipped);
+  },
+  nextGame() {
+    const s = this.session; s.running = false; s.segUp = false; s.segIdx++;
+    try { this.game.destroy(); } catch (e) {} this.game = null;
+    const g = GAME_DEFS[s.games[s.segIdx]]; this.gameDef = g;
+    this.setScreen("transition", `<div class="screen"><div class="splash">
+      <div style="font-size:2.6rem;font-weight:900;color:var(--ink2)">Next up…</div>
+      <div class="bigic emoji">${g.icon}</div><h1>${g.name}</h1>
+      <div class="rules">${g.rules.map(r => `<div>${r}</div>`).join("")}</div>
+      <div class="count" id="cnt">3</div></div></div>`);
+    Sound.whoosh();
+    let c = 3; const step = () => {
+      if (this.screen !== "transition") return;
+      if (this.paused) { setTimeout(step, 200); return; }
+      c--; if (c > 0) { const el = $("#cnt"); el.textContent = c; el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; Sound.tick(); setTimeout(step, 1000); }
+      else this.beginGame(g.id);
+    };
+    Sound.tick(); setTimeout(step, 1000);
+  },
+  result(correct, pts) {
+    const s = this.session; if (!s) return;
+    s.rounds++;
+    if (correct) { s.correct++; s.streak++; s.best = Math.max(s.best, s.streak); if (s.teams) s.pending = pts || 1; }
+    else s.streak = 0;
+    this.renderScore(correct);
+  },
+  award(i, delta) {
+    const s = this.session; if (!s || !s.teams || !s.teams[i]) return;
+    const v = delta != null ? delta : (s.pending || 1);
+    s.teams[i].score = Math.max(0, s.teams[i].score + v);
+    if (delta == null) s.pending = 0;
+    v > 0 ? Sound.good() : Sound.click();
+    this.renderScore(); const row = $$(".sbteam")[i]; if (row) { row.classList.remove("bump"); void row.offsetWidth; row.classList.add("bump"); }
+    this.toast(`${v > 0 ? "+" : ""}${v} to ${s.teams[i].name}`);
+  },
+  renderScore(bump) {
+    const el = $("#scoreboard"), s = this.session; if (!el || !s) return;
+    if (s.teams) {
+      el.innerHTML = `<div class="sb">${s.pending ? `<div class="sbaward">Who got it? Press 1–${s.teams.length} for +${s.pending}</div>` : ""}
+        ${s.teams.map((t, i) => `<div class="sbteam" data-i="${i}" title="Click: award points · Right-click: −1"><span class="k">${i + 1}</span><span class="nm">${esc(t.name)}</span><span class="sc">${t.score}</span></div>`).join("")}</div>`;
+      $$(".sbteam", el).forEach(r => { r.onclick = () => this.award(+r.dataset.i); r.oncontextmenu = e => { e.preventDefault(); this.award(+r.dataset.i, -1); }; });
+    } else {
+      el.innerHTML = `<div class="sb"><div class="streak"><span class="emoji">🔥</span> Streak: ${s.streak}</div><div class="note">Best ${s.best} · ${s.correct}/${s.rounds} correct</div></div>`;
+      if (bump) { const st = $(".streak", el); st.style.animation = "pop .5s"; }
+    }
+  },
+
+  /* ---------- timer ---------- */
+  tickTimer() {
+    const now = performance.now(), dt = this._lt ? (now - this._lt) / 1000 : 0; this._lt = now;
+    const s = this.session;
+    if (!s || !s.running || this.paused || s.untimed || this.screen !== "game") { this.renderTimer(); return; }
+    const i = s.segIdx;
+    if (s.segs[i] > 0) {
+      s.segs[i] = Math.max(0, s.segs[i] - dt);
+      const rem = Math.ceil(this.remaining());
+      if (rem <= 5 && rem > 0 && rem < s.lastTick) { s.lastTick = rem; Sound.tick(); }
+      if (s.segs[i] <= 0) {
+        if (i >= s.games.length - 1) { s.timeUp = true; Sound.buzzer(); this.toast("⏰ That's time! Finish this round"); }
+        else { s.segUp = true; Sound.chime(); this.toast(`⏭️ Last round of ${GAME_DEFS[s.games[i]].name}!`); }
+      }
+    }
+    this.renderTimer();
+  },
+  renderTimer() {
+    const s = this.session, el = $("#timer"); if (!el || !s) return;
+    if (s.untimed) { el.textContent = "∞"; return; }
+    const rem = this.remaining();
+    el.textContent = fmtTime(rem);
+    el.classList.toggle("amber", rem <= 60 && rem > 30); el.classList.toggle("red", rem <= 30);
+    el.classList.toggle("paused", this.paused);
+    const sub = $("#timersub");
+    if (sub) sub.textContent = this.paused ? "PAUSED" : s.games.length > 1 && s.segIdx < s.games.length - 1 ? `this game ${fmtTime(s.segs[s.segIdx])}` : "";
+    const lp = $("#lastpill");
+    if (lp) lp.innerHTML = s.timeUp ? `<span class="pill last">⏰ Last round!</span>` : s.segUp ? `<span class="pill last">⏭️ Last round of this game</span>` : "";
+  },
+  adjust(d) {
+    const s = this.session; if (!s || s.untimed) return;
+    const i = s.segIdx; s.segs[i] = Math.max(0, s.segs[i] + d);
+    if (s.segs[i] > 0) { s.timeUp = false; s.segUp = false; s.lastTick = 99; }
+    else if (i >= s.games.length - 1) s.timeUp = true; else s.segUp = true;
+    Sound.click(); this.toast(d > 0 ? "⏱️ +30 seconds" : "⏱️ −30 seconds"); this.renderTimer();
+  },
+  togglePause() {
+    if (!this.session || !["game", "transition"].includes(this.screen)) return;
+    this.paused = !this.paused; Sound.click();
+    const ic = $("#pauseic"); if (ic) ic.textContent = this.paused ? "▶️" : "⏸️";
+    if (this.paused) {
+      const o = document.createElement("div"); o.id = "pauseov"; o.className = "paused-ov";
+      o.innerHTML = `<div class="emoji">⏸️</div><div>Paused</div><small>Press P or click to resume</small>`;
+      o.onclick = () => this.togglePause(); document.body.appendChild(o);
+    } else { const o = $("#pauseov"); if (o) o.remove(); }
+    this.renderTimer();
+  },
+
+  /* ---------- wrap-up ---------- */
+  wrap() {
+    const s = this.session; s.running = false; this._wrapAt = performance.now();
+    try { this.game.destroy(); } catch (e) {} this.game = null;
+    const tt = $("#toast"); if (tt) tt.style.opacity = 0;
+    Sound.good();
+    let body;
+    if (s.teams) {
+      const sorted = s.teams.slice().sort((a, b) => b.score - a.score), top = sorted[0].score;
+      const winners = sorted.filter(t => t.score === top);
+      body = `<div style="font-size:2.4rem;font-weight:900">${top === 0 ? "Everyone's still warming up! 😄" : winners.length > 1 ? "🤝 It's a tie!" : `👑 ${esc(winners[0].name)} wins!`}</div>
+        <div class="final ${sorted.length > 3 ? "two" : ""}">${sorted.map((t, i) => `<div class="frow ${t.score === top && top > 0 ? "win" : ""}" style="animation-delay:${i * .12}s"><span class="emoji">${t.score === top && top > 0 ? "🏆" : ["🥈", "🥉", "🎖️", "🎖️", "🎖️"][Math.min(i - 1, 4)] || "🎖️"}</span><span class="nm">${esc(t.name)}</span><span class="sc">${t.score}</span></div>`).join("")}</div>`;
+    } else {
+      body = `<div class="stats"><div class="stat"><b>${s.correct}</b>correct</div><div class="stat"><b>${s.rounds}</b>rounds played</div><div class="stat"><b>🔥 ${s.best}</b>best streak</div></div>`;
+    }
+    this.setScreen("wrap", `<div class="screen"><div class="splash compact">
+      <div class="bigic emoji">⏰</div><h1>That's time!</h1>${body}
+      <div class="homebtns"><button class="btn primary big" id="again">🔁 Play again <kbd>Space</kbd></button><button class="btn big" id="tohome">🏠 Home <kbd>Esc</kbd></button></div></div></div>`);
+    $("#again").onclick = () => this.again(); $("#tohome").onclick = () => this.home();
+    for (let i = 0; i < 40; i++) { const c = document.createElement("div"); c.className = "confetti emoji";
+      c.textContent = rand(["🎉", "✨", "⭐", "🎊", "💜", "💛", "🦘"]); c.style.left = Math.random() * 100 + "vw";
+      c.style.animationDuration = 2.5 + Math.random() * 2.5 + "s"; c.style.animationDelay = Math.random() * .8 + "s";
+      document.body.appendChild(c); setTimeout(() => c.remove(), 6000); }
+  },
+  again() {
+    const c = this.session.cfg;
+    this.startSession({ games: c.games.slice(), total: c.total, teams: c.teams ? c.teams.map(n => ({ name: n, score: 0 })) : null });
+  },
+
+  /* ---------- keyboard ---------- */
+  onKey(e) {
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key.toLowerCase();
+    const typing = e.target && /INPUT|TEXTAREA/.test(e.target.tagName);
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (this.modal) { if (this.modal.onKey && this.modal.onKey(k, e)) e.preventDefault(); return; }
+    if (typing) return;
+    const handled = () => e.preventDefault();
+    if (k === "f") { this.fullscreen(); return handled(); }
+    if (k === "m") { this.util("mute"); return handled(); }
+    if (k === "k") { this.util("keys"); return handled(); }
+    if (this.screen === "home") {
+      if (/^[1-5]$/.test(k)) { this.setup({ mode: "single", game: GAME_ORDER[+k - 1] }); return handled(); }
+      if (k === "s" || k === " ") { this.surprise(); return handled(); }
+      if (k === "x") { this.setup({ mode: "mix" }); return handled(); }
+      return;
+    }
+    if (k === "escape") { this.home(); return handled(); }
+    if (this.screen === "rules") { if (k === " " || k === "enter") { this.beginGame(this.gameDef.id); return handled(); } return; }
+    if (this.screen === "wrap") { if ((k === " " || k === "enter") && performance.now() - this._wrapAt > 1500) { this.again(); return handled(); } if (k === " ") handled(); return; }
+    if (k === "p") { this.togglePause(); return handled(); }
+    if (this.screen !== "game" || !this.game) return;
+    if (this.paused) { if (k === " ") { this.togglePause(); handled(); } return; }
+    if (e.repeat) return handled();
+    if (/^[1-9]$/.test(k)) {
+      if (this.game.pickingNumbers() && this.game.onKey(k)) return handled();
+      if (this.session.teams && +k <= this.session.teams.length) { this.award(+k - 1, e.shiftKey ? -1 : undefined); return handled(); }
+      if (this.game.onKey(k)) return handled();
+      return;
+    }
+    if (k === "!" || k === "@" || k === "#" || k === "$" || k === "%" || k === "^") { // shift+number on US/AU keyboards
+      const i = "!@#$%^".indexOf(k); if (this.session.teams && i < this.session.teams.length) { this.award(i, -1); return handled(); }
+    }
+    if (k === " ") { this.game.onSpace(); return handled(); }
+    if (k === "arrowright") { this.game.onSkip(); return handled(); }
+    if (k === "h") { this.game.onHint(); return handled(); }
+    if (this.game.onKey(k)) return handled();
+  },
+};
+
+App.init();
+</script>
+</body>
+</html>
