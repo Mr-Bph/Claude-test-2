@@ -227,6 +227,15 @@ html[data-theme="dark"] .zoomframe{background:#f3efff}
 .splash.compact .bigic{font-size:5.5rem}
 .splash.compact h1{font-size:4rem;margin:.2rem 0 .6rem}
 .homebtns .btn.big{font-size:2.1rem;padding:.8rem 2.2rem}
+.pips{display:flex;flex-direction:column;gap:.5rem}
+.pip{width:4.6rem;height:3.6rem;border:.2rem solid var(--line);border-radius:.8rem;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--display);font-weight:900;font-size:1.7rem;line-height:1;background:var(--panel);color:var(--ink);transition:all .3s}
+.pip small{font-size:.8rem;font-family:var(--font)}
+.pip.cur{background:var(--accent2);color:#fff;transform:scale(1.12);box-shadow:0 .25rem 0 var(--line)}
+.pip.past{opacity:.3}
+.judgeq{font-size:2.2rem;font-weight:900;text-align:center;line-height:1.2}
+.judgeq small{font-size:1.4rem;color:var(--ink2);font-weight:700}
+.autonote{font-size:1.5rem;font-weight:800;color:var(--ink2)}
+.btn[disabled]{opacity:.45;cursor:default;transform:none}
 /* ---------- responsive tweaks ---------- */
 @media (max-aspect-ratio: 4/3){ .cards{grid-template-columns:repeat(3,1fr)} :root{font-size:min(1.6vw,2.2vh)} }
 </style>
@@ -929,7 +938,7 @@ const Store = {
   set(k, v) { try { window.localStorage.setItem("tcg." + k, JSON.stringify(v)); } catch (e) { /* storage unavailable: ignore */ } },
 };
 
-const DEFAULTS = { dark: false, mute: false, legend: true, decoderTimer: 30, drawSpeed: "normal", zoomSecs: 20,
+const DEFAULTS = { dark: false, mute: false, legend: true, decoderTimer: 30, drawSpeed: "normal", stepAuto: 0,
   minutes: 3, customMin: 7, scoring: "group", teams: "Team Koala, Team Wombat", mode: "single", mix: ["zoom", "decoder"] };
 const S = Object.assign({}, DEFAULTS, Store.get("settings", {}));
 const saveSettings = () => Store.set("settings", S);
@@ -992,16 +1001,70 @@ class Deck {
    ===================================================================== */
 const GAME_DEFS = {};
 
-/* ---------------- 1. ZOOM OUT ---------------- */
+/* ---------------- HOST ANSWERS WINDOW ----------------
+   A small private pop-up that always shows the current answer, so the host
+   can judge guesses. Share only the game window (not your whole screen),
+   or drag this pop-up onto a second monitor. */
+const Host = {
+  win: null, data: { game: "", answer: "Start a game and the answer appears here", detail: "" },
+  open() {
+    try {
+      if (this.win && !this.win.closed) { this.win.focus(); return; }
+      this.win = window.open("", "tcg_host_answers", "width=600,height=460");
+      if (!this.win) { App.toast("🔒 Pop-up blocked. Allow pop-ups for this file to use host answers"); return; }
+      this.built = false; this.render();
+      App.toast("🔑 Host answers opened. Keep that window off your shared screen!");
+    } catch (e) { App.toast("Host answers window isn't available in this browser"); }
+  },
+  set(d) { this.data = Object.assign({ detail: "", clue: "" }, d); this.render(); },
+  render() {
+    const w = this.win; if (!w || w.closed) return;
+    try {
+      const doc = w.document;
+      if (!doc.getElementById("hv")) {
+        doc.open();
+        doc.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>🔑 Host answers (don't share)</title><style>
+          body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#141127;color:#fdf8ff;padding:22px}
+          .warn{background:#e23b3b;color:#fff;font-weight:800;border-radius:10px;padding:8px 12px;font-size:15px}
+          .g{margin-top:18px;font-size:18px;font-weight:800;color:#cfc6f5;text-transform:uppercase;letter-spacing:1px}
+          .clue{font-size:34px;margin-top:6px;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+          .a{margin-top:10px;font-size:40px;font-weight:900;line-height:1.15;background:#ffc93c;color:#1d1640;border-radius:14px;padding:12px 16px}
+          .d{margin-top:12px;font-size:22px;font-weight:700;line-height:1.3}
+          .t{margin-top:16px;font-size:13px;color:#8f86b8}</style></head><body><div id="hv"></div></body></html>`);
+        doc.close();
+      }
+      const d = this.data;
+      doc.getElementById("hv").innerHTML = `<div class="warn">🙈 Private: don't share this window. In Zoom/Teams, share only the game window.</div>
+        <div class="g">${esc(d.game || "Team Connect Games")}</div>
+        ${d.clue ? `<div class="clue">${esc(d.clue)}</div>` : ""}
+        <div class="a">${esc(d.answer)}</div>${d.detail ? `<div class="d">${esc(d.detail)}</div>` : ""}
+        <div class="t">Updated ${new Date().toLocaleTimeString("en-AU")}</div>`;
+    } catch (e) {}
+  },
+};
+
+/* ---------------- shared bits for the two step-by-step games ---------------- */
+const STEP_PTS = i => Math.max(1, 5 - i);
+function stepPips(n, step, revealed) {
+  return Array.from({ length: n }, (_, i) =>
+    `<div class="pip ${!revealed && i === step ? "cur" : i < step || revealed ? "past" : ""}">${STEP_PTS(i)}<small>pt${STEP_PTS(i) > 1 ? "s" : ""}</small></div>`).join("");
+}
+function judgeButtonsHTML(step, attr) {
+  let h = "";
+  for (let i = 0; i <= step; i++) h += `<button class="btn good" ${attr}="j${i}">✅ Step ${i + 1} · +${STEP_PTS(i)}${i === step ? " <kbd>Y</kbd>" : ""}</button>`;
+  return h + `<button class="btn bad" ${attr}="no">❌ Nobody <kbd>N</kbd></button>`;
+}
+
+/* ---------------- 1. ZOOM OUT (step by step) ---------------- */
 GAME_DEFS.zoom = {
   id: "zoom", name: "Zoom Out", icon: "🔍", color: "#ff4f8b",
-  desc: "Extreme close-up. Guess it before it zooms out!",
-  rules: ["We start <b>super zoomed in</b> on something and slowly zoom out.",
-          "Shout out what it is! The sooner you get it, the more points it's worth."],
-  keys: [["Space", "Freeze for a guess"], ["Y", "Correct!"], ["N", "Keep going"], ["R", "Reveal"]],
+  desc: "Extreme close-up. Guess it in as few zoom steps as you can!",
+  rules: ["We start <b>super zoomed in</b>, then zoom out <b>one step at a time</b>.",
+          "Call out or type your guess in chat. Fewer steps = more points (5 → 1)."],
+  keys: [["Space", "Next step"], ["Y", "Got it"], ["N", "Nobody"], ["R", "Reveal"], ["H", "Hint"]],
   create() {
-    let item, prep, phase, elapsed = 0, canvas, ctx, frame, dur, hinted = false;
-    const ZMAX = 8;
+    const LEVELS = [8, 4.8, 3, 1.9, 1.3], ZMAX = LEVELS[0];
+    let item, prep, step = 0, phase, Z = ZMAX, anim = null, held = 0, judged = false, hinted = false, canvas, ctx, frame;
     const prepEmoji = (emoji) => {
       const N = 900, off = document.createElement("canvas"); off.width = off.height = N;
       const c = off.getContext("2d", { willReadFrequently: true });
@@ -1018,7 +1081,7 @@ GAME_DEFS.zoom = {
         const x = Math.floor(minx + 30 + Math.random() * (maxx - minx - 60)), y = Math.floor(miny + 30 + Math.random() * (maxy - miny - 60));
         if (x < 30 || y < 30 || x > N - 30 || y > N - 30 || A(x, y) < 220) continue;
         let n = 0, s = 0, s2 = 0, inside = true;
-        for (let dy = -24; dy <= 24; dy += 8) for (let dx = -24; dx <= 24; dx += 8) {
+        for (let dy = -24; dy <= 24 && inside; dy += 8) for (let dx = -24; dx <= 24; dx += 8) {
           if (A(x + dx, y + dy) < 150) { inside = false; break; }
           const l = lum(x + dx, y + dy); n++; s += l; s2 += l * l;
         }
@@ -1030,69 +1093,92 @@ GAME_DEFS.zoom = {
       const f = top.length ? rand(top) : { x: (minx + maxx) / 2, y: (miny + maxy) / 2 };
       return { off, cx: (minx + maxx) / 2, cy: (miny + maxy) / 2, size: Math.max(maxx - minx, maxy - miny) * 1.1, fx: f.x, fy: f.y };
     };
-    const pts = () => clamp(5 - Math.floor((elapsed / dur) * 5), 1, 5);
+    const pts = () => STEP_PTS(step);
     const draw = () => {
       if (!ctx || !prep) return;
-      const t = clamp(elapsed / dur, 0, 1), Z = Math.pow(ZMAX, 1 - t), k = (Z - 1) / (ZMAX - 1);
-      const cx = prep.cx + (prep.fx - prep.cx) * k, cy = prep.cy + (prep.fy - prep.cy) * k, w = prep.size / Z;
-      const W = canvas.width;
+      const k = (Z - 1) / (ZMAX - 1);
+      const cx = prep.cx + (prep.fx - prep.cx) * k, cy = prep.cy + (prep.fy - prep.cy) * k, w = prep.size / Z, W = canvas.width;
       ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, W);
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
       ctx.drawImage(prep.off, cx - w / 2, cy - w / 2, w, w, 0, 0, W, W);
-      const m = $("#zmeter"); if (m) m.style.height = (100 - t * 100) + "%";
-      App.setStatus(`<span class="ptsbadge">Worth ${pts()} pt${pts() > 1 ? "s" : ""}</span>`);
+    };
+    const status = () => {
+      $("#zpips").innerHTML = stepPips(LEVELS.length, step, phase === "revealed");
+      if (phase === "revealed") return;
+      App.setStatus(`<span class="ptsbadge">Worth ${pts()} pt${pts() > 1 ? "s" : ""}</span><span class="pill">Step ${step + 1} of ${LEVELS.length}</span>`);
     };
     const controls = () => {
-      const c = App.controlsEl;
-      if (phase === "zoom") c.innerHTML = `<button class="btn sun big" data-z="freeze">✋ Freeze <kbd>Space</kbd></button><button class="btn" data-z="hint">💡 Hint <kbd>H</kbd></button><button class="btn" data-z="reveal">👀 Reveal <kbd>R</kbd></button>`;
-      else if (phase === "frozen" || phase === "done") c.innerHTML = `<button class="btn good big" data-z="yes">✅ Correct <kbd>Y</kbd></button>${phase === "frozen" ? `<button class="btn big" data-z="go">▶ Keep going <kbd>N</kbd></button>` : ""}<button class="btn" data-z="reveal">👀 Reveal <kbd>R</kbd></button>`;
+      const c = App.controlsEl, last = step >= LEVELS.length - 1;
+      if (phase === "hold" || phase === "anim")
+        c.innerHTML = `<button class="btn ${last ? "primary" : "sun"} big" data-z="next">${last ? "👀 Reveal" : "🔍 Zoom out more"} <kbd>Space</kbd></button>
+          <button class="btn good" data-z="yes">✅ Got it <kbd>Y</kbd></button><button class="btn" data-z="hint">💡 Hint <kbd>H</kbd></button>${last ? "" : `<button class="btn" data-z="reveal">👀 Reveal <kbd>R</kbd></button>`}`;
+      else if (!judged) c.innerHTML = judgeButtonsHTML(step, "data-z");
       else c.innerHTML = `<button class="btn primary big" data-z="next">Next ➜ <kbd>Space</kbd></button>`;
       $$("[data-z]", c).forEach(b => b.onclick = () => act(b.dataset.z));
     };
-    const act = (a) => {
-      if (a === "freeze" && phase === "zoom") { phase = "frozen"; Sound.freeze(); frame.classList.add("frozen"); controls(); }
-      else if (a === "go" && phase === "frozen") { phase = "zoom"; frame.classList.remove("frozen"); controls(); }
-      else if (a === "yes" && (phase === "frozen" || phase === "done")) finish(true);
-      else if (a === "reveal" && phase !== "revealed") finish(false);
-      else if (a === "hint") hint();
-      else if (a === "next" && phase === "revealed") App.nextRound();
+    const animTo = (to, ms, then) => { anim = { from: Z, to, t: 0, ms, then }; };
+    const nextStep = () => {
+      if (phase !== "hold") return;
+      if (step >= LEVELS.length - 1) { reveal(); return; }
+      step++; phase = "anim"; held = 0; Sound.whoosh(); status(); controls();
+      animTo(LEVELS[step], 1100, () => { phase = "hold"; controls(); });
     };
-    const finish = (ok) => {
-      const p = pts(); phase = "revealed"; frame.classList.remove("frozen");
-      const start = elapsed, t0 = performance.now();
-      const anim = () => { const k = clamp((performance.now() - t0) / 700, 0, 1); elapsed = start + (dur - start) * (1 - Math.pow(1 - k, 3)); draw(); if (k < 1) requestAnimationFrame(anim); else App.setStatus(ok ? `<span class="ptsbadge">+${p}</span>` : ""); };
-      anim();
-      $("#zans").innerHTML = `<div class="answer">${esc(item.e)} ${esc(item.a)}</div>` + (ok ? `<div class="msg good">Nice! +${p} point${p > 1 ? "s" : ""}</div>` : "");
-      ok ? Sound.good() : Sound.chime();
-      App.result(ok, p); controls();
+    const reveal = () => {
+      if (phase === "revealed") return;
+      phase = "revealed"; animTo(1, 900, null); Sound.chime();
+      $("#zinfo").innerHTML = `<div class="answer">${esc(item.e)} ${esc(item.a)}</div><div class="judgeq">Did anyone get it? At which step?</div>`;
+      $("#zauto").innerHTML = ""; App.setStatus(""); status(); controls();
+    };
+    const judge = (i) => {
+      if (phase !== "revealed" || judged) return;
+      judged = true; const p = i < 0 ? 0 : STEP_PTS(i);
+      App.result(p > 0, p); p ? Sound.good() : Sound.bad();
+      $(".judgeq") && $(".judgeq").remove();
+      $("#zinfo").insertAdjacentHTML("beforeend", p ? `<div class="msg good">Nice! +${p} point${p > 1 ? "s" : ""}</div>` : `<div class="msg bad">Tricky one!</div>`);
+      App.setStatus(p ? `<span class="ptsbadge">+${p}</span>` : ""); controls();
     };
     const hint = () => {
       if (phase === "revealed" || hinted) return; hinted = true;
-      $("#zans").innerHTML = `<div class="hintbox">💡 ${esc(item.a[0])}… · ${item.a.replace(/[^\p{L}]/gu, "").length} letters · <span style="letter-spacing:.1rem">${esc(letterBlanks(item.a))}</span></div>`;
+      $("#zinfo").innerHTML = `<div class="hintbox">💡 ${esc(item.a[0])}… · ${item.a.replace(/[^\p{L}]/gu, "").length} letters<br><span style="letter-spacing:.1rem">${esc(letterBlanks(item.a))}</span></div>`;
+    };
+    const act = (a) => {
+      if (a === "next") { if (phase === "anim" && anim) { Z = anim.to; const t = anim.then; anim = null; draw(); if (t) t(); } else if (phase === "hold") nextStep(); else if (phase === "revealed") { if (!judged) judge(-1); App.nextRound(); } }
+      else if (a === "reveal") reveal();
+      else if (a === "yes") { const s = step; reveal(); judge(s); }
+      else if (a === "no") judge(-1);
+      else if (a === "hint") hint();
+      else if (a[0] === "j") judge(+a.slice(1));
     };
     return {
       mount(stage) {
-        dur = (S.zoomSecs || 20) * 1000;
-        stage.innerHTML = `<div class="layout-row"><div class="meter" title="Zoom level"><i id="zmeter" style="height:100%"></i></div>
-          <div class="zoomframe" id="zframe"><canvas id="zc"></canvas></div><div class="zside" id="zans"></div></div>`;
+        stage.innerHTML = `<div class="layout-row"><div class="pips" id="zpips"></div>
+          <div class="zoomframe" id="zframe"><canvas id="zc"></canvas></div><div class="zside"><div id="zinfo" class="zside"></div><div id="zauto"></div></div></div>`;
         frame = $("#zframe"); canvas = $("#zc"); ctx = canvas.getContext("2d");
       },
       round() {
         const deck = App.deck("zoom", ZOOM_ITEMS, x => x.e);
         for (let tries = 0; tries < 10; tries++) { item = deck.next(); prep = prepEmoji(item.e); if (prep) break; }
         const px = Math.round(frame.clientWidth * (window.devicePixelRatio || 1)); canvas.width = canvas.height = Math.max(200, px);
-        elapsed = 0; phase = "zoom"; hinted = false; $("#zans").innerHTML = ""; frame.classList.remove("frozen");
-        draw(); controls();
+        step = 0; Z = ZMAX; anim = null; held = 0; phase = "hold"; judged = false; hinted = false;
+        $("#zinfo").innerHTML = `<div class="judgeq">What is it? 🤔<br><small>Guesses in chat or out loud!</small></div>`; $("#zauto").innerHTML = "";
+        draw(); status(); controls();
+        Host.set({ game: "Zoom Out", clue: item.e, answer: item.a });
       },
       frame(dt) {
-        if (phase !== "zoom") return;
-        elapsed += dt; if (elapsed >= dur) { elapsed = dur; phase = "done"; Sound.freeze(); controls(); App.toast("🔍 Fully zoomed out. Anyone?"); }
-        draw();
+        if (anim) {
+          anim.t += dt; const k = clamp(anim.t / anim.ms, 0, 1), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+          Z = anim.from * Math.pow(anim.to / anim.from, e); draw();
+          if (k >= 1) { const f = anim.then; anim = null; if (f) f(); }
+        } else if (phase === "hold" && S.stepAuto) {
+          held += dt; const left = Math.ceil(S.stepAuto - held / 1000);
+          $("#zauto").innerHTML = `<div class="autonote">${step >= LEVELS.length - 1 ? "Revealing" : "Zooming out"} in ${Math.max(0, left)}s</div>`;
+          if (held >= S.stepAuto * 1000) nextStep();
+        }
       },
-      onSpace() { if (phase === "zoom") act("freeze"); else if (phase === "frozen") act("go"); else if (phase === "done") act("reveal"); else act("next"); },
+      onSpace() { act("next"); },
       onSkip() { App.nextRound(true); },
       onHint() { hint(); },
-      onKey(k) { if (k === "y" || k === "enter") { act("yes"); return true; } if (k === "n") { act("go"); return true; } if (k === "r") { act("reveal"); return true; } return false; },
+      onKey(k) { if (k === "y" || k === "enter") { act("yes"); return true; } if (k === "n") { act("no"); return true; } if (k === "r") { act("reveal"); return true; } return false; },
       pickingNumbers: () => false,
       destroy() {},
     };
@@ -1164,6 +1250,7 @@ GAME_DEFS.decoder = {
         const want = order[n++ % order.length];
         p = App.deck("decoder", EMOJI_PUZZLES, x => x.a).next(null, x => x.d === want);
         phase = "ask"; hintLvl = 0; marked = false; remain = S.decoderTimer || 0; lastTick = 99;
+        Host.set({ game: "Emoji Decoder", clue: p.e, answer: p.a, detail: `${CAT_LABEL[p.c] || p.c}${p.y ? " · " + p.y : ""}` });
         $("#dcat").textContent = CAT_LABEL[p.c] || p.c;
         const seq = $("#dseq"); seq.textContent = p.e; seq.style.animation = "none"; void seq.offsetWidth; seq.style.animation = "";
         $("#dans").innerHTML = ""; bar(); controls();
@@ -1263,6 +1350,8 @@ GAME_DEFS.hl = {
         else if (this_.lastCorrect === true) left = right;
         this_.lastCorrect = null;
         pickRight(); phase = "guess"; render();
+        Host.set({ game: "Higher or Lower", answer: right.v > left.v ? "⬆️ HIGHER" : "⬇️ LOWER",
+          detail: `${right.n}: ${fmt(right)}${unit() ? " " + unit() : ""} (vs ${left.n}: ${fmt(left)}${unit() ? " " + unit() : ""}). Source: ${right.s}` });
       },
       frame() {},
       onSpace() { act("next"); },
@@ -1325,6 +1414,7 @@ GAME_DEFS.odd = {
       round() {
         q = App.deck("odd", ODD_ONE_OUT, x => x.t.join()).next();
         order = shuffle([0, 1, 2, 3]); pick = -1; elim = -1; phase = "pick";
+        Host.set({ game: "Odd One Out", answer: "Odd one: " + q.t[q.o].split("|")[1], detail: q.w });
         $("#otiles").innerHTML = order.map((i, j) => { const [e, n] = q.t[i].split("|"); return `<div class="tile" data-i="${j}"><span class="n">${j + 1}</span><div class="e emoji">${esc(e)}</div><div>${esc(n)}</div></div>`; }).join("");
         $$(".tile").forEach(t => t.onclick = () => select(+t.dataset.i));
         $("#oans").innerHTML = ""; controls();
@@ -1341,21 +1431,21 @@ GAME_DEFS.odd = {
   },
 };
 
-/* ---------------- 5. DRAW IT BACK ---------------- */
+/* ---------------- 5. DRAW IT BACK (step by step) ---------------- */
 GAME_DEFS.draw = {
   id: "draw", name: "Draw It Back", icon: "✏️", color: "#3b82f6",
-  desc: "Watch it being drawn. Guess before it's finished!",
-  rules: ["I'm drawing something, line by line, <b>Pictionary style</b>.",
-          "Shout out what it is! The less of the drawing you need, the more points you get."],
-  keys: [["Space", "Pause for a guess"], ["Y", "Correct!"], ["N", "Keep drawing"], ["R", "Reveal"]],
+  desc: "Drawn a few lines at a time. Guess it before it's finished!",
+  rules: ["I'm drawing something <b>a few lines at a time</b>, Pictionary style.",
+          "Call out or type your guess in chat. Fewer steps = more points (5 → 1)."],
+  keys: [["Space", "Draw more"], ["Y", "Got it"], ["N", "Nobody"], ["R", "Reveal"], ["H", "Hint"]],
   create() {
-    let d, phase, elapsed = 0, dur, segs = [], paths = [], svg, frame, pen, hinted = false;
-    const SPEED = { slow: 32000, normal: 23000, fast: 15000 };
-    const pts = () => { const f = elapsed / dur; return f < .35 ? 5 : f < .55 ? 4 : f < .7 ? 3 : f < .85 ? 2 : 1; };
+    let d, phase, f = 0, segs = [], ends = [], step = 0, anim = null, held = 0, judged = false, hinted = false, svg, frame, pen;
+    const SPEED = { slow: 18000, normal: 12000, fast: 7000 }; // time to draw the whole picture, split across the steps
+    const TARGETS = [.3, .5, .68, .84, 1];
     const build = () => {
       const NS = "http://www.w3.org/2000/svg";
       svg.innerHTML = `<defs><filter id="wob" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="${Math.floor(Math.random() * 99)}"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></defs><g filter="url(#wob)" id="dg"></g>`;
-      const g = svg.querySelector("#dg"); paths = [];
+      const g = svg.querySelector("#dg"), paths = [];
       d.s.forEach(str => {
         const p = document.createElementNS(NS, "path"); p.setAttribute("d", str);
         p.setAttribute("fill", "none"); p.setAttribute("stroke", "#241a4d"); p.setAttribute("stroke-width", "4.2");
@@ -1363,69 +1453,106 @@ GAME_DEFS.draw = {
         let len = 100; try { len = p.getTotalLength() || 100; } catch (e) {}
         p.style.strokeDasharray = len + " " + len; p.style.strokeDashoffset = len; paths.push({ p, len });
       });
-      // timeline: time per stroke proportional to length, plus a short pen-lift gap
-      const GAP = 0.25, total = paths.reduce((a, x) => a + x.len, 0) + GAP * 60 * paths.length;
-      let t = 0; segs = paths.map(x => { const s = t; t += x.len / total; const e = t; t += GAP * 60 / total; return { s, e, ...x }; });
-    };
-    const draw = () => {
-      const f = clamp(elapsed / dur, 0, 1); let cur = null;
-      segs.forEach(sg => {
-        const k = clamp((f - sg.s) / (sg.e - sg.s), 0, 1);
-        sg.p.style.strokeDashoffset = sg.len * (1 - k);
-        if (k > 0 && k < 1) cur = { sg, k };
+      // timeline: each stroke takes time proportional to its length, with a short pen-lift between strokes
+      const GAP = 15, total = paths.reduce((a, x) => a + x.len + GAP, 0);
+      let t = 0; segs = paths.map(x => { const s = t; t += x.len / total; const e = t; t += GAP / total; return { s, e, ...x }; });
+      // step boundaries always land at the end of a stroke, so each step shows whole lines
+      // five steps: stop at a stroke end when one is close to the target, otherwise pause mid-line
+      const last = segs[segs.length - 1].e; ends = [];
+      TARGETS.forEach((tg, i) => {
+        const want = tg * last, prev = ends.length ? ends[ends.length - 1] : 0;
+        if (i === TARGETS.length - 1) { ends.push(last); return; }
+        const near = segs.map(x => x.e).filter(e => e > prev + .04 * last && e < last && Math.abs(e - want) <= .08 * last)
+          .sort((x, y) => Math.abs(x - want) - Math.abs(y - want))[0];
+        ends.push(near != null ? near : Math.max(want, prev + .04 * last));
       });
+    };
+    const render = () => {
+      let cur = null;
+      segs.forEach(sg => { const k = clamp((f - sg.s) / (sg.e - sg.s), 0, 1); sg.p.style.strokeDashoffset = sg.len * (1 - k); if (k > 0 && k < 1) cur = { sg, k }; });
       if (cur && pen) {
         try { const pt = cur.sg.p.getPointAtLength(cur.sg.len * cur.k), sc = frame.clientWidth / 200;
-          pen.style.left = pt.x * sc + "px"; pen.style.top = pt.y * sc + "px"; pen.style.opacity = phase === "drawing" ? 1 : .5; } catch (e) {}
+          pen.style.left = pt.x * sc + "px"; pen.style.top = pt.y * sc + "px"; pen.style.opacity = 1; } catch (e) {}
       } else if (pen) pen.style.opacity = 0;
-      if (phase !== "revealed") App.setStatus(`<span class="ptsbadge">Worth ${pts()} pt${pts() > 1 ? "s" : ""}</span><span class="pill">✏️ ${Math.round(f * 100)}% drawn</span>`);
+    };
+    const status = () => {
+      $("#wpips").innerHTML = stepPips(ends.length, step, phase === "revealed");
+      if (phase === "revealed") return;
+      App.setStatus(`<span class="ptsbadge">Worth ${STEP_PTS(step)} pt${STEP_PTS(step) > 1 ? "s" : ""}</span><span class="pill">Step ${step + 1} of ${ends.length}</span>`);
     };
     const controls = () => {
-      const c = App.controlsEl;
-      if (phase === "drawing") c.innerHTML = `<button class="btn sun big" data-w="freeze">✋ Pause for a guess <kbd>Space</kbd></button><button class="btn" data-w="hint">💡 Hint <kbd>H</kbd></button><button class="btn" data-w="reveal">👀 Reveal <kbd>R</kbd></button>`;
-      else if (phase === "frozen" || phase === "done") c.innerHTML = `<button class="btn good big" data-w="yes">✅ Correct <kbd>Y</kbd></button>${phase === "frozen" ? `<button class="btn big" data-w="go">✏️ Keep drawing <kbd>N</kbd></button>` : ""}<button class="btn" data-w="reveal">👀 Reveal <kbd>R</kbd></button>`;
+      const c = App.controlsEl, last = step >= ends.length - 1;
+      if (phase === "hold" || phase === "anim")
+        c.innerHTML = `<button class="btn ${last ? "primary" : "sun"} big" data-w="next">${last ? "👀 Reveal" : "✏️ Draw more"} <kbd>Space</kbd></button>
+          <button class="btn good" data-w="yes">✅ Got it <kbd>Y</kbd></button><button class="btn" data-w="hint">💡 Hint <kbd>H</kbd></button>${last ? "" : `<button class="btn" data-w="reveal">👀 Reveal <kbd>R</kbd></button>`}`;
+      else if (!judged) c.innerHTML = judgeButtonsHTML(step, "data-w");
       else c.innerHTML = `<button class="btn primary big" data-w="next">Next ➜ <kbd>Space</kbd></button>`;
       $$("[data-w]", c).forEach(b => b.onclick = () => act(b.dataset.w));
     };
-    const act = (a) => {
-      if (a === "freeze" && phase === "drawing") { phase = "frozen"; Sound.freeze(); frame.classList.add("frozen"); controls(); draw(); }
-      else if (a === "go" && phase === "frozen") { phase = "drawing"; frame.classList.remove("frozen"); controls(); }
-      else if (a === "yes" && (phase === "frozen" || phase === "done")) finish(true);
-      else if (a === "reveal" && phase !== "revealed") finish(false);
-      else if (a === "hint") hint();
-      else if (a === "next" && phase === "revealed") App.nextRound();
+    const drawTo = (to) => {
+      phase = "anim"; held = 0;
+      anim = { from: f, to, t: 0, ms: Math.max(900, (to - f) * (SPEED[S.drawSpeed] || SPEED.normal)) };
+      status(); controls();
     };
-    const finish = (ok) => {
-      const p = pts(); const pct = Math.round(clamp(elapsed / dur, 0, 1) * 100);
-      phase = "revealed"; frame.classList.remove("frozen"); elapsed = dur; draw(); if (pen) pen.style.opacity = 0;
-      $("#wans").innerHTML = `<div class="answer">${esc(d.a)}</div>` + (ok ? `<div class="msg good">Got it at ${pct}% drawn! +${p}</div>` : "");
-      App.setStatus(ok ? `<span class="ptsbadge">+${p}</span>` : "");
-      ok ? Sound.good() : Sound.chime(); App.result(ok, p); controls();
+    const nextStep = () => {
+      if (phase !== "hold") return;
+      if (step >= ends.length - 1) { reveal(); return; }
+      step++; drawTo(ends[step]);
+    };
+    const reveal = () => {
+      if (phase === "revealed") return;
+      phase = "revealed"; anim = null; f = 1; render(); Sound.chime();
+      $("#winfo").innerHTML = `<div class="answer">${esc(d.a)}</div><div class="judgeq">Did anyone get it? At which step?</div>`;
+      $("#wauto").innerHTML = ""; App.setStatus(""); status(); controls();
+    };
+    const judge = (i) => {
+      if (phase !== "revealed" || judged) return;
+      judged = true; const p = i < 0 ? 0 : STEP_PTS(i);
+      App.result(p > 0, p); p ? Sound.good() : Sound.bad();
+      $(".judgeq") && $(".judgeq").remove();
+      $("#winfo").insertAdjacentHTML("beforeend", p ? `<div class="msg good">Nice! +${p} point${p > 1 ? "s" : ""}</div>` : `<div class="msg bad">Tricky one!</div>`);
+      App.setStatus(p ? `<span class="ptsbadge">+${p}</span>` : ""); controls();
     };
     const hint = () => {
       if (phase === "revealed" || hinted) return; hinted = true;
-      $("#wans").innerHTML = `<div class="hintbox">💡 <span style="letter-spacing:.1rem">${esc(letterBlanks(d.a))}</span></div>`;
+      $("#winfo").innerHTML = `<div class="hintbox">💡 <span style="letter-spacing:.1rem">${esc(letterBlanks(d.a))}</span></div>`;
+    };
+    const act = (a) => {
+      if (a === "next") { if (phase === "anim" && anim) { f = anim.to; anim = null; phase = "hold"; held = 0; render(); controls(); } else if (phase === "hold") nextStep(); else if (phase === "revealed") { if (!judged) judge(-1); App.nextRound(); } }
+      else if (a === "reveal") reveal();
+      else if (a === "yes") { const s = step; reveal(); judge(s); }
+      else if (a === "no") judge(-1);
+      else if (a === "hint") hint();
+      else if (a[0] === "j") judge(+a.slice(1));
     };
     return {
       mount(stage) {
-        stage.innerHTML = `<div class="layout-row"><div class="drawframe" id="wframe"><svg viewBox="0 0 200 200" id="wsvg"></svg><div class="pen emoji" id="wpen">✏️</div></div>
-          <div class="zside" id="wans"></div></div>`;
+        stage.innerHTML = `<div class="layout-row"><div class="pips" id="wpips"></div><div class="drawframe" id="wframe"><svg viewBox="0 0 200 200" id="wsvg"></svg><div class="pen emoji" id="wpen">✏️</div></div>
+          <div class="zside"><div id="winfo" class="zside"></div><div id="wauto"></div></div></div>`;
         svg = $("#wsvg"); frame = $("#wframe"); pen = $("#wpen");
       },
       round() {
         d = App.deck("draw", DRAWINGS, x => x.a).next();
-        dur = SPEED[S.drawSpeed] || SPEED.normal; elapsed = 0; phase = "drawing"; hinted = false;
-        $("#wans").innerHTML = ""; frame.classList.remove("frozen"); build(); draw(); controls();
+        f = 0; step = 0; judged = false; hinted = false; build(); render();
+        $("#winfo").innerHTML = `<div class="judgeq">What is it? 🤔<br><small>Guesses in chat or out loud!</small></div>`; $("#wauto").innerHTML = "";
+        drawTo(ends[0]);
+        Host.set({ game: "Draw It Back", answer: d.a });
       },
       frame(dt) {
-        if (phase !== "drawing") return;
-        elapsed += dt; if (elapsed >= dur) { elapsed = dur; phase = "done"; controls(); App.toast("✏️ Finished! Anyone?"); }
-        draw();
+        if (anim) {
+          anim.t += dt; const k = clamp(anim.t / anim.ms, 0, 1);
+          f = anim.from + (anim.to - anim.from) * k; render();
+          if (k >= 1) { anim = null; phase = "hold"; held = 0; controls(); }
+        } else if (phase === "hold" && S.stepAuto) {
+          held += dt; const left = Math.ceil(S.stepAuto - held / 1000);
+          $("#wauto").innerHTML = `<div class="autonote">${step >= ends.length - 1 ? "Revealing" : "Drawing more"} in ${Math.max(0, left)}s</div>`;
+          if (held >= S.stepAuto * 1000) nextStep();
+        }
       },
-      onSpace() { if (phase === "drawing") act("freeze"); else if (phase === "frozen") act("go"); else if (phase === "done") act("reveal"); else act("next"); },
+      onSpace() { act("next"); },
       onSkip() { App.nextRound(true); },
       onHint() { hint(); },
-      onKey(k) { if (k === "y" || k === "enter") { act("yes"); return true; } if (k === "n") { act("go"); return true; } if (k === "r") { act("reveal"); return true; } return false; },
+      onKey(k) { if (k === "y" || k === "enter") { act("yes"); return true; } if (k === "n") { act("no"); return true; } if (k === "r") { act("reveal"); return true; } return false; },
       pickingNumbers: () => false,
       destroy() {},
     };
@@ -1462,6 +1589,7 @@ const App = {
       <button class="btn icon" title="Mute (M)" data-u="mute"><span class="emoji">${S.mute ? "🔇" : "🔊"}</span></button>
       <button class="btn icon" title="Dark mode" data-u="dark"><span class="emoji">${S.dark ? "☀️" : "🌙"}</span></button>
       <button class="btn icon ${S.legend ? "on" : ""}" title="Keyboard legend (K)" data-u="keys"><span class="emoji">⌨️</span></button>
+      <button class="btn icon" title="Host answers: private pop-up (A)" data-u="host"><span class="emoji">🔑</span></button>
       ${this.screen === "home" ? `<button class="btn icon" title="Settings" data-u="settings"><span class="emoji">⚙️</span></button>` : ""}`;
     $$("[data-u]").forEach(b => b.onclick = () => this.util(b.dataset.u));
   },
@@ -1471,6 +1599,7 @@ const App = {
     if (u === "dark") { S.dark = !S.dark; saveSettings(); document.documentElement.dataset.theme = S.dark ? "dark" : "light"; }
     if (u === "keys") { S.legend = !S.legend; saveSettings(); this.renderLegend(); }
     if (u === "settings") this.settings();
+    if (u === "host") Host.open();
     this.renderUtil();
   },
   fullscreen() {
@@ -1491,9 +1620,9 @@ const App = {
     let rows;
     if (this.screen === "game" && this.gameDef) {
       rows = [...this.gameDef.keys, ["→", "Skip"], ["P", "Pause"]];
-      if (this.session && this.session.teams) rows.push(["1–" + this.session.teams.length, this.gameDef.id === "odd" ? "Pick tile / award" : "Award points"]);
-      rows.push(["Esc", "Menu"], ["K", "Hide keys"]);
-    } else if (this.screen === "home") rows = [["1–5", "Choose game"], ["S", "Surprise me"], ["X", "Mix mode"], ["F", "Fullscreen"], ["M", "Mute"], ["K", "Hide keys"]];
+      if (this.session && this.session.teams) rows.push(["1–" + this.session.teams.length, this.gameDef.id === "odd" ? "Pick / points" : "Points"]);
+      rows.push(["A", "Answers"], ["Esc", "Menu"], ["K", "Keys"]);
+    } else if (this.screen === "home") rows = [["1–5", "Choose game"], ["S", "Surprise me"], ["X", "Mix mode"], ["A", "Host answers"], ["F", "Fullscreen"], ["M", "Mute"], ["K", "Hide keys"]];
     else if (this.screen === "rules") rows = [["Space", "Start"], ["Esc", "Menu"], ["F", "Fullscreen"], ["M", "Mute"], ["K", "Hide keys"]];
     else if (this.screen === "wrap") rows = [["Space", "Play again"], ["Esc", "Menu"]];
     else rows = [["Esc", "Menu"]];
@@ -1510,6 +1639,7 @@ const App = {
   home() {
     if (this.game) { try { this.game.destroy(); } catch (e) {} this.game = null; }
     this.session = null; this.closeModal();
+    Host.set({ game: "", answer: "Pick a game. Each answer will appear here." });
     const cards = GAME_ORDER.map((id, i) => { const g = GAME_DEFS[id];
       return `<div class="card" data-g="${id}" tabindex="0"><div class="band" style="background:${g.color}"></div><div class="ic emoji">${g.icon}</div><h3>${g.name}</h3><p>${g.desc}</p><kbd>${i + 1}</kbd></div>`; }).join("");
     this.setScreen("home", `<div class="screen">
@@ -1616,8 +1746,8 @@ const App = {
       const opt = (key, vals, lab) => vals.map((v, i) => `<button class="chip ${S[key] === v ? "on" : ""}" data-k="${key}" data-v="${v}">${lab[i]}</button>`).join("");
       w.querySelector(".modal").innerHTML = `<h2>⚙️ Settings</h2>
         <div class="lbl">Emoji Decoder: per-round countdown</div><div class="row">${opt("decoderTimer", [0, 15, 20, 30, 45, 60], ["Off", "15s", "20s", "30s", "45s", "60s"])}</div>
-        <div class="lbl">Draw It Back: drawing speed</div><div class="row">${opt("drawSpeed", ["slow", "normal", "fast"], ["🐢 Slow (~32s)", "🚶 Normal (~23s)", "🐇 Fast (~15s)"])}</div>
-        <div class="lbl">Zoom Out: zoom duration</div><div class="row">${opt("zoomSecs", [12, 20, 30], ["Quick (12s)", "Normal (20s)", "Slow (30s)"])}</div>
+        <div class="lbl">Zoom Out & Draw It Back: moving to the next step</div><div class="row">${opt("stepAuto", [0, 8, 12, 15], ["✋ Manual (Space)", "Auto every 8s", "12s", "15s"])}</div>
+        <div class="lbl">Draw It Back: line-drawing speed</div><div class="row">${opt("drawSpeed", ["slow", "normal", "fast"], ["🐢 Slow", "🚶 Normal", "🐇 Fast"])}</div>
         <div class="lbl">Display & sound</div><div class="row">
           <button class="chip ${S.dark ? "on" : ""}" data-t="dark">🌙 Dark mode</button>
           <button class="chip ${S.mute ? "on" : ""}" data-t="mute">🔇 Mute</button>
@@ -1655,7 +1785,8 @@ const App = {
       <div class="bigic emoji">${g.icon}</div><h1>${g.name}</h1>
       <div class="rules">${g.rules.map(r => `<div>${r}</div>`).join("")}</div>
       <button class="btn primary big" id="startbtn">Start ▶ <kbd>Space</kbd></button>
-      <div class="note" style="margin-top:1.4rem;font-size:1.5rem">${info}</div></div></div>`);
+      <div class="note" style="margin-top:1.2rem;font-size:1.5rem">${info}</div>
+      <div class="note" style="margin-top:.5rem;font-size:1.3rem">🔑 Not sure of the answers? Press <kbd>A</kbd> for a private host-answers window, and share only this window.</div></div></div>`);
     $("#startbtn").onclick = () => this.beginGame(gid);
   },
   beginGame(gid) {
@@ -1823,6 +1954,7 @@ const App = {
     if (k === "f") { this.fullscreen(); return handled(); }
     if (k === "m") { this.util("mute"); return handled(); }
     if (k === "k") { this.util("keys"); return handled(); }
+    if (k === "a") { Host.open(); return handled(); }
     if (this.screen === "home") {
       if (/^[1-5]$/.test(k)) { this.setup({ mode: "single", game: GAME_ORDER[+k - 1] }); return handled(); }
       if (k === "s" || k === " ") { this.surprise(); return handled(); }
