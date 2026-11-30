@@ -1,0 +1,7 @@
+celeb_raw/
+celeb_out/
+celeb_meta.json
+celeb_meta2.json
+review_*.jpg
+win_*.jpg
+__pycache__/
