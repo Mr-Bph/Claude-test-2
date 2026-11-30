@@ -48,14 +48,22 @@ no dependencies and makes no network requests, so it works both:
 
 ## Photos and credits
 
-Famous Features uses freely licensed photos from Wikimedia Commons, embedded in the page so it
-still works offline (they make up most of the file's ~2.8 MB). Each photo's author and licence
-show on the reveal and in **Settings → Photo credits**. To add or change celebrities, see
-`tools/celebs/README.md`.
+Zoom Out and Famous Features use freely licensed photos from Wikimedia Commons, embedded in the
+page so it still works offline (they make up most of the file's ~8 MB). Each photo's author and
+licence show on the reveal and in **Settings → Photo credits**. To add or change photos, see
+`tools/zoom/README.md` and `tools/celebs/README.md`. Zoom Out can switch back to the emoji set
+(or a mix) in Settings.
+
+## Famous Features scoring
+
+Each face is worth up to 10 points. The feature you start with sets the ceiling: forehead 10,
+smile 8, eyes 6 (harder feature, more points). Uncovering another feature costs more the more
+it helps: forehead −1, smile −2, eyes −3. Hints cost −1 each, and a correct answer always scores
+at least 1. The numbers are in the `FEATURES` table in `index.html` if you want to tune them.
 
 ## Editing content
 
 All game content lives in clearly labelled arrays near the top of the `<script>` in
 `public/index.html` (`EMOJI_PUZZLES`, `ZOOM_ITEMS`, `HIGHER_LOWER_DECKS`, `ODD_ONE_OUT`,
-`DRAWINGS`, `CELEBRITIES`). Each has a short format note above it. Push the change and Cloudflare
+`DRAWINGS`, `CELEBRITIES`, `ZOOM_PHOTOS`). Each has a short format note above it. Push the change and Cloudflare
 redeploys (Option A), or re-upload the folder (Option B).

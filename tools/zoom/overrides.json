@@ -1,0 +1,106 @@
+{
+ "kiwi-fruit": {
+  "drop": true
+ },
+ "coconut": {
+  "drop": true
+ },
+ "fig": {
+  "drop": true
+ },
+ "garlic": {
+  "drop": true
+ },
+ "corn": {
+  "drop": true
+ },
+ "pangolin": {
+  "drop": true
+ },
+ "abacus": {
+  "drop": true
+ },
+ "accordion": {
+  "drop": true
+ },
+ "saxophone": {
+  "drop": true
+ },
+ "violin": {
+  "drop": true
+ },
+ "blue-tongued-lizard": {
+  "drop": true
+ },
+ "spaghetti": {
+  "drop": true
+ },
+ "platypus": {
+  "drop": true
+ },
+ "velcro": {
+  "drop": true
+ },
+ "popcorn": {
+  "drop": true
+ },
+ "passionfruit": {
+  "a": "Passionflower"
+ },
+ "porcupine": {
+  "drop": true
+ },
+ "swiss-cheese": {
+  "focus": [
+   [
+    0.3,
+    0.62
+   ],
+   [
+    0.5,
+    0.78
+   ],
+   [
+    0.22,
+    0.8
+   ]
+  ]
+ },
+ "colosseum": {
+  "dropfocus": [
+   2
+  ]
+ },
+ "pineapple": {
+  "dropfocus": [
+   2
+  ]
+ },
+ "dragon-fruit": {
+  "dropfocus": [
+   1
+  ]
+ },
+ "typewriter": {
+  "dropfocus": [
+   1
+  ]
+ },
+ "golf-ball": {
+  "dropfocus": [
+   1,
+   2
+  ]
+ },
+ "cheese-grater": {
+  "dropfocus": [
+   0,
+   2
+  ]
+ },
+ "uluru": {
+  "dropfocus": [
+   2
+  ]
+ }
+}

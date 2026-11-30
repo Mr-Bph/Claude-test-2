@@ -1,0 +1,6 @@
+zoom_raw/
+zoom_out/
+zoom_meta.json
+zoom_meta2.json
+review_*.jpg
+__pycache__/
