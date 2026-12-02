@@ -1154,28 +1154,38 @@ const Sound = {
 };
 
 /* ---------- no-repeat decks (per session + recent history across sessions) ---------- */
+/* No-repeat history, kept in this browser's local storage (works fine without it).
+   Every item shown is remembered, most recent last. New items are always picked first, at random.
+   Once everything has been seen, a random pick from the least recently seen quarter is used,
+   so repeats are as far apart as possible and never come back in the same order. */
+const HISTORY_CAP = 600; // per game; far more than any pool, so nothing is forgotten early
 const History = {
   data: Store.get("history", {}),
   list(g) { return this.data[g] || []; },
-  add(g, key, pool) {
+  add(g, key) {
     const a = this.data[g] || (this.data[g] = []); const i = a.indexOf(key); if (i >= 0) a.splice(i, 1); a.push(key);
-    const cap = Math.max(3, Math.floor(pool * 0.7)); while (a.length > cap) a.shift(); Store.set("history", this.data);
+    while (a.length > HISTORY_CAP) a.shift(); Store.set("history", this.data);
   },
+  seen(g, keys) { const h = new Set(this.list(g)); return keys.filter(k => h.has(k)).length; },
   reset() { this.data = {}; Store.set("history", {}); },
 };
 class Deck {
   constructor(gid, items, keyFn) { this.gid = gid; this.items = items; this.key = keyFn; this.used = new Set(); }
   left(filter) { return this.items.filter(it => !this.used.has(this.key(it)) && (!filter || filter(it))).length; }
+  fresh() { const h = new Set(History.list(this.gid)); return this.items.filter(it => !h.has(this.key(it)) && !this.used.has(this.key(it))).length; }
   next(filter, prefer) {
     let avail = this.items.filter(it => !this.used.has(this.key(it)) && (!filter || filter(it)));
     if (!avail.length) { if (filter) return null; this.used.clear(); App.toast("🔄 Seen them all! Reshuffling"); avail = this.items.slice(); }
-    if (prefer) { const p = avail.filter(prefer); if (p.length) avail = p; }
-    const hist = History.list(this.gid);
-    const fresh = avail.filter(it => !hist.includes(this.key(it)));
-    let pick;
-    if (fresh.length) pick = rand(fresh);
-    else { avail.sort((a, b) => hist.indexOf(this.key(a)) - hist.indexOf(this.key(b))); pick = avail[0]; }
-    this.used.add(this.key(pick)); History.add(this.gid, this.key(pick), this.items.length);
+    const hist = History.list(this.gid), rank = new Map(hist.map((k, i) => [k, i]));
+    const byPref = (list) => { if (!prefer) return list; const p = list.filter(prefer); return p.length ? p : list; };
+    let pool = avail.filter(it => !rank.has(this.key(it)));       // never seen in this browser
+    if (pool.length) pool = byPref(pool);
+    else {                                                          // all seen: least recently seen quarter
+      avail.sort((x, y) => rank.get(this.key(x)) - rank.get(this.key(y)));
+      pool = byPref(avail.slice(0, Math.max(1, Math.ceil(avail.length / 4))));
+    }
+    const pick = rand(pool);
+    this.used.add(this.key(pick)); History.add(this.gid, this.key(pick));
     return pick;
   }
 }
@@ -1497,7 +1507,10 @@ GAME_DEFS.hl = {
     const okGap = (a, b) => deckDef.gap < 1 ? Math.abs(a.v - b.v) / Math.max(a.v, b.v) >= deckDef.gap : Math.abs(a.v - b.v) >= deckDef.gap;
     const newChain = () => {
       const ok = HIGHER_LOWER_DECKS.filter(d => App.deck("hl-" + d.id, d.items, x => x.n).left() >= 4);
-      deckDef = rand(ok.length ? ok : HIGHER_LOWER_DECKS);
+      const pool = ok.length ? ok : HIGHER_LOWER_DECKS;
+      const w = pool.map(d => 1 + App.deck("hl-" + d.id, d.items, x => x.n).fresh()); // more unseen items = more likely
+      let r = Math.random() * w.reduce((a, b) => a + b, 0); deckDef = pool[pool.length - 1];
+      for (let i = 0; i < pool.length; i++) { r -= w[i]; if (r <= 0) { deckDef = pool[i]; break; } }
       deck = App.deck("hl-" + deckDef.id, deckDef.items, x => x.n);
       left = deck.next(); chain = 0;
     };
@@ -2144,6 +2157,7 @@ const App = {
           <button class="chip ${S.mute ? "on" : ""}" data-t="mute">🔇 Mute</button>
           <button class="chip ${S.legend ? "on" : ""}" data-t="legend">⌨️ Keyboard legend</button></div>
         <div class="lbl">No-repeat history</div>
+        <div class="note" style="margin:.2rem 0 .4rem">Seen in this browser so far: ${this.historyStats()}</div>
         <div class="row"><button class="btn bad small" data-r="hist">🗑️ Reset history</button><span class="note" id="histnote">The app avoids items you've seen in recent sessions${this.storageOK() ? "." : " (browser storage is unavailable, so history only lasts this session)."}</span></div>
         <div class="foot"><span class="note">Content counts: ${ZOOM_PHOTOS.length} zoom photos + ${ZOOM_ITEMS.length} emoji · ${EMOJI_PUZZLES.length} emoji puzzles · ${HIGHER_LOWER_DECKS.reduce((a, d) => a + d.items.length, 0)} higher/lower items · ${ODD_ONE_OUT.length} odd-one-outs · ${DRAWINGS.length} drawings · ${CELEBRITIES.length} famous faces</span><button class="btn primary" data-x="close">Done</button></div>`;
       const m = w.querySelector(".modal");
@@ -2151,7 +2165,7 @@ const App = {
       $$("[data-t]", m).forEach(b => b.onclick = () => { const k = b.dataset.t; S[k] = !S[k]; saveSettings();
         document.documentElement.dataset.theme = S.dark ? "dark" : "light"; this.renderUtil(); this.renderLegend(); draw(); });
       $("[data-r=credits]", m).onclick = () => this.credits();
-      $("[data-r=hist]", m).onclick = () => { History.reset(); $("#histnote").textContent = "✅ History cleared. Everything is fresh again."; Sound.chime(); };
+      $("[data-r=hist]", m).onclick = () => { History.reset(); $("#histnote").textContent = "✅ History cleared. Everything is fresh again."; setTimeout(() => this.settings(), 900); Sound.chime(); };
       $("[data-x]", m).onclick = () => this.closeModal();
     };
     draw();
@@ -2161,6 +2175,15 @@ const App = {
       <div class="creditlist">${CELEBRITIES.map(x => [x.n, x]).concat(ZOOM_PHOTOS.map(x => ["Zoom Out: " + x.a, x])).map(([n, x]) => `<div><b>${esc(n)}</b>: ${esc(x.credit)}<br><span class="src">${esc(x.src)}</span></div>`).join("")}</div>
       <div class="foot"><span></span><button class="btn primary" id="credok">Done <kbd>Esc</kbd></button></div>`, (k) => { if (k === "escape" || k === "enter") { this.settings(); return true; } return false; });
     $("#credok").onclick = () => this.settings();
+  },
+  historyStats() {
+    const zoomKeys = ZOOM_PHOTOS.map(x => "p:" + x.photo);
+    const hlKeys = HIGHER_LOWER_DECKS.reduce((a, d) => a + History.seen("hl-" + d.id, d.items.map(x => x.n)), 0);
+    const hlAll = HIGHER_LOWER_DECKS.reduce((a, d) => a + d.items.length, 0);
+    return [["🔍", History.seen("zoom", zoomKeys), zoomKeys.length], ["🎬", History.seen("decoder", EMOJI_PUZZLES.map(x => x.a)), EMOJI_PUZZLES.length],
+      ["⬆️", hlKeys, hlAll], ["🤔", History.seen("odd", ODD_ONE_OUT.map(x => x.t.join())), ODD_ONE_OUT.length],
+      ["✏️", History.seen("draw", DRAWINGS.map(x => x.a)), DRAWINGS.length], ["🕵️", History.seen("celeb", CELEBRITIES.map(x => x.n)), CELEBRITIES.length]]
+      .map(([i, a, b]) => `<span class="emoji">${i}</span> ${a}/${b}`).join(" · ");
   },
   storageOK() { try { localStorage.setItem("tcg._t", "1"); localStorage.removeItem("tcg._t"); return true; } catch (e) { return false; } },
 
