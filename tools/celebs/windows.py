@@ -1,6 +1,11 @@
+import os as _os
+SET = _os.environ.get("SET", "")          # e.g. SET=xmas for the Christmas set
+SFX = "_" + SET if SET else ""
+TAG = SET.upper()
+PRE = SET.upper() + "_" if SET else ""
 import json
 from PIL import Image, ImageDraw
-m=json.load(open('celeb_meta2.json'))
+m=json.load(open(f'celeb_meta2{SFX}.json'))
 rows=[]
 for c in m:
     im=Image.open(f"celeb_out/{c['slug']}.jpg"); W,H=im.size; parts=[]
@@ -13,4 +18,4 @@ for c in m:
 for part in range(0,len(rows),28):
     chunk=rows[part:part+28]; s=Image.new("RGB",(1210,14*92),"white")
     for i,r in enumerate(chunk): s.paste(r,((i//14)*605,(i%14)*92))
-    s.save(f"win_{part//28}.jpg",quality=85)
+    s.save(f"win{SFX}_{part//28}.jpg",quality=85)

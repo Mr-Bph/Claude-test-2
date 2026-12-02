@@ -7,14 +7,19 @@ overrides.json (optional), keyed by slug:
   {"slug": {"focus": [[0.4, 0.5], [0.6, 0.3]]}} set the zoom starting points by hand (fractions of the square)
   {"slug": {"dropfocus": [2]}}                  drop automatic starting points by position (0, 1, 2)
 """
+import os as _os
+SET = _os.environ.get("SET", "")          # e.g. SET=xmas for the Christmas set
+SFX = "_" + SET if SET else ""
+TAG = SET.upper()
+PRE = SET.upper() + "_" if SET else ""
 import json, os
 import cv2
 import numpy as np
 from PIL import Image, ImageDraw
 
 SIZE, Q, ZMAX = 768, 38, 4.5
-meta = json.load(open("zoom_meta.json"))
-over = json.load(open("overrides.json")) if os.path.exists("overrides.json") else {}
+meta = json.load(open(f"zoom_meta{SFX}.json"))
+over = json.load(open(f"overrides{SFX}.json")) if os.path.exists(f"overrides{SFX}.json") else {}
 os.makedirs("zoom_out", exist_ok=True)
 keep, tiles = [], []
 for x in meta:
@@ -49,11 +54,11 @@ for x in meta:
     tile = Image.new("RGB", (4 * 152, 166), "white")
     for i, r in enumerate(row): tile.paste(r, (i * 152, 0))
     ImageDraw.Draw(tile).text((2, 152), x["slug"], fill="black"); tiles.append(tile)
-json.dump(keep, open("zoom_meta2.json", "w"), ensure_ascii=False, indent=1)
+json.dump(keep, open(f"zoom_meta2{SFX}.json", "w"), ensure_ascii=False, indent=1)
 per = 30
 for p in range(0, len(tiles), per):
     sheet = Image.new("RGB", (2 * 612, 15 * 168), "white")
     for i, t in enumerate(tiles[p:p + per]): sheet.paste(t, ((i // 15) * 612, (i % 15) * 168))
-    sheet.save(f"review_focus_{p // per}.jpg", quality=80)
+    sheet.save(f"review{SFX}_focus_{p // per}.jpg", quality=80)
 total = sum(os.path.getsize(f"zoom_out/{x['slug']}.webp") for x in keep)
 print(len(keep), "photos,", round(total / 1e6, 2), "MB")

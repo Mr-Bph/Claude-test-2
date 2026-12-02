@@ -5,3 +5,7 @@ celeb_meta2.json
 review_*.jpg
 win_*.jpg
 __pycache__/
+celeb_meta_*.json
+celeb_meta2_*.json
+review_*
+win_*

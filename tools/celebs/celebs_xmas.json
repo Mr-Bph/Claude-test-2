@@ -1,0 +1,18 @@
+[
+ {"n": "Mariah Carey", "w": "Mariah Carey", "b": 1969, "c": "🇺🇸 American", "k": "🎤 Singer", "x": "🎄 Her Christmas song tops the charts every December"},
+ {"n": "Michael Bublé", "w": "Michael Bublé", "b": 1975, "c": "🇨🇦 Canadian", "k": "🎤 Singer", "x": "🎄 His Christmas album comes out of hibernation every December"},
+ {"n": "Will Ferrell", "w": "Will Ferrell", "b": 1967, "c": "🇺🇸 American", "k": "😂 Actor and comedian", "x": "🎄 Played Buddy in Elf"},
+ {"n": "Tim Allen", "w": "Tim Allen", "b": 1953, "c": "🇺🇸 American", "k": "🎬 Actor", "x": "🎄 Turned into Santa in The Santa Clause"},
+ {"n": "Macaulay Culkin", "w": "Macaulay Culkin", "b": 1980, "c": "🇺🇸 American", "k": "🎬 Actor", "x": "🎄 Left Home Alone at Christmas"},
+ {"n": "Hugh Grant", "w": "Hugh Grant", "b": 1960, "c": "🇬🇧 British", "k": "🎬 Actor", "x": "🎄 The dancing Prime Minister in Love Actually"},
+ {"n": "Jim Carrey", "w": "Jim Carrey", "b": 1962, "c": "🇨🇦 Canadian", "k": "😂 Actor and comedian", "x": "🎄 Turned green to play the Grinch"},
+ {"n": "Emma Thompson", "w": "Emma Thompson", "b": 1959, "c": "🇬🇧 British", "k": "🎬 Actor and writer", "x": "🎄 Played Karen in Love Actually"},
+ {"n": "Keira Knightley", "w": "Keira Knightley", "b": 1985, "c": "🇬🇧 British", "k": "🎬 Actor", "x": "🎄 Got cue cards on the doorstep in Love Actually"},
+ {"n": "Kate Winslet", "w": "Kate Winslet", "b": 1975, "c": "🇬🇧 British", "k": "🎬 Actor", "x": "🎄 Swapped houses for Christmas in The Holiday"},
+ {"n": "Cameron Diaz", "w": "Cameron Diaz", "b": 1972, "c": "🇺🇸 American", "k": "🎬 Actor", "x": "🎄 Swapped houses for Christmas in The Holiday"},
+ {"n": "Jack Black", "w": "Jack Black", "b": 1969, "c": "🇺🇸 American", "k": "🎸 Actor and musician", "x": "🎄 Played a film composer in The Holiday"},
+ {"n": "Kelly Clarkson", "w": "Kelly Clarkson", "b": 1982, "c": "🇺🇸 American", "k": "🎤 Singer and TV host", "x": "🎄 'Underneath the Tree'"},
+ {"n": "Michael Caine", "w": "Michael Caine", "b": 1933, "c": "🇬🇧 British", "k": "🎬 Actor", "x": "🎄 Played Scrooge alongside the Muppets"},
+ {"n": "Zooey Deschanel", "w": "Zooey Deschanel", "b": 1980, "c": "🇺🇸 American", "k": "🎬 Actor and singer", "x": "🎄 Sang 'Baby, It's Cold Outside' in Elf"},
+ {"n": "Vince Vaughn", "w": "Vince Vaughn", "b": 1970, "c": "🇺🇸 American", "k": "🎬 Actor", "x": "🎄 Played Santa's big brother in Fred Claus"}
+]

@@ -4,3 +4,6 @@ zoom_meta.json
 zoom_meta2.json
 review_*.jpg
 __pycache__/
+zoom_meta_*.json
+zoom_meta2_*.json
+review_*

@@ -1,0 +1,78 @@
+{
+ "christmas-lights": {
+  "drop": true
+ },
+ "sleigh": {
+  "drop": true
+ },
+ "christmas-tree-farm": {
+  "drop": true
+ },
+ "pine-needles": {
+  "drop": true
+ },
+ "christmas-pudding-coin": {
+  "drop": true
+ },
+ "christmas-market": {
+  "drop": true
+ },
+ "mistletoe": {
+  "drop": true
+ },
+ "christmas-ham": {
+  "drop": true
+ },
+ "stollen": {
+  "drop": true
+ },
+ "panettone": {
+  "dropfocus": [
+   0,
+   1
+  ]
+ },
+ "gingerbread-man": {
+  "dropfocus": [
+   0
+  ]
+ },
+ "christmas-pudding": {
+  "dropfocus": [
+   0,
+   1
+  ]
+ },
+ "christmas-island-red-crab": {
+  "dropfocus": [
+   1,
+   2
+  ]
+ },
+ "reindeer": {
+  "dropfocus": [
+   2
+  ]
+ },
+ "snow-globe": {
+  "dropfocus": [
+   0,
+   1
+  ]
+ },
+ "hot-chocolate": {
+  "dropfocus": [
+   2
+  ]
+ },
+ "cherries": {
+  "dropfocus": [
+   0
+  ]
+ },
+ "christmas-beetle": {
+  "dropfocus": [
+   2
+  ]
+ }
+}

@@ -56,3 +56,9 @@ If a box sits in the wrong place, add an entry to `overrides.json`, keyed by the
 Every photo keeps its author and licence in the game: they show on the reveal and in
 **Settings → Photo credits**, with a link to the Commons page. Photos are cropped and
 resized, which the credit notes. Keep that credit if you reuse a photo anywhere else.
+
+## Christmas set
+
+Run the same steps with `SET=xmas` in front. They use `celebs_xmas.json` and `overrides_xmas.json`
+and fill the `XMAS_CELEBRITIES` / `XMAS_CELEB_PHOTOS` blocks. Regular celebrities who also suit Christmas
+are reused through `XMAS_CELEB_REFS` in `index.html`, with a Christmas hint, instead of a second photo.

@@ -50,3 +50,8 @@ WebP quality 38) keep the 82 photos to about 4 MB while staying sharp enough at 
 
 Each photo's author and licence show on the reveal and in **Settings → Photo credits**, with
 the Commons page. Photos are cropped and resized, which the credit notes.
+
+## Christmas set
+
+Run the same steps with `SET=xmas` in front (e.g. `SET=xmas .venv/bin/python fetch_zoom.py`). They use
+`subjects_xmas.json` and `overrides_xmas.json` and fill the `XMAS_ZOOM_PHOTOS` / `XMAS_ZOOM_IMAGES` blocks.

@@ -54,6 +54,17 @@ licence show on the reveal and in **Settings → Photo credits**. To add or chan
 `tools/zoom/README.md` and `tools/celebs/README.md`. Zoom Out can switch back to the emoji set
 (or a mix) in Settings.
 
+## 🎄 Christmas mode
+
+Press **C** on the home screen (or the 🎄 button, or Settings) to switch every game to Christmas
+content: Christmas movie, song and tradition emoji puzzles, Christmas odd-one-outs, two Higher or
+Lower decks (Christmas song and film years), Christmas drawings, Christmas Zoom Out photos, and
+Christmas film and song stars in Famous Features. The theme turns red, green and gold, snow falls
+on the menu screens (never during play), and reveals jingle. Settings lets you choose Christmas
+items only or Christmas mixed with the regular items, and turn the snow off. The Christmas text
+content lives in the `XMAS_…` arrays in `index.html`; the Christmas photos are built with
+`SET=xmas` (see the tools READMEs).
+
 ## Famous Features scoring
 
 Each face is worth up to 10 points. The feature you start with sets the ceiling: forehead 10,

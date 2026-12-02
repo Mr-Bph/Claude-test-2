@@ -1,4 +1,9 @@
 """Find each celebrity's Wikipedia lead photo, check its Commons licence, download a thumbnail."""
+import os as _os
+SET = _os.environ.get("SET", "")          # e.g. SET=xmas for the Christmas set
+SFX = "_" + SET if SET else ""
+TAG = SET.upper()
+PRE = SET.upper() + "_" if SET else ""
 import json, os, time, re, html, urllib.parse, urllib.request
 
 UA = "TeamConnectGamesBuild/1.0 (party-game asset build script)"
@@ -25,7 +30,7 @@ def api(host, params):
     return json.loads(get(f"https://{host}/w/api.php?" + urllib.parse.urlencode(params)))
 
 
-celebs = json.load(open("celebs.json"))
+celebs = json.load(open(f"celebs{SFX}.json"))
 titles = [c["w"] for c in celebs]
 norm, redir, pimg = {}, {}, {}
 for i in range(0, len(titles), 40):
@@ -75,5 +80,5 @@ for c in celebs:
              src=ii["descriptionurl"])
     result.append(c)
     print("ok", c["n"], "|", lic, "|", c["artist"][:50])
-json.dump(result, open("celeb_meta.json", "w"), ensure_ascii=False, indent=1)
+json.dump(result, open(f"celeb_meta{SFX}.json", "w"), ensure_ascii=False, indent=1)
 print(len(result), "of", len(celebs))
