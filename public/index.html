@@ -257,6 +257,13 @@ html[data-theme="dark"] .zoomframe{background:#f3efff}
 .btn[disabled]{opacity:.45;cursor:default;transform:none}
 .celebframe{width:33rem;height:28.5rem;border:.35rem solid var(--line);border-radius:1.6rem;overflow:hidden;box-shadow:0 .5rem 0 var(--line);background:#1b1538}
 .celebframe canvas{width:100%;height:100%;display:block}
+.ffbar{position:relative;width:100%;height:1.4rem;border:.2rem solid var(--line);border-radius:999px;background:var(--bg2);margin-top:1.4rem}
+.ffbar i{position:absolute;left:0;top:0;bottom:0;background:var(--teal);border-radius:999px;transition:width .25s linear}
+.ffbar span{position:absolute;top:-1.55rem;font-size:1.3rem;transform:translateX(0);font-family:var(--emoji)}
+.ffbar::before,.ffbar::after{content:"";position:absolute;top:-.2rem;bottom:-.2rem;width:.2rem;background:var(--line);z-index:1}
+.ffbar::before{left:33.3%} .ffbar::after{left:66.6%}
+.ffnext{font-size:1.55rem;font-weight:800;color:var(--ink2);min-height:2rem}
+.ffnext.soon{color:var(--bad)}
 .cscore{font-size:1.5rem;font-weight:700;color:var(--ink);background:var(--panel);border:.2rem solid var(--line);border-radius:1rem;padding:.3rem .9rem;width:100%;text-align:center;min-height:2.6rem}
 .cscore:empty{visibility:hidden}
 .chints{display:flex;flex-direction:column;gap:.45rem;width:100%}
@@ -1405,7 +1412,7 @@ const Store = {
   set(k, v) { try { window.localStorage.setItem("tcg." + k, JSON.stringify(v)); } catch (e) { /* storage unavailable: ignore */ } },
 };
 
-const DEFAULTS = { dark: false, mute: false, legend: true, decoderTimer: 30, drawSpeed: "normal", stepAuto: 0, zoomPics: "photos", xmas: false, xmasMix: false, snow: true, celebSecs: 15, celebChallenge: 10,
+const DEFAULTS = { dark: false, mute: false, legend: true, decoderTimer: 30, drawSpeed: "normal", stepAuto: 0, zoomPics: "photos", xmas: false, xmasMix: false, snow: true, celebFeatSecs: 20, celebChallenge: 10,
   minutes: 3, customMin: 7, scoring: "group", teams: "Team Koala, Team Wombat", mode: "single", mix: ["zoom", "decoder"] };
 const S = Object.assign({}, DEFAULTS, Store.get("settings", {}));
 const saveSettings = () => Store.set("settings", S);
@@ -2100,40 +2107,60 @@ GAME_DEFS.draw = {
 };
 
 /* ---------------- 6. FAMOUS FEATURES ---------------- */
-/* Famous Features scoring (edit freely):
-   start: points a face is worth if you START with that feature (harder feature = more points)
-   cost:  points lost for uncovering it LATER as an extra clue (more helpful feature = bigger cost)
-   Hints cost FF_HINT_COST each. A correct answer always scores at least 1. */
+/* Famous Features timeline and scoring (edit freely).
+   Each face starts on the forehead and reveals clues on a fixed timeline, one "stage" per feature
+   (Settings → seconds per feature, 20 by default, so 60s per face at most):
+     stage 1  🧠 forehead   + hints 1 and 2
+     stage 2  😁 smile      + hint 3
+     stage 3  👀 eyes       + hint 4
+   Points start at FF_BASE. Each extra feature costs its `cost`; each hint costs FF_HINT_COST.
+   A correct answer always scores at least 1. */
+const FF_BASE = 10, FF_HINT_COST = 1;
 const FEATURES = {
-  forehead: { label: "Forehead", icon: "🧠", start: 10, cost: 1 },
-  smile:    { label: "Smile",    icon: "😁", start: 8,  cost: 2 },
-  eyes:     { label: "Eyes",     icon: "👀", start: 6,  cost: 3 },
+  forehead: { label: "Forehead", icon: "🧠", cost: 0 },
+  smile:    { label: "Smile",    icon: "😁", cost: 2 },
+  eyes:     { label: "Eyes",     icon: "👀", cost: 3 },
 };
-const FEAT_KEYS = ["forehead", "smile", "eyes"]; // hardest first; keys 1–3 follow this order
-const FF_HINT_COST = 1;
+const FEAT_ORDER = ["forehead", "smile", "eyes"];
+const FF_STAGE_HINTS = [2, 1, 1]; // hints revealed during each feature's stage
 GAME_DEFS.celeb = {
   id: "celeb", name: "Famous Features", icon: "🕵️", color: "#e8590c",
-  desc: "Name the celebrity from just their eyes, smile or forehead.",
-  rules: ["Name the famous face from <b>one feature</b>. Start with the forehead for up to <b>10 points</b>, the smile for 8 or the eyes for 6.",
-          "Hints pop up as the clock runs down (−1 each). Uncovering another feature costs more: forehead −1, smile −2, eyes −3."],
-  keys: [["1–3", "Pick / show feature"], ["Space", "Reveal / next"], ["Y", "Got it"], ["N", "Nobody"], ["H", "Hint"]],
+  desc: "Forehead, then smile, then eyes. Name the celebrity as early as you can!",
+  rules: ["Name the famous face! We start with just the <b>forehead</b>, then add hints, the <b>smile</b> and finally the <b>eyes</b>.",
+          "Guess early for up to <b>10 points</b>. Each new feature costs more than a hint, so the sooner the better."],
+  keys: [["Space", "Next clue / next"], ["Y", "Got it"], ["N", "Nobody"], ["R", "Reveal"]],
   create() {
-    let c, img, phase, shown = [], hints = 0, extra = 0, remain = 0, dur = 15, judged = false, revealK = 0, anim = null, canvas, ctx, lastTick = 99, finalPts = 0, view = null;
+    let c, img, phase, shown = [], hints = 0, elapsed = 0, real = 0, T = 20, judged = false, revealK = 0, anim = null,
+      canvas, ctx, lastTick = 99, finalPts = 0, finalSecs = 0, view = null, events = [], nextEv = 0, done = 0; // done = faces judged in this game
     const cache = {};
     const load = (slug) => cache[slug] || (cache[slug] = new Promise(res => {
       const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = celebImg(slug);
     }));
-    const extras = () => shown.slice(1);
-    const pts = () => !shown.length ? 0 : Math.max(1, FEATURES[shown[0]].start - hints * FF_HINT_COST - extras().reduce((a, k) => a + FEATURES[k].cost, 0));
+    const pts = () => Math.max(1, FF_BASE - hints * FF_HINT_COST - shown.slice(1).reduce((a, k) => a + FEATURES[k].cost, 0));
     const sumHTML = () => {
-      if (!shown.length) return "";
-      const f = FEATURES[shown[0]], parts = [`<b>${f.start}</b> ${f.icon}`];
-      extras().forEach(k => parts.push(`− ${FEATURES[k].cost} ${FEATURES[k].icon}`));
+      const parts = [`<b>${FF_BASE}</b>`];
+      shown.slice(1).forEach(k => parts.push(`− ${FEATURES[k].cost} ${FEATURES[k].icon}`));
       if (hints) parts.push(`− ${hints * FF_HINT_COST} 💡`);
       return `🧮 ${parts.join(" ")} = <b>${pts()}</b>`;
     };
     const hintText = () => [`🎂 Born in the ${Math.floor(c.b / 10) * 10}s`, c.c, c.k, `💡 ${c.x}`];
-    const HINT_AT = [.3, .55, .8]; // share of the countdown gone when each automatic hint appears
+    // the timeline for one face, in seconds
+    const buildEvents = () => {
+      events = [];
+      FEAT_ORDER.forEach((k, i) => {
+        if (i) events.push({ t: i * T, type: "feat", k });
+        const n = FF_STAGE_HINTS[i];
+        for (let j = 1; j <= n; j++) events.push({ t: i * T + T * j / (n + 1), type: "hint" });
+      });
+      events.push({ t: FEAT_ORDER.length * T, type: "end" });
+      events.sort((a, b) => a.t - b.t); nextEv = 0;
+    };
+    const fire = (ev) => {
+      if (ev.type === "hint") { hints = Math.min(4, hints + 1); Sound.click(); }
+      else if (ev.type === "feat") { if (!shown.includes(ev.k)) shown.push(ev.k); Sound.whoosh(); App.toast(`${FEATURES[ev.k].icon} Here comes the ${FEATURES[ev.k].label.toLowerCase()}!`); }
+      else if (ev.type === "end") { App.toast("⏰ Time! Here's who it was"); reveal(); return; }
+      renderHints(); status(); draw();
+    };
     // geometry: boxes are [x, y, w, h] as fractions of the photo
     const px = (b) => ({ x: b[0] * img.width, y: b[1] * img.height, w: b[2] * img.width, h: b[3] * img.height });
     const fitView = (r) => { const A = canvas.width / canvas.height; let w = r.w, h = r.h;
@@ -2152,13 +2179,12 @@ GAME_DEFS.celeb = {
       if (!ctx) return;
       const W = canvas.width, H = canvas.height;
       ctx.fillStyle = "#1b1538"; ctx.fillRect(0, 0, W, H);
-      if (!img) { ctx.fillStyle = "#cfc6f5"; ctx.font = `${W / 14}px sans-serif`; ctx.textAlign = "center"; ctx.fillText("Photo unavailable", W / 2, H / 2); return; }
+      if (!img) { ctx.fillStyle = "#cfc6f5"; ctx.font = `${W / 14}px sans-serif`; ctx.textAlign = "center"; ctx.fillText(phase === "loading" ? "…" : "Photo unavailable", W / 2, H / 2); return; }
       const face = px(c.face); if (!view) view = targetView(); const v = view;
       const s = W / v.w, map = (r) => ({ x: (r.x - v.x) * s, y: (r.y - v.y) * s, w: r.w * s, h: r.h * s });
       if (revealK < 1) { // faint face outline so people can see where the window sits
         const f = map(face); ctx.save(); ctx.globalAlpha = .35 * (1 - revealK); ctx.setLineDash([W / 60, W / 60]); ctx.strokeStyle = "#a99bea"; ctx.lineWidth = W / 220;
         ctx.beginPath(); ctx.ellipse(f.x + f.w / 2, f.y + f.h * .55, f.w * .46, f.h * .52, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-        if (!shown.length) { ctx.fillStyle = "#cfc6f5"; ctx.font = `900 ${W / 6}px sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("?", f.x + f.w / 2, f.y + f.h * .55); }
       }
       if (revealK > 0) { ctx.globalAlpha = revealK; ctx.drawImage(img, 0, 0, img.width, img.height, (0 - v.x) * s, (0 - v.y) * s, img.width * s, img.height * s); ctx.globalAlpha = 1; }
       shown.forEach(k => {
@@ -2169,58 +2195,54 @@ GAME_DEFS.celeb = {
         if (revealK < 1) { ctx.save(); ctx.globalAlpha = 1 - revealK; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = W / 120; rrect(d.x, d.y, d.w, d.h, rad); ctx.stroke(); ctx.restore(); }
       });
     };
-    const roundNo = () => { const s = App.session; return s ? `<span class="pill">Face ${s.rounds + 1}${s.roundLimit ? ` of ${s.roundLimit}` : ""}</span>` : ""; };
+    const roundNo = () => { const s = App.session; return s ? `<span class="pill">Face ${done + (judged ? 0 : 1)}${s.roundLimit ? ` of ${s.roundLimit}` : ""}</span>` : ""; };
     const status = () => {
-      const el = $("#cscore"); if (el) el.innerHTML = phase === "revealed" ? (shown.length ? sumHTML() : "") : sumHTML();
-      App.setStatus(phase === "revealed" || !shown.length ? roundNo() : `<span class="ptsbadge">Worth ${pts()} pt${pts() > 1 ? "s" : ""}</span>${roundNo()}`);
+      const el = $("#cscore"); if (el) el.innerHTML = shown.length ? sumHTML() : "";
+      App.setStatus(phase === "play" ? `<span class="ptsbadge">Worth ${pts()} pt${pts() > 1 ? "s" : ""}</span>${roundNo()}` : roundNo());
     };
     const renderHints = () => {
       const list = hintText();
       $("#chints").innerHTML = list.map((h, i) => i < hints ? `<div class="hintbox chint">${esc(h)}</div>` : `<div class="chint locked">🔒 Hint ${i + 1}</div>`).join("");
     };
+    // timeline bar: fills across the three feature stages, with the next clue spelled out
     const bar = () => {
       const b = $("#cbar"); if (!b) return;
       b.style.visibility = phase === "play" ? "visible" : "hidden";
-      b.querySelector("i").style.width = clamp(remain / dur, 0, 1) * 100 + "%"; b.classList.toggle("low", remain <= 5);
-      $("#csec").textContent = phase === "play" ? Math.ceil(remain) + "s" : "";
+      $("#cfill").style.width = clamp(elapsed / (FEAT_ORDER.length * T), 0, 1) * 100 + "%";
+      const ev = events[nextEv], n = $("#cnext");
+      if (phase !== "play" || !ev) { n.textContent = ""; return; }
+      const secs = Math.max(0, Math.ceil(ev.t - elapsed));
+      n.textContent = ev.type === "hint" ? `💡 Next hint in ${secs}s` : ev.type === "feat" ? `${FEATURES[ev.k].icon} ${FEATURES[ev.k].label} in ${secs}s` : `⏰ Reveal in ${secs}s`;
+      n.classList.toggle("soon", secs <= 3);
     };
     const controls = () => {
-      const C = App.controlsEl;
-      if (phase === "pick") C.innerHTML = FEAT_KEYS.map((k, i) => `<button class="btn sun big" data-c="f:${k}">${FEATURES[k].icon} ${FEATURES[k].label} · ${FEATURES[k].start} pts <kbd>${i + 1}</kbd></button>`).join("");
-      else if (phase === "play") C.innerHTML = FEAT_KEYS.map((k, i) => shown.includes(k) ? "" : `<button class="btn" data-c="f:${k}">${FEATURES[k].icon} ${FEATURES[k].label} −${FEATURES[k].cost} <kbd>${i + 1}</kbd></button>`).join("")
-        + `<button class="btn" data-c="hint">💡 Hint −${FF_HINT_COST} <kbd>H</kbd></button><button class="btn good" data-c="yes">✅ Got it <kbd>Y</kbd></button><button class="btn primary" data-c="reveal">👀 Reveal <kbd>Space</kbd></button>`;
+      const C = App.controlsEl, ev = events[nextEv];
+      const nextLbl = !ev ? "" : ev.type === "hint" ? "💡 Next hint" : ev.type === "feat" ? `${FEATURES[ev.k].icon} Show ${FEATURES[ev.k].label.toLowerCase()}` : "👀 Reveal";
+      if (phase === "play") C.innerHTML = `<button class="btn good big" data-c="yes">✅ Got it <kbd>Y</kbd></button><button class="btn sun big" data-c="skip">⏭ ${nextLbl} <kbd>Space</kbd></button>${ev && ev.type === "end" ? "" : `<button class="btn" data-c="reveal">👀 Reveal <kbd>R</kbd></button>`}`;
       else if (phase === "revealed" && !judged) C.innerHTML = `<button class="btn good big" data-c="yes">✅ They got it +${finalPts} <kbd>Y</kbd></button><button class="btn bad big" data-c="no">❌ Nobody <kbd>N</kbd></button><button class="btn primary" data-c="next">Next ➜ <kbd>Space</kbd></button>`;
       else if (phase === "revealed") C.innerHTML = `<button class="btn primary big" data-c="next">Next ➜ <kbd>Space</kbd></button>`;
       else C.innerHTML = "";
       $$("[data-c]", C).forEach(b => b.onclick = () => act(b.dataset.c));
     };
-    const show = (k) => {
-      if (phase === "pick") { shown = [k]; phase = "play"; remain = dur; lastTick = 99; Sound.whoosh(); }
-      else if (phase === "play" && !shown.includes(k)) { shown.push(k); Sound.click(); }
-      else return;
-      $("#cprompt").innerHTML = `<div class="judgeq">Who is it? 🤔<br><small>Guesses in chat or out loud!</small></div>`;
-      draw(); renderHints(); status(); bar(); controls();
-    };
-    const hint = () => {
+    const skipAhead = () => { // jump straight to the next clue on the timeline
       if (phase !== "play") return;
-      if (hints >= 4) { App.toast("That's every hint!"); return; }
-      hints++; Sound.click(); renderHints(); status();
+      const ev = events[nextEv]; if (!ev) return;
+      elapsed = ev.t; nextEv++; fire(ev); if (phase === "play") { bar(); controls(); }
     };
     const reveal = () => {
       if (phase !== "play") return;
-      phase = "revealed"; finalPts = pts(); anim = { t: 0 }; Sound.chime();
+      phase = "revealed"; finalPts = pts(); finalSecs = real; anim = { t: 0 }; Sound.chime();
       $("#cprompt").innerHTML = `<div class="answer">${esc(c.n)}</div><div class="credit">📷 ${esc(c.credit)}<br>via Wikimedia Commons (cropped)</div>`;
       bar(); status(); controls();
     };
     const judge = (ok) => {
       if (phase !== "revealed" || judged) return;
-      judged = true; App.result(ok, finalPts); ok ? Sound.good() : Sound.bad();
-      $("#cprompt").insertAdjacentHTML("beforeend", ok ? `<div class="msg good">Nice! +${finalPts}</div>` : `<div class="msg bad">Tricky one!</div>`);
-      controls();
+      judged = true; done++; App.result(ok, finalPts, ok ? finalSecs : null); ok ? Sound.good() : Sound.bad();
+      $("#cprompt").insertAdjacentHTML("beforeend", ok ? `<div class="msg good">Got it in ${Math.round(finalSecs)}s! +${finalPts}</div>` : `<div class="msg bad">Tricky one!</div>`);
+      status(); controls();
     };
     const act = (a) => {
-      if (a.startsWith("f:")) show(a.slice(2));
-      else if (a === "hint") hint();
+      if (a === "skip") skipAhead();
       else if (a === "reveal") reveal();
       else if (a === "yes") { reveal(); judge(true); }
       else if (a === "no") judge(false);
@@ -2229,22 +2251,24 @@ GAME_DEFS.celeb = {
     return {
       mount(stage) {
         stage.innerHTML = `<div class="layout-row"><div class="celebframe"><canvas id="cc"></canvas></div>
-          <div class="zside" style="width:23rem;gap:.7rem"><div style="display:flex;align-items:center;gap:.6rem"><div class="roundbar" id="cbar" style="width:18rem"><i></i></div><b id="csec" style="font-size:1.6rem;min-width:3rem"></b></div>
-          <div id="cscore" class="cscore"></div><div id="chints" class="chints"></div><div id="cprompt" class="zside" style="width:23rem;min-height:0"></div></div></div>`;
+          <div class="zside" style="width:23rem;gap:.6rem">
+            <div class="ffbar" id="cbar"><i id="cfill"></i><span style="left:0">🧠</span><span style="left:33.3%">😁</span><span style="left:66.6%">👀</span></div>
+            <div class="ffnext" id="cnext"></div>
+            <div id="cscore" class="cscore"></div><div id="chints" class="chints"></div><div id="cprompt" class="zside" style="width:23rem;min-height:0"></div></div></div>`;
         canvas = $("#cc"); ctx = canvas.getContext("2d");
       },
       round() {
-        dur = S.celebSecs || 15;
+        T = S.celebFeatSecs || 20; buildEvents();
         const ok = celebPool();
         c = App.deck("celeb", ok.length ? ok : CELEBRITIES, x => x.n).next();
-        phase = "loading"; shown = []; hints = 0; extra = 0; judged = false; revealK = 0; anim = null; img = null; view = null;
+        phase = "loading"; shown = []; hints = 0; elapsed = 0; real = 0; judged = false; revealK = 0; anim = null; img = null; view = null; lastTick = 99;
         const fr = canvas.parentElement, dpr = window.devicePixelRatio || 1;
         canvas.width = Math.round(fr.clientWidth * dpr); canvas.height = Math.round(fr.clientHeight * dpr);
         Host.set({ game: "Famous Features", answer: c.n, detail: `Born ${c.b} · ${c.c} · ${c.k}. ${c.x}` });
-        $("#cprompt").innerHTML = `<div class="judgeq">Pick a feature to show<br><small>Harder feature = more points</small></div>`;
-        renderHints(); bar(); status(); controls();
+        $("#cprompt").innerHTML = `<div class="judgeq">Who is it? 🤔<br><small>Guesses in chat or out loud!</small></div>`;
+        renderHints(); status(); draw(); bar(); controls();
         const want = c;
-        load(c.photo).then(im => { if (c !== want) return; img = im; phase = "pick"; view = null; draw(); controls(); });
+        load(c.photo).then(im => { if (c !== want) return; img = im; shown = ["forehead"]; phase = "play"; view = null; draw(); status(); bar(); controls(); });
         const nx = rand(ok.length ? ok : CELEBRITIES); if (nx) load(nx.photo); // warm up another photo
       },
       frame(dt) {
@@ -2254,23 +2278,21 @@ GAME_DEFS.celeb = {
           if (d > .5 || anim) { view = lerp(view, t, k); draw(); }
         }
         if (phase !== "play") return;
-        remain -= dt / 1000;
-        const gone = 1 - remain / dur;
-        HINT_AT.forEach((t, i) => { if (gone >= t && hints <= i) { hints = i + 1; Sound.click(); renderHints(); status(); } });
-        const sec = Math.ceil(remain); if (sec <= 3 && sec > 0 && sec < lastTick) { lastTick = sec; Sound.tick(); }
-        if (remain <= 0) { remain = 0; App.toast("⏰ Time! Here's who it was"); reveal(); }
+        elapsed += dt / 1000; real += dt / 1000;
+        while (phase === "play" && events[nextEv] && elapsed >= events[nextEv].t) { const ev = events[nextEv++]; fire(ev); if (phase === "play") controls(); }
+        const end = FEAT_ORDER.length * T, sec = Math.ceil(end - elapsed);
+        if (phase === "play" && sec <= 3 && sec > 0 && sec < lastTick) { lastTick = sec; Sound.tick(); }
         bar();
       },
-      onSpace() { if (phase === "pick") return; act(phase === "play" ? "reveal" : "next"); },
+      onSpace() { act(phase === "play" ? "skip" : "next"); },
       onSkip() { App.nextRound(true); },
-      onHint() { hint(); },
+      onHint() { if (phase === "play" && events[nextEv] && events[nextEv].type === "hint") skipAhead(); },
       onKey(k) {
-        if (/^[1-3]$/.test(k) && (phase === "pick" || phase === "play")) { show(FEAT_KEYS[+k - 1]); return true; }
         if (k === "y" || k === "enter") { if (phase === "play" || phase === "revealed") act("yes"); return true; }
         if (k === "n") { act("no"); return true; } if (k === "r") { act("reveal"); return true; }
         return false;
       },
-      pickingNumbers: () => phase === "pick" || phase === "play",
+      pickingNumbers: () => false,
       destroy() {},
     };
   },
@@ -2419,9 +2441,10 @@ const App = {
         <div class="lbl">${st.mode === "mix" ? "Tick 2 or 3 games (played in this order)" : "Game"}</div>
         <div class="row">${gchips}</div>
         ${st.mode === "single" && st.game === "celeb" ? `<div class="lbl">Challenge</div><div class="row">
-          <button class="chip ${st.challenge === 10 ? "on" : ""}" data-ch="10">🔟 10 faces in 3 min</button>
-          <button class="chip ${st.challenge === 15 ? "on" : ""}" data-ch="15">⭐ 15 faces in 5 min</button>
-          <button class="chip ${!st.challenge ? "on" : ""}" data-ch="0">🎲 Free play</button></div>` : ""}
+          <button class="chip ${st.challenge === 10 ? "on" : ""}" data-ch="10">🔟 10 faces</button>
+          <button class="chip ${st.challenge === 15 ? "on" : ""}" data-ch="15">⭐ 15 faces</button>
+          <button class="chip ${!st.challenge ? "on" : ""}" data-ch="0">🎲 Free play (choose a length)</button></div>
+          ${st.challenge ? `<div class="note">Up to ${3 * (S.celebFeatSecs || 20)}s per face. A stopwatch runs, and the wrap-up shows your score and average guess time.</div>` : ""}` : ""}
         <div class="${this.isChallenge(st) ? "hidden" : ""}">
         <div class="lbl">Session length <span class="note" style="text-transform:none;letter-spacing:0">${st.minutes === 0 ? "· play until you press Esc" : `· total ${fmtTime(this.totalSecs(st))}${per}`}</span></div>
         <div class="row">${lens}
@@ -2470,7 +2493,7 @@ const App = {
     draw();
   },
   isChallenge(st) { return st.mode === "single" && st.game === "celeb" && st.challenge > 0; },
-  totalSecs(st) { if (this.isChallenge(st)) return st.challenge === 15 ? 300 : 180; return st.minutes === 0 ? 0 : st.minutes === -1 ? Math.round(clamp(st.custom || 1, .5, 60) * 60) : st.minutes * 60; },
+  totalSecs(st) { if (this.isChallenge(st)) return 0; return st.minutes === 0 ? 0 : st.minutes === -1 ? Math.round(clamp(st.custom || 1, .5, 60) * 60) : st.minutes * 60; },
 
   /* ---------- settings ---------- */
   settings() {
@@ -2481,7 +2504,7 @@ const App = {
         <div class="lbl">Emoji Decoder: per-round countdown</div><div class="row">${opt("decoderTimer", [0, 15, 20, 30, 45, 60], ["Off", "15s", "20s", "30s", "45s", "60s"])}</div>
         <div class="lbl">Zoom Out: pictures</div><div class="row">${opt("zoomPics", ["photos", "mix", "emoji"], ["📷 Real photos", "🔀 Photos + emoji", "😀 Emoji"])}</div>
         <div class="lbl">Zoom Out & Draw It Back: moving to the next step</div><div class="row">${opt("stepAuto", [0, 8, 12, 15], ["✋ Manual (Space)", "Auto every 8s", "12s", "15s"])}</div>
-        <div class="lbl">Famous Features: seconds per face</div><div class="row">${opt("celebSecs", [10, 15, 20, 30], ["10s", "15s", "20s", "30s"])}<button class="btn small" data-r="credits">📷 Photo credits</button></div>
+        <div class="lbl">Famous Features: seconds per feature (forehead, smile, eyes)</div><div class="row">${opt("celebFeatSecs", [15, 20, 25, 30], ["15s", "20s", "25s", "30s"])}<button class="btn small" data-r="credits">📷 Photo credits</button></div>
         <div class="lbl">Draw It Back: line-drawing speed</div><div class="row">${opt("drawSpeed", ["slow", "normal", "fast"], ["🐢 Slow", "🚶 Normal", "🐇 Fast"])}</div>
         <div class="lbl">🎄 Christmas</div><div class="row">
           <button class="chip ${S.xmas ? "on" : ""}" data-t="xmas">🎄 Christmas mode</button>
@@ -2538,7 +2561,7 @@ const App = {
   rules(gid) {
     const g = GAME_DEFS[gid], s = this.session;
     this.gameDef = g;
-    const info = [s.untimed ? "∞ No timer" : `⏱️ ${fmtTime(this.remaining())}${s.games.length > 1 ? ` · ${s.games.length} games` : ""}`,
+    const info = [s.untimed ? (s.roundLimit ? `🕵️ ${s.roundLimit} faces · ⏱️ stopwatch` : "∞ No timer") : `⏱️ ${fmtTime(this.remaining())}${s.games.length > 1 ? ` · ${s.games.length} games` : ""}`,
       s.teams ? `🏆 ${s.teams.map(t => esc(t.name)).join(" vs ")}` : "🔥 Group mode"].join(" &nbsp;·&nbsp; ");
     this.setScreen("rules", `<div class="screen"><div class="splash">
       <div class="bigic emoji">${g.icon}</div><h1>${g.name}</h1>
@@ -2598,9 +2621,10 @@ const App = {
     };
     Sound.tick(); setTimeout(step, 1000);
   },
-  result(correct, pts) {
+  result(correct, pts, secs) {
     const s = this.session; if (!s) return;
     s.rounds++;
+    if (correct && secs != null) (s.guessTimes || (s.guessTimes = [])).push(secs);
     if (correct) { s.correct++; s.streak++; s.best = Math.max(s.best, s.streak); if (s.teams) s.pending = pts || 1; }
     else s.streak = 0;
     this.renderScore(correct);
@@ -2630,6 +2654,7 @@ const App = {
   tickTimer() {
     const now = performance.now(), dt = this._lt ? (now - this._lt) / 1000 : 0; this._lt = now;
     const s = this.session;
+    if (s && s.untimed && s.running && !this.paused && this.screen === "game") s.elapsed = (s.elapsed || 0) + dt;
     if (!s || !s.running || this.paused || s.untimed || this.screen !== "game") { this.renderTimer(); return; }
     const i = s.segIdx;
     if (s.segs[i] > 0) {
@@ -2645,7 +2670,7 @@ const App = {
   },
   renderTimer() {
     const s = this.session, el = $("#timer"); if (!el || !s) return;
-    if (s.untimed) { el.textContent = "∞"; return; }
+    if (s.untimed) { el.textContent = s.roundLimit ? fmtTime(Math.floor(s.elapsed || 0)) : "∞"; el.classList.toggle("paused", this.paused); return; }
     const rem = this.remaining();
     el.textContent = fmtTime(rem);
     el.classList.toggle("amber", rem <= 60 && rem > 30); el.classList.toggle("red", rem <= 30);
@@ -2681,15 +2706,18 @@ const App = {
     const tt = $("#toast"); if (tt) tt.style.opacity = 0;
     Sound.good();
     let body;
+    const gt = s.guessTimes || [], avg = gt.length ? Math.round(gt.reduce((a, b) => a + b, 0) / gt.length) : null;
+    const timeStat = avg != null ? `<div class="stat"><b>⏱️ ${avg}s</b>average guess</div>` : "";
+    const timeLine = avg != null ? `<div class="note" style="font-size:1.5rem;margin-bottom:.8rem">⏱️ Average guess time: <b>${avg}s</b> · fastest ${Math.round(Math.min(...gt))}s${s.elapsed ? ` · total ${fmtTime(Math.floor(s.elapsed))}` : ""}</div>` : "";
     if (s.teams) {
       const sorted = s.teams.slice().sort((a, b) => b.score - a.score), top = sorted[0].score;
       const winners = sorted.filter(t => t.score === top);
       body = `<div style="font-size:2.4rem;font-weight:900">${top === 0 ? "Everyone's still warming up! 😄" : winners.length > 1 ? "🤝 It's a tie!" : `👑 ${esc(winners[0].name)} wins!`}</div>
-        <div class="final ${sorted.length > 3 ? "two" : ""}">${sorted.map((t, i) => `<div class="frow ${t.score === top && top > 0 ? "win" : ""}" style="animation-delay:${i * .12}s"><span class="emoji">${t.score === top && top > 0 ? "🏆" : ["🥈", "🥉", "🎖️", "🎖️", "🎖️"][Math.min(i - 1, 4)] || "🎖️"}</span><span class="nm">${esc(t.name)}</span><span class="sc">${t.score}</span></div>`).join("")}</div>`;
+        <div class="final ${sorted.length > 3 ? "two" : ""}">${sorted.map((t, i) => `<div class="frow ${t.score === top && top > 0 ? "win" : ""}" style="animation-delay:${i * .12}s"><span class="emoji">${t.score === top && top > 0 ? "🏆" : ["🥈", "🥉", "🎖️", "🎖️", "🎖️"][Math.min(i - 1, 4)] || "🎖️"}</span><span class="nm">${esc(t.name)}</span><span class="sc">${t.score}</span></div>`).join("")}</div>${timeLine}`;
     } else {
       body = s.roundLimit
-        ? `<div class="stats"><div class="stat"><b>${s.correct} / ${s.roundLimit}</b>faces guessed</div><div class="stat"><b>🔥 ${s.best}</b>best streak</div></div>`
-        : `<div class="stats"><div class="stat"><b>${s.correct}</b>correct</div><div class="stat"><b>${s.rounds}</b>rounds played</div><div class="stat"><b>🔥 ${s.best}</b>best streak</div></div>`;
+        ? `<div class="stats"><div class="stat"><b>${s.correct} / ${s.roundLimit}</b>faces guessed</div>${timeStat}<div class="stat"><b>🔥 ${s.best}</b>best streak</div></div>${s.elapsed ? `<div class="note" style="font-size:1.5rem;margin:-1rem 0 1rem">Total time ${fmtTime(Math.floor(s.elapsed))}</div>` : ""}`
+        : `<div class="stats"><div class="stat"><b>${s.correct}</b>correct</div><div class="stat"><b>${s.rounds}</b>rounds played</div>${timeStat}<div class="stat"><b>🔥 ${s.best}</b>best streak</div></div>`;
     }
     this.setScreen("wrap", `<div class="screen"><div class="splash compact">
       <div class="bigic emoji">${s.roundLimit && s.rounds >= s.roundLimit ? "🏁" : "⏰"}</div><h1>${s.roundLimit && s.rounds >= s.roundLimit ? "That's the lot!" : "That's time!"}</h1>${body}

@@ -65,12 +65,22 @@ items only or Christmas mixed with the regular items, and turn the snow off. The
 content lives in the `XMAS_…` arrays in `index.html`; the Christmas photos are built with
 `SET=xmas` (see the tools READMEs).
 
-## Famous Features scoring
+## Famous Features flow and scoring
 
-Each face is worth up to 10 points. The feature you start with sets the ceiling: forehead 10,
-smile 8, eyes 6 (harder feature, more points). Uncovering another feature costs more the more
-it helps: forehead −1, smile −2, eyes −3. Hints cost −1 each, and a correct answer always scores
-at least 1. The numbers are in the `FEATURES` table in `index.html` if you want to tune them.
+Each face plays itself on a fixed timeline, one stage per feature (20 seconds each by default,
+so at most 60 seconds a face; change it in Settings):
+
+| Stage | Shows | Points |
+|---|---|---|
+| 1 | 🧠 Forehead, then hint 1 (birth decade) and hint 2 (nationality) | 10 → 9 → 8 |
+| 2 | 😁 Smile (−2), then hint 3 (known for) | 6 → 5 |
+| 3 | 👀 Eyes (−3), then hint 4 (strongest clue) | 2 → 1 |
+
+Press **Y** the moment someone gets it; **Space** skips straight to the next clue if the room is
+stuck. A correct answer always scores at least 1, and any correct answer keeps the streak going.
+The **10 faces** and **15 faces** challenges run a stopwatch instead of a countdown, and the
+wrap-up shows the score (e.g. 7 / 10), average guess time, fastest guess and total time. The
+timings and point costs are in the `FF_…` and `FEATURES` settings near the game's code.
 
 ## Editing content
 
