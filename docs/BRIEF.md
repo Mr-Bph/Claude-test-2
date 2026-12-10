@@ -108,3 +108,17 @@ answer, the **transition** to the next question, and the **finale**.
   step tiles; there are no settings, companions or progression animations.
 - **Content:** 152 trivia questions plus 18 Christmas questions; a harder Odd One Out (109 puzzles); six
   mini games; Christmas mode; host-answers window; no-repeat history.
+
+## Decisions (10 Dec 2026)
+- Streak target: **5 in a row (3 min), 8 in a row (5 min)**. First wrong answer or a time-out ends the run.
+- 50:50 lifeline: **kept** (one per game). The old "streak boost" is gone (it doesn't fit a strict streak).
+- Nino's scene: a **stylised nod to Telstra** (colours and a generic badge, not the real logo).
+- Blake and Stirling: **no headphones/headset**.
+- Animation tech: **SVG + GSAP** (GSAP 3.14.2, inlined; the CSP stays inline-only).
+- Code now lives in `src/` (characters, rig, scenes, site) and `./build.sh` builds `public/index.html`.
+
+## Scene list
+| Teammate | Setting | Key action per correct answer | Win | Fail | Status |
+|---|---|---|---|---|---|
+| Adam | Parkland par 5: tee, trees, fairway, bunker, pond, green | A shot per station (drive, lofted, iron, sand, carry, chip, putts), camera follows the ball, Adam walks after it | Putt drops, flag pops, a birdie flies out of the cup, confetti | Station-specific: trees, splash, stuck in sand, duff, lip-out | ✅ Built (Step 3) |
+| Others | Stepping-stone path in their colours (placeholder) | Hop to the next stone | Cheer + confetti | Slump | ⏳ Step 4 |

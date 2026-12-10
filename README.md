@@ -5,11 +5,28 @@ Higher or Lower, Odd One Out, Draw It Back and Famous Features (guess the celebr
 just their eyes, smile or forehead). One person hosts and shares their screen;
 everyone else calls out answers or types them in the meeting chat.
 
-The whole app is a single self-contained file, `public/index.html`. It has no build step,
-no dependencies and makes no network requests, so it works both:
+The whole app ships as a single self-contained file, `public/index.html`. It makes no network
+requests, so it works both:
 
 - **hosted** on Cloudflare Pages (or any static host), and
 - **offline**: download `public/index.html` and open it straight from disk.
+
+## Editing and building
+
+`public/index.html` is generated, and it is committed, so Cloudflare needs no build step. Edit the
+sources in `src/` and run `./build.sh` to regenerate it:
+
+| Folder | What's in it |
+|---|---|
+| `src/content` | Questions, puzzles, decks, Christmas content and the Team Streak teammates |
+| `src/characters` | One config per teammate for the animated characters |
+| `src/rig` | `rig.js` draws a character as layered SVG; `puppet.js` animates it (GSAP) |
+| `src/scenes` | Team Streak worlds: `stage.js` (shared camera, effects, default scene), `golf.js` (Adam) |
+| `src/site` | Page shell, CSS and the game engine/UI |
+| `src/vendor` | GSAP 3.14.2 (GreenSock standard licence), inlined into the page |
+
+`build.sh` also embeds the photo sets from `tools/celebs` and `tools/zoom`.
+`design/character-lab.html` is a standalone playground for the cast, poses and expressions.
 
 ## Deploying to Cloudflare Pages
 
