@@ -349,7 +349,7 @@ html[data-theme="dark"] .zoomframe{background:#f3efff}
 .tsWorld .tsHead{height:100%;align-items:center}
 .scn text{font-family:var(--display);font-weight:900}
 .scn-bubble path{fill:#fff;stroke:#1d1640;stroke-width:2.5}
-.scn-bubble text{font-size:15px;fill:#1d1640}
+.scn-bubble text{font-size:15px;fill:#001f5c}
 .gf-sign{font-size:12.5px;fill:#fff8ea}
 .ps-lbl{font-size:14px;fill:#fff}
 .hx-led{font-size:17px;fill:#f5c400;letter-spacing:2px}
@@ -360,7 +360,7 @@ html[data-theme="dark"] .zoomframe{background:#f3efff}
 .ds-pod{font-size:16px;fill:#6b4a00}
 .mc-banner{font-size:15px;fill:#fff;letter-spacing:2px}
 .mc-sign{font-size:13px;fill:#fff}
-.mc-screen-t{font-size:10px;fill:#1d1640}
+.mc-screen-t{font-size:10px;fill:#001f5c}
 .tsTrackMini .tsTrack{grid-template-columns:repeat(auto-fit,minmax(0,1fr))!important;gap:.3rem}
 .tsTrackMini .tsNode{min-height:3.3rem;padding:.15rem .1rem;border-radius:.7rem}
 .tsTrackMini .tsNode .emoji{font-size:1.3rem}
@@ -2913,13 +2913,14 @@ SCENE_BUILDERS.nino = function merchScene(host, person, goal, stations) {
   const xs = sel.map((_, i) => X0 + i * GAP);
   S.worldWidth = xs[xs.length - 1] + 420;
   const W = S.worldWidth, esc = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-  const MAG = "#e6007e", BLU = "#1f5fd6", PUR = "#7b3fe4";
+  // Telstra-style blues (no official hex published; values approximate the brand look). Generic badge, not the real logo.
+  const MAG = "#0a8ad2", BLU = "#0058a9", PUR = "#003087";
 
   /* ---------- painting ---------- */
   S.defs.innerHTML = `
     <linearGradient id="mc-brand" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${MAG}"/><stop offset=".55" stop-color="${PUR}"/><stop offset="1" stop-color="${BLU}"/></linearGradient>
-    <linearGradient id="mc-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f0ff"/><stop offset="1" stop-color="#ddd6f7"/></linearGradient>
-    <linearGradient id="mc-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9e6f2"/><stop offset="1" stop-color="#c9c3dc"/></linearGradient>
+    <linearGradient id="mc-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef5fc"/><stop offset="1" stop-color="#d3e4f5"/></linearGradient>
+    <linearGradient id="mc-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6edf5"/><stop offset="1" stop-color="#c3d2e3"/></linearGradient>
     <linearGradient id="mc-wire" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8ccd6"/><stop offset="1" stop-color="#8d93a3"/></linearGradient>`;
   el("rect", { width: K.W, height: K.H, fill: "url(#mc-wall)" }, S.sky);
   const lights = S.layer(.15), shelves = S.layer(.5), world = S.layer(1);
@@ -2927,12 +2928,12 @@ SCENE_BUILDERS.nino = function merchScene(host, person, goal, stations) {
   // banner strip and back-wall shelves full of boxes
   shelves.insertAdjacentHTML("beforeend", `<rect x="-200" y="40" width="${W * .5 + 1200}" height="36" fill="url(#mc-brand)"/>`);
   for (let x = -100; x < W * .5 + 900; x += 260) shelves.insertAdjacentHTML("beforeend", `<g transform="translate(${x + 130} 58)">${badge(0, 0, 12)}</g><text class="mc-banner" x="${x + 160}" y="58" dominant-baseline="central">MERCH STORE</text>`);
-  const boxCols = ["#f7c6e0", "#c9d8fb", "#dccbfa", "#fff", "#ffd6ec"];
+  const boxCols = ["#cfe4f7", "#b9d6f2", "#dbe9f7", "#fff", "#a9cdee"];
   for (let x = -100, i = 0; x < W * .5 + 900; x += 200) {
-    shelves.insertAdjacentHTML("beforeend", `<rect x="${x}" y="100" width="170" height="160" fill="#efeaff" stroke="#cfc6ee" stroke-width="3"/>`);
+    shelves.insertAdjacentHTML("beforeend", `<rect x="${x}" y="100" width="170" height="160" fill="#f1f7fd" stroke="#bcd3ea" stroke-width="3"/>`);
     [140, 196, 252].forEach(y => {
-      shelves.insertAdjacentHTML("beforeend", `<rect x="${x}" y="${y}" width="170" height="6" fill="#b9addf"/>`);
-      for (let b = 0; b < 5; b++, i++) { const h = 22 + (i * 7) % 14; shelves.insertAdjacentHTML("beforeend", `<rect x="${x + 6 + b * 33}" y="${y - h}" width="28" height="${h}" rx="3" fill="${boxCols[i % 5]}" stroke="#b9addf" stroke-width="1.5"/>`); }
+      shelves.insertAdjacentHTML("beforeend", `<rect x="${x}" y="${y}" width="170" height="6" fill="#8fb3d9"/>`);
+      for (let b = 0; b < 5; b++, i++) { const h = 22 + (i * 7) % 14; shelves.insertAdjacentHTML("beforeend", `<rect x="${x + 6 + b * 33}" y="${y - h}" width="28" height="${h}" rx="3" fill="${boxCols[i % 5]}" stroke="#8fb3d9" stroke-width="1.5"/>`); }
     });
   }
   // floor tiles
@@ -2943,13 +2944,13 @@ SCENE_BUILDERS.nino = function merchScene(host, person, goal, stations) {
   // merch artwork, drawn around (0,0), about 40px across
   function badge(x, y, r) { return `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#mc-brand)" stroke="#fff" stroke-width="${r / 6}"/><path d="M${x - r * .45} ${y - r * .4} H${x + r * .45} M${x} ${y - r * .4} V${y + r * .5}" stroke="#fff" stroke-width="${r * .28}" stroke-linecap="round"/>`; }
   const ITEM = {
-    cap: `<path d="M-18 4 Q-18 -18 2 -18 Q20 -18 20 4 Z" fill="${BLU}"/><path d="M14 2 Q30 2 32 8 L12 8 Z" fill="#163f8f"/><circle cx="2" cy="-18" r="2.5" fill="#163f8f"/>${badge(0, -6, 6)}`,
+    cap: `<path d="M-18 4 Q-18 -18 2 -18 Q20 -18 20 4 Z" fill="${BLU}"/><path d="M14 2 Q30 2 32 8 L12 8 Z" fill="#001f5c"/><circle cx="2" cy="-18" r="2.5" fill="#001f5c"/>${badge(0, -6, 6)}`,
     tee: `<path d="M-20 -14 L-8 -20 Q0 -14 8 -20 L20 -14 L26 -2 L16 2 L16 20 L-16 20 L-16 2 L-26 -2 Z" fill="${MAG}"/>${badge(0, 2, 7)}`,
     mug: `<rect x="-14" y="-16" width="26" height="32" rx="4" fill="#fff" stroke="#ccc"/><path d="M12 -8 q12 0 12 8 q0 8 -12 8" fill="none" stroke="#fff" stroke-width="5"/><path d="M12 -8 q12 0 12 8 q0 8 -12 8" fill="none" stroke="#ccc" stroke-width="1"/><rect x="-14" y="-4" width="26" height="8" fill="url(#mc-brand)"/>`,
-    hoodie: `<path d="M-22 -10 Q-10 -24 0 -24 Q10 -24 22 -10 L28 6 L18 8 L18 24 L-18 24 L-18 8 L-28 6 Z" fill="${PUR}"/><path d="M-8 -22 Q0 -8 8 -22" fill="none" stroke="#5a2bb0" stroke-width="3"/><path d="M-10 12 H10" stroke="#5a2bb0" stroke-width="3"/>${badge(0, 0, 6)}`,
+    hoodie: `<path d="M-22 -10 Q-10 -24 0 -24 Q10 -24 22 -10 L28 6 L18 8 L18 24 L-18 24 L-18 8 L-28 6 Z" fill="${PUR}"/><path d="M-8 -22 Q0 -8 8 -22" fill="none" stroke="#4f8fd6" stroke-width="3"/><path d="M-10 12 H10" stroke="#4f8fd6" stroke-width="3"/>${badge(0, 0, 6)}`,
     socks: `<path d="M-14 -20 h10 v22 q0 6 6 8 l6 2 q4 6 -2 8 l-16 -4 q-6 -2 -4 -10 Z" fill="${MAG}"/><path d="M4 -20 h10 v22 q0 6 6 8 l6 2 q4 6 -2 8 l-16 -4 q-6 -2 -4 -10 Z" fill="${BLU}"/><path d="M-14 -14 h10 M4 -14 h10" stroke="#fff" stroke-width="3"/>`,
-    backpack: `<rect x="-17" y="-20" width="34" height="40" rx="10" fill="${BLU}"/><rect x="-11" y="2" width="22" height="14" rx="4" fill="#163f8f"/><path d="M-8 -20 q8 -10 16 0" fill="none" stroke="#163f8f" stroke-width="4"/>${badge(0, -7, 6)}`,
-    plush: `<circle cx="-12" cy="-18" r="7" fill="${MAG}"/><circle cx="12" cy="-18" r="7" fill="${MAG}"/><ellipse cx="0" cy="2" rx="20" ry="19" fill="${MAG}"/><ellipse cx="0" cy="8" rx="11" ry="9" fill="#ffd0e8"/><circle cx="-7" cy="-4" r="3" fill="#2a1d24"/><circle cx="7" cy="-4" r="3" fill="#2a1d24"/><path d="M-4 6 q4 4 8 0" stroke="#2a1d24" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+    backpack: `<rect x="-17" y="-20" width="34" height="40" rx="10" fill="${BLU}"/><rect x="-11" y="2" width="22" height="14" rx="4" fill="#001f5c"/><path d="M-8 -20 q8 -10 16 0" fill="none" stroke="#001f5c" stroke-width="4"/>${badge(0, -7, 6)}`,
+    plush: `<circle cx="-12" cy="-18" r="7" fill="${MAG}"/><circle cx="12" cy="-18" r="7" fill="${MAG}"/><ellipse cx="0" cy="2" rx="20" ry="19" fill="${MAG}"/><ellipse cx="0" cy="8" rx="11" ry="9" fill="#d6ebfb"/><circle cx="-7" cy="-4" r="3" fill="#2a1d24"/><circle cx="7" cy="-4" r="3" fill="#2a1d24"/><path d="M-4 6 q4 4 8 0" stroke="#2a1d24" stroke-width="2" fill="none" stroke-linecap="round"/>`,
     umbrella: `<path d="M-26 0 Q-26 -24 0 -24 Q26 -24 26 0 Q20 -4 13 0 Q6 -4 0 0 Q-6 -4 -13 0 Q-20 -4 -26 0 Z" fill="url(#mc-brand)"/><path d="M0 0 V20 q0 6 -6 6" stroke="#333" stroke-width="3" fill="none" stroke-linecap="round"/>`,
     bottle: `<rect x="-9" y="-24" width="18" height="8" rx="3" fill="#333"/><rect x="-11" y="-16" width="22" height="40" rx="7" fill="${BLU}"/><rect x="-11" y="-2" width="22" height="12" fill="${MAG}"/>${badge(0, 4, 5)}`,
   };
@@ -2958,17 +2959,17 @@ SCENE_BUILDERS.nino = function merchScene(host, person, goal, stations) {
   const stand = {};
   sel.forEach((k, j) => {
     const x = xs[j], g = el("g", {}, world), lab = `${stations[j].l}`, w = Math.max(84, lab.length * 8 + 30);
-    g.insertAdjacentHTML("beforeend", `<path d="M${x - 40} -10 V${G - 238} M${x + 40} -10 V${G - 238}" stroke="#9a92b8" stroke-width="2"/>
+    g.insertAdjacentHTML("beforeend", `<path d="M${x - 40} -10 V${G - 238} M${x + 40} -10 V${G - 238}" stroke="#8aa2bf" stroke-width="2"/>
       <rect x="${x - w / 2}" y="${G - 240}" width="${w}" height="30" rx="15" fill="url(#mc-brand)" stroke="#fff" stroke-width="3"/>
       <text class="mc-sign" x="${x}" y="${G - 225}" text-anchor="middle" dominant-baseline="central">${esc(lab)}</text>
       <g class="mc-tick" opacity="0"><circle cx="${x + w / 2}" cy="${G - 240}" r="11" fill="#2fbf71" stroke="#fff" stroke-width="2.5"/><path d="M${x - 5 + w / 2} ${G - 240} l4 4 l7 -8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></g>`);
     if (k === "checkout") {
-      g.insertAdjacentHTML("beforeend", `<rect x="${x + 150}" y="${G - 78}" width="150" height="80" rx="8" fill="#fff" stroke="#cfc6ee" stroke-width="3"/><rect x="${x + 150}" y="${G - 78}" width="150" height="14" rx="6" fill="url(#mc-brand)"/>
+      g.insertAdjacentHTML("beforeend", `<rect x="${x + 150}" y="${G - 78}" width="150" height="80" rx="8" fill="#fff" stroke="#bcd3ea" stroke-width="3"/><rect x="${x + 150}" y="${G - 78}" width="150" height="14" rx="6" fill="url(#mc-brand)"/>
         <g class="mc-reg"><rect x="${x + 196}" y="${G - 122}" width="64" height="44" rx="6" fill="#2a2840"/><rect class="mc-screen" x="${x + 204}" y="${G - 116}" width="48" height="18" rx="3" fill="#3bceac"/><text class="mc-screen-t" x="${x + 228}" y="${G - 107}" text-anchor="middle" dominant-baseline="central">$0.00</text></g>
-        <rect class="mc-receipt" x="${x + 216}" y="${G - 80}" width="26" height="0" fill="#fffdf2" stroke="#7b739a" stroke-width="1.5"/>`);
+        <rect class="mc-receipt" x="${x + 216}" y="${G - 80}" width="26" height="0" fill="#fffdf2" stroke="#6f86a3" stroke-width="1.5"/>`);
     } else {
       const sx = x - 104;   // the stand sits just behind Nino's left shoulder
-      g.insertAdjacentHTML("beforeend", `<rect x="${sx + 6}" y="${G - 74}" width="52" height="16" rx="4" fill="#fff" stroke="#cfc6ee" stroke-width="2.5"/><rect x="${sx + 20}" y="${G - 58}" width="24" height="44" fill="#e2dcf5" stroke="#cfc6ee" stroke-width="2.5"/><rect x="${sx + 4}" y="${G - 18}" width="56" height="8" rx="3" fill="#cfc6ee"/>
+      g.insertAdjacentHTML("beforeend", `<rect x="${sx + 6}" y="${G - 74}" width="52" height="16" rx="4" fill="#fff" stroke="#bcd3ea" stroke-width="2.5"/><rect x="${sx + 20}" y="${G - 58}" width="24" height="44" fill="#dceaf7" stroke="#bcd3ea" stroke-width="2.5"/><rect x="${sx + 4}" y="${G - 18}" width="56" height="8" rx="3" fill="#bcd3ea"/>
         <g class="mc-tag"><rect x="${sx + 44}" y="${G - 72}" width="26" height="14" rx="3" fill="#ffe14d" transform="rotate(12 ${sx + 44} ${G - 72})"/></g>`);
       const it = el("g", { class: "mc-item" }, g); it.innerHTML = ITEM[k];
       gsap.set(it, { x: sx + 32, y: G - 98 });
@@ -3016,7 +3017,7 @@ SCENE_BUILDERS.nino = function merchScene(host, person, goal, stations) {
   const putCapOn = () => {
     const head = hero.svg.querySelector(".ch-head");
     if (!head || head.querySelector(".mc-cap")) return;
-    head.insertAdjacentHTML("beforeend", `<g class="mc-cap"><path d="M52 92 Q50 34 120 30 Q190 34 188 92 Q160 80 120 80 Q80 80 52 92 Z" fill="${BLU}" stroke="#163f8f" stroke-width="3"/><path d="M150 84 Q196 80 214 94 Q190 100 150 96 Z" fill="#163f8f"/><g transform="translate(120 58)">${badge(0, 0, 15)}</g></g>`);
+    head.insertAdjacentHTML("beforeend", `<g class="mc-cap"><path d="M52 92 Q50 34 120 30 Q190 34 188 92 Q160 80 120 80 Q80 80 52 92 Z" fill="${BLU}" stroke="#001f5c" stroke-width="3"/><path d="M150 84 Q196 80 214 94 Q190 100 150 96 Z" fill="#001f5c"/><g transform="translate(120 58)">${badge(0, 0, 15)}</g></g>`);
   };
   // grab an item off the stand and toss it into the trolley (or miss)
   const grabToss = (j, miss) => {
