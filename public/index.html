@@ -3545,7 +3545,7 @@ function drawMii(L, mood = "idle", hat = false) {
 /* ---------------- 7. TEAM STREAK ----------------
    Answer multiple-choice trivia to move a teammate through their scenario.
    Strict: STREAK_GOAL correct answers in a row within the session time. The first wrong answer
-   (or running out of time on a question) ends the run. One 50:50 lifeline per game.
+   (or running out of time on a question) ends the run. One 50:50 lifeline and one skip per game.
    The animated world comes from scenes/ (Scenes.create); this code only tells it what happened. */
 const STREAK_GOAL = { 3: 5, 5: 8 };    // minutes -> correct answers in a row needed
 const STREAK_Q_SECS = 20;              // seconds to answer each question
@@ -3570,7 +3570,7 @@ GAME_DEFS.streak = {
   id: "streak", name: "Team Streak", icon: "🏆", color: "#f2b705",
   desc: "Answer trivia as a team to help a teammate reach their goal.",
   rules: ["Answer trivia together. Every correct answer moves your teammate one step closer to their goal.",
-          "The first wrong answer ends the run. One 50:50 lifeline per game."],
+          "The first wrong answer ends the run. One 50:50 lifeline and one skip per game."],
   keys: [["1–4", "Answer"], ["Space", "Next"], ["H", "50:50"]],
   intro(s) {
     const p = s.streakCfg.person, goal = s.streakCfg.goal, mins = Math.round(s.cfg.total / 60);
@@ -3578,13 +3578,13 @@ GAME_DEFS.streak = {
       <div class="tsIntroMii">${drawTeammate(p, "cheer", S.xmas)}</div>
       <div class="tsIntroText"><div class="tsKicker">🏆 Team Streak</div>
         <h1>Help ${esc(p.name)} ${esc(p.goal)}!</h1>
-        <div class="rules"><div>Get <b>${goal} in a row</b> within <b>${mins} minutes</b>.</div><div>One wrong answer and it's over. One 50:50 lifeline.</div></div>
+        <div class="rules"><div>Get <b>${goal} in a row</b> within <b>${mins} minutes</b>.</div><div>One wrong answer and it's over. One 50:50 and one skip.</div></div>
         <div class="tsIntroTrack" style="background:linear-gradient(140deg,${p.scene},${p.sceneTo})">${streakTrack(p, goal, 0, -1)}</div>
         <button class="btn primary big" id="startbtn">Let's go ▶ <kbd>Space</kbd></button></div></div>`;
   },
   create() {
     let p, goal, step = 0, best = 0, q, opts = [], correct = 0, phase = "ask", remain = 0, nextIn = 0,
-      lifeline = true, removed = [], asked = 0, right = 0, lastTick = 99, qNo = 0, sc = null, hurried = false;
+      lifeline = true, skipLeft = 1, removed = [], asked = 0, right = 0, lastTick = 99, qNo = 0, sc = null, hurried = false;
     const meter = (justDone = -1) => {
       $("#tsTrackWrap").innerHTML = streakTrack(p, goal, step, justDone);
       $("#tsMeter").innerHTML = `⭐ <b>${step}</b> / ${goal} in a row`;
@@ -3598,7 +3598,7 @@ GAME_DEFS.streak = {
     };
     const controls = () => {
       const C = App.controlsEl;
-      if (phase === "ask") C.innerHTML = `${lifeline ? `<button class="btn sun" data-s="5050">🎲 50:50 <kbd>H</kbd></button>` : ""}<button class="btn" data-s="skip">⏭ Skip question <kbd>→</kbd></button>`;
+      if (phase === "ask") C.innerHTML = `${lifeline ? `<button class="btn sun" data-s="5050">🎲 50:50 <kbd>H</kbd></button>` : ""}${skipLeft ? `<button class="btn" data-s="skip">⏭ Skip (1 left) <kbd>→</kbd></button>` : ""}`;
       else if (phase === "answered") C.innerHTML = `<button class="btn primary big" data-s="next">Next question ➜ <kbd>Space</kbd></button>`;
       else C.innerHTML = "";
       $$("[data-s]", C).forEach(b => b.onclick = () => act(b.dataset.s));
@@ -3637,7 +3637,7 @@ GAME_DEFS.streak = {
     };
     const act = (a) => {
       if (a === "5050") fifty();
-      else if (a === "skip" && phase === "ask") App.nextRound(true);
+      else if (a === "skip" && phase === "ask" && skipLeft > 0) { skipLeft--; App.toast("⏭ Question skipped. No skips left"); App.nextRound(true); }
       else if (a === "next" && phase === "answered") App.nextRound();
     };
     const this_ = {

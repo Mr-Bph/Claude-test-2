@@ -111,7 +111,7 @@ answer, the **transition** to the next question, and the **finale**.
 
 ## Decisions (10 Dec 2026)
 - Streak target: **5 in a row (3 min), 8 in a row (5 min)**. First wrong answer or a time-out ends the run.
-- 50:50 lifeline: **kept** (one per game). The old "streak boost" is gone (it doesn't fit a strict streak).
+- 50:50 lifeline: **kept** (one per game). Skip: **one per game**. The old "streak boost" is gone (it doesn't fit a strict streak).
 - Nino's scene: a **stylised nod to Telstra** (colours and a generic badge, not the real logo).
 - Blake and Stirling: **no headphones/headset**.
 - Animation tech: **SVG + GSAP** (GSAP 3.14.2, inlined; the CSP stays inline-only).
