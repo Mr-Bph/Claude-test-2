@@ -54,6 +54,23 @@ licence show on the reveal and in **Settings → Photo credits**. To add or chan
 `tools/zoom/README.md` and `tools/celebs/README.md`. Zoom Out can switch back to the emoji set
 (or a mix) in Settings.
 
+## 🏆 Team Streak
+
+The home screen has two sections: **Mini games** (the six quick games) and **Team Streak**.
+In Team Streak you choose 3 or 5 minutes and a teammate (or 🎲 random). Everyone answers
+multiple-choice trivia together (20 seconds per question). Each correct answer moves the teammate
+one step through their scenario (Adam's golf hole, Michelle's HYROX race, Sunila's dog show,
+Nino's merch trolley, Karl's gin flight, Stirling's collectibles, Blake's screen marathon). Three
+right in a row is a streak boost (+1 extra step), and there's one 50:50 lifeline. Reach 6 steps
+(3 min) or 10 steps (5 min) to win.
+
+Edit the questions in `TRIVIA` (correct answer first; the game shuffles), Christmas questions in
+`XMAS_TRIVIA`, and the teammates, their cartoon looks and scenarios in `TEAM`. Goals and timings
+are `STREAK_GOAL`, `STREAK_Q_SECS` and `STREAK_BOOST_EVERY`.
+
+The page shows teammates' first names, cartoon likenesses and hobbies. If the site is public,
+consider putting it behind Cloudflare Access so only your organisation can open it.
+
 ## 🎄 Christmas mode
 
 Press **C** on the home screen (or the 🎄 button, or Settings) to switch every game to Christmas

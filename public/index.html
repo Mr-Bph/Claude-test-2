@@ -273,6 +273,94 @@ html[data-theme="dark"] .zoomframe{background:#f3efff}
 .creditlist{display:grid;grid-template-columns:1fr 1fr;gap:.5rem 1.4rem;font-size:1.05rem;max-height:56vh;overflow:auto}
 .creditlist .src{color:var(--ink2);word-break:break-all;font-size:.9rem}
 .zside .answer{font-size:2.6rem}
+/* ---------- home: sections ---------- */
+#app.home .screen{justify-content:flex-start;padding-top:4.2rem}
+#app.home .title{font-size:3.8rem}
+#app.home .subtitle{font-size:1.5rem;margin:.3rem 0 .6rem}
+#app.home .card kbd{position:absolute;top:1.3rem;left:.6rem}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:92rem;margin:.2rem 0 .6rem}
+.sectionhead h2,.streakbanner h2{margin:0;font-family:var(--display);font-size:2.2rem}
+.streakbanner h2{white-space:nowrap}
+.minibtns{display:flex;gap:.7rem}
+.minibtns .btn{font-size:1.25rem;padding:.4rem .9rem}
+#app.home .card{padding:1.1rem .7rem .7rem;gap:.2rem}
+#app.home .card .ic{font-size:2.9rem;height:3.4rem}
+#app.home .card h3{font-size:1.5rem;line-height:1.1}
+#app.home .card p{font-size:1rem;line-height:1.2}
+.streakbanner{display:flex;align-items:center;gap:1.2rem;width:100%;max-width:92rem;margin-top:1.1rem;padding:.7rem 1.3rem;border:.28rem solid var(--line);border-radius:1.6rem;
+  background:linear-gradient(110deg,var(--sun),#ffd96b 40%,var(--accent2));box-shadow:0 .5rem 0 var(--line);color:#1d1640}
+.sbText{flex:1.1}
+.sbText p{margin:.3rem 0 0;font-weight:700;font-size:1.25rem}
+.sbHeads{flex:2;display:flex;justify-content:center;gap:.2rem}
+.tsHeadMini{display:flex;flex-direction:column;align-items:center;width:5.6rem}
+.tsHeadMini svg{height:5.6rem;width:auto;animation:miiIdle 2.4s ease-in-out infinite}
+.tsHeadMini:nth-child(2n) svg{animation-delay:-.8s} .tsHeadMini:nth-child(3n) svg{animation-delay:-1.6s}
+.tsHeadMini small{font-weight:900;font-size:1rem;margin-top:-.2rem}
+.sbBtns{display:flex;flex-direction:column;gap:.6rem}
+.sbBtns .btn.big{font-size:1.6rem;padding:.5rem 1.2rem}
+/* ---------- avatars ---------- */
+@keyframes miiIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-4%)}}
+@keyframes miiCheer{0%,100%{transform:translateY(0) scale(1)}30%{transform:translateY(-14%) scale(1.04)}60%{transform:translateY(0)}80%{transform:translateY(-6%)}}
+@keyframes miiSad{0%{transform:rotate(0)}40%{transform:rotate(-5deg) translateY(3%)}100%{transform:rotate(0) translateY(2%)}}
+@keyframes miiThink{0%,100%{transform:rotate(0)}50%{transform:rotate(3deg)}}
+.mii{overflow:visible;transform-origin:50% 100%}
+.mii.mood-idle{animation:miiIdle 2.4s ease-in-out infinite}
+.mii.mood-cheer{animation:miiCheer .9s ease 2}
+.mii.mood-sad{animation:miiSad 1s ease forwards}
+.mii.mood-think{animation:miiThink 2s ease-in-out infinite}
+/* ---------- Team Streak game ---------- */
+#app.streakmode #scoreboard{display:none}
+#app.streakmode #stage{padding:0 5.5rem 0 2rem}
+.tsWrap{display:flex;gap:1.6rem;align-items:stretch;width:100%;max-width:84rem;height:100%;padding:.4rem 0}
+.tsQ{flex:1.25;display:flex;flex-direction:column;gap:.7rem;justify-content:flex-start;padding-top:.8rem}
+.tsCat{align-self:flex-start;font-weight:900;font-size:1.45rem;background:var(--accent);color:#fff;border:.2rem solid var(--line);border-radius:999px;padding:.2rem 1rem}
+.tsQText{font-family:var(--display);font-size:2.4rem;font-weight:900;line-height:1.15;animation:pop .45s}
+.tsOpts{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.tsOpt{display:flex;align-items:center;gap:.8rem;text-align:left;font-weight:800;font-size:1.75rem;padding:.75rem 1rem;border:.25rem solid var(--line);border-radius:1.1rem;
+  background:var(--panel);color:var(--ink);box-shadow:0 .3rem 0 var(--line);transition:transform .1s,background .2s,opacity .3s;min-height:5rem}
+.tsOpt:hover{transform:translateY(-.15rem)}
+.tsOpt .k{flex:none;width:2.4rem;height:2.4rem;border-radius:.6rem;background:var(--ink);color:var(--panel);display:flex;align-items:center;justify-content:center;font-size:1.4rem}
+.tsOpt.right{background:var(--good);color:#fff;animation:pop .4s}
+.tsOpt.wrong{background:var(--bad);color:#fff;animation:shake .4s}
+.tsOpt.dim{opacity:.45}
+.tsOpt.gone{visibility:hidden}
+.tsTimeRow{display:flex;align-items:center;gap:.8rem}
+.tsTimeRow b{font-size:1.5rem;min-width:7rem;text-align:right}
+.tsFact{min-height:5.2rem}
+.tsFact .msg{font-size:1.9rem;text-align:left;margin:0}
+.tsFactText{font-size:1.4rem;font-weight:700;color:var(--ink2)}
+.tsScene{flex:1;border:.3rem solid var(--line);border-radius:1.6rem;box-shadow:0 .45rem 0 var(--line);padding:.9rem 1rem;display:flex;flex-direction:column;gap:.5rem;color:#fff;min-width:0}
+.tsTitle{font-family:var(--display);font-weight:900;font-size:1.55rem;text-align:center;text-shadow:0 .15rem 0 rgba(0,0,0,.35)}
+.tsHead{display:flex;align-items:flex-end;justify-content:center;gap:.4rem;height:11.5rem}
+.tsMii svg{height:11.5rem;width:auto;filter:drop-shadow(0 .3rem .2rem rgba(0,0,0,.3))}
+.tsBubble{align-self:flex-start;background:#fff;color:#1d1640;font-weight:900;font-size:1.3rem;border-radius:1rem;padding:.4rem .8rem;border:.18rem solid #1d1640;max-width:11rem;opacity:0;transform:scale(.8)}
+.tsBubble.show{opacity:1;transform:none;animation:pop .45s}
+.tsTrack{display:grid;gap:.45rem}
+.tsNode{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,.16);border:.18rem dashed rgba(255,255,255,.6);border-radius:.9rem;padding:.3rem .2rem;min-height:4.6rem;text-align:center}
+.tsNode .emoji{font-size:1.9rem;line-height:1.1}
+.tsNode small{font-size:.85rem;font-weight:800;line-height:1.05}
+.tsNode.todo{opacity:.55}
+.tsNode.next{border-style:solid;border-color:#fff;animation:pulse 1.4s infinite}
+.tsNode.done{background:#fff;color:#1d1640;border:.18rem solid #fff}
+.tsNode .tick{position:absolute;top:-.5rem;right:-.4rem;background:var(--good);color:#fff;border-radius:50%;width:1.5rem;height:1.5rem;font-size:1rem;display:flex;align-items:center;justify-content:center;border:.15rem solid #fff}
+.tsNode.pop{animation:pop .6s}
+.tsMeter{text-align:center;font-weight:800;font-size:1.35rem}
+.tsIntro,.tsEnd{display:flex;align-items:center;gap:2.4rem;max-width:80rem}
+.tsIntroMii svg,.tsEndMii svg{height:24rem;width:auto}
+.tsIntroText,.tsEndText{flex:1}
+.tsIntroText h1,.tsEndText h1{font-family:var(--display);font-size:3.4rem;margin:.2rem 0 .6rem;line-height:1.05}
+.tsKicker{font-weight:900;font-size:1.5rem;color:var(--accent)}
+.tsIntroText .rules{font-size:1.8rem;text-align:left;margin:0 0 1rem}
+.tsIntroTrack{border:.25rem solid var(--line);border-radius:1.2rem;padding:.7rem;margin-bottom:1.2rem;color:#fff}
+.tsEndText .stats{justify-content:flex-start;margin:0 0 1.2rem}
+.tsEndText .stat{padding:.6rem 1.2rem}
+.tsEndText .stat b{font-size:2.6rem}
+.tsEndText .homebtns{justify-content:flex-start;margin-top:0}
+.tsPick{display:flex;gap:.6rem;flex-wrap:wrap}
+.tsPickOne{display:flex;flex-direction:column;align-items:center;width:7.4rem;padding:.3rem;border:.2rem solid var(--line);border-radius:1rem;background:var(--bg);font-weight:800}
+.tsPickOne svg{height:6rem;width:auto}
+.tsPickOne.on{background:var(--sun);color:#1d1640}
+.tsPickIc{font-size:3.6rem;height:6rem;display:flex;align-items:center}
 /* ---------- responsive tweaks ---------- */
 @media (max-aspect-ratio: 4/3){ .cards{grid-template-columns:repeat(3,1fr)} :root{font-size:min(1.6vw,2.2vh)} }
 </style>
@@ -511,97 +599,107 @@ const ZOOM_ITEMS = [
    w: one-line explanation of what links the OTHER three
    --------------------------------------------------------------------- */
 const ODD_ONE_OUT = [
+  // ---- Trickier set: hidden links and surprising facts ----
+  {t:["🥇|Gold","🥈|Silver","⚫|Lead","🔩|Zinc"], o:3, w:"Gold (Au), silver (Ag) and lead (Pb) have chemical symbols from their Latin names. Zinc is just Zn."},
+  {t:["🍌|Banana","🍇|Grape","🍅|Tomato","🍓|Strawberry"], o:3, w:"Botanically, bananas, grapes and tomatoes are true berries. A strawberry isn't a berry at all."},
+  {t:["🇧🇴|Bolivia","🇵🇾|Paraguay","🇳🇵|Nepal","🇵🇪|Peru"], o:3, w:"Bolivia, Paraguay and Nepal are landlocked. Peru has a Pacific coastline."},
+  {t:["🔢|2","🔢|11","🔢|21","🔢|31"], o:2, w:"2, 11 and 31 are prime. 21 looks prime but is 3 × 7."},
+  {t:["📅|2000","📅|2004","📅|2400","📅|1900"], o:3, w:"2000, 2004 and 2400 are leap years. 1900 isn't: century years must divide by 400."},
+  {t:["🦵|Femur","🦵|Tibia","🦵|Fibula","💪|Humerus"], o:3, w:"The femur, tibia and fibula are leg bones. The humerus is in your arm."},
+  {t:["🍔|Hamburger","🌭|Frankfurter","🥂|Champagne","🍕|Pizza"], o:3, w:"Hamburgers, frankfurters and Champagne are named after places (Hamburg, Frankfurt, Champagne)."},
+  {t:["🇮🇸|Iceland","🇲🇬|Madagascar","🇱🇰|Sri Lanka","🧊|Greenland"], o:3, w:"Iceland, Madagascar and Sri Lanka are independent island nations. Greenland is part of the Kingdom of Denmark."},
+  {t:["🇦🇺|Australia","🇳🇿|New Zealand","🇵🇬|Papua New Guinea","🇫🇯|Fiji"], o:3, w:"Australia, New Zealand and PNG all show the Southern Cross on their flags. Fiji's flag doesn't."},
+  {t:["🇦🇺|Australia","🇫🇯|Fiji","🇹🇻|Tuvalu","🇨🇦|Canada"], o:3, w:"Australia, Fiji and Tuvalu have the Union Jack on their flags. Canada dropped it in 1965."},
+  {t:["💡|Watt","🍎|Newton","🌡️|Kelvin","📏|Metre"], o:3, w:"Watts, newtons and kelvins are named after scientists. The metre isn't named after anyone."},
+  {t:["🍊|Orange","🟢|Lime","🟣|Plum","🦆|Teal"], o:3, w:"Orange, lime and plum are colours named after fruit. Teal is named after a duck."},
+  {t:["🎹|Piano","⌨️|Keyboard","🗺️|Map","🎻|Violin"], o:3, w:"Pianos, keyboards and maps all have keys. Violins don't."},
+  {t:["👁️|Pupil","👁️|Iris","👁️|Cornea","👂|Cochlea"], o:3, w:"The pupil, iris and cornea are parts of the eye. The cochlea is in your ear."},
+  {t:["💡|Neon","🎈|Helium","💨|Argon","🌫️|Nitrogen"], o:3, w:"Neon, helium and argon are noble gases. Nitrogen isn't."},
+  {t:["🇦🇺|Australia","🇯🇵|Japan","🇬🇧|UK","🇨🇦|Canada"], o:3, w:"In Australia, Japan and the UK you drive on the left. Canadians drive on the right."},
+  {t:["🇫🇷|France","🇮🇪|Ireland","🇪🇸|Spain","🇩🇰|Denmark"], o:3, w:"France, Ireland and Spain use the euro. Denmark keeps the krone."},
+  {t:["🇫🇷|France","🇦🇹|Austria","🇵🇹|Portugal","🇳🇴|Norway"], o:3, w:"France, Austria and Portugal are in the European Union. Norway isn't."},
+  {t:["💀|Hamlet","🧔|Othello","👑|Macbeth","🎭|Twelfth Night"], o:3, w:"Hamlet, Othello and Macbeth are Shakespeare tragedies. Twelfth Night is a comedy."},
+  {t:["👑|King","👸|Queen","🃏|Jack","🐴|Knight"], o:3, w:"King, queen and jack are face cards in a standard deck. The knight is a chess piece."},
+  {t:["♚|King","♛|Queen","♝|Bishop","🃏|Jack"], o:3, w:"King, queen and bishop are chess pieces. The jack is a playing card."},
+  {t:["🦈|Jaws","👽|E.T.","🦖|Jurassic Park","⭐|Star Wars"], o:3, w:"Jaws, E.T. and Jurassic Park were directed by Steven Spielberg. Star Wars was George Lucas."},
+  {t:["🧸|Toy Story","🎈|Up","💀|Coco","🟢|Shrek"], o:3, w:"Toy Story, Up and Coco are Pixar films. Shrek is DreamWorks."},
+  {t:["🌀|Inception","🚀|Interstellar","⛵|Dunkirk","🌿|Avatar"], o:3, w:"Inception, Interstellar and Dunkirk were directed by Christopher Nolan. Avatar is James Cameron's."},
+  {t:["🎶|Flute","🎶|Clarinet","🎶|Oboe","🎺|Trumpet"], o:3, w:"The flute, clarinet and oboe are woodwinds. The trumpet is brass."},
+  {t:["🧲|Iron","🧲|Nickel","🧲|Cobalt","🥫|Aluminium"], o:3, w:"Iron, nickel and cobalt are magnetic. Aluminium isn't."},
+  {t:["🔺|Great Pyramid of Giza","🗿|Colossus of Rhodes","🌿|Hanging Gardens of Babylon","🧱|Great Wall of China"], o:3, w:"The pyramid, Colossus and Hanging Gardens were Wonders of the Ancient World. The Great Wall is one of the New Seven Wonders."},
+  {t:["⛰️|Machu Picchu","🏜️|Petra","🏟️|Colosseum","🗿|Stonehenge"], o:3, w:"Machu Picchu, Petra and the Colosseum are among the New Seven Wonders of the World (2007). Stonehenge isn't."},
+  {t:["🇦🇺|Australia","🇨🇦|Canada","🇧🇷|Brazil","🇯🇵|Japan"], o:3, w:"In Australia, Canada and Brazil the capital isn't the biggest city. Tokyo is both capital and largest city."},
+  {t:["🪐|Titan","🪐|Europa","🪐|Ganymede","🌑|Ceres"], o:3, w:"Titan, Europa and Ganymede are moons. Ceres is a dwarf planet in the asteroid belt."},
+  {t:["🗣️|Spanish","🗣️|Italian","🗣️|Romanian","🗣️|Greek"], o:3, w:"Spanish, Italian and Romanian are Romance languages, descended from Latin. Greek isn't."},
+  {t:["🐈|Persian","🐈|Maine Coon","🐈|Sphynx","🐕|Saluki"], o:3, w:"Persian, Maine Coon and Sphynx are cat breeds. The Saluki is a dog."},
+  {t:["☕|Affogato","☕|Macchiato","☕|Cortado","🍵|Chai"], o:3, w:"Affogato, macchiato and cortado are all made with espresso. Chai is spiced tea."},
+  {t:["🍝|Orzo","🦋|Farfalle","🍝|Rigatoni","🍚|Risotto"], o:3, w:"Orzo, farfalle and rigatoni are pasta. Risotto is made with rice (even though orzo looks like rice!)."},
+  {t:["🧀|Parmigiano","🧀|Gorgonzola","🧀|Pecorino","🧀|Roquefort"], o:3, w:"Parmigiano, Gorgonzola and Pecorino are Italian cheeses. Roquefort is French."},
+  {t:["🚗|BMW","🚗|Audi","🚗|Porsche","🚗|Volvo"], o:3, w:"BMW, Audi and Porsche are German car makers. Volvo is Swedish."},
+  {t:["🚙|Toyota","🚙|Mazda","🚙|Subaru","🚙|Hyundai"], o:3, w:"Toyota, Mazda and Subaru are Japanese. Hyundai is South Korean."},
+  {t:["🃏|Poker","🃏|Bridge","🃏|Solitaire","🀄|Mahjong"], o:3, w:"Poker, bridge and solitaire are card games. Mahjong is played with tiles."},
+  {t:["♌|Leo","♍|Virgo","♎|Libra","🏹|Orion"], o:3, w:"Leo, Virgo and Libra are signs of the zodiac. Orion is a constellation but not a zodiac sign."},
+  {t:["🔤|Alpha","🔤|Delta","🔤|Omega","📻|Echo"], o:3, w:"Alpha, delta and omega are Greek letters. Echo is from the NATO phonetic alphabet."},
+  {t:["📻|Alpha","📻|Bravo","📻|Charlie","🔤|Gamma"], o:3, w:"Alpha, Bravo and Charlie are NATO phonetic alphabet words. Gamma is a Greek letter."},
+  {t:["🇬🇧|London","🇫🇷|Paris","🇯🇵|Tokyo","🇦🇺|Sydney"], o:3, w:"London, Paris and Tokyo have each hosted the Summer Olympics more than once. Sydney has hosted once."},
+  {t:["🏅|Physics","🧪|Chemistry","📚|Literature","➗|Mathematics"], o:3, w:"There are Nobel Prizes for physics, chemistry and literature. There's no Nobel Prize for maths."},
+  {t:["🇫🇷|Francium","🇩🇪|Germanium","🇵🇱|Polonium","☀️|Helium"], o:3, w:"Francium, germanium and polonium are named after countries. Helium is named after the Sun (Helios)."},
+  {t:["🧠|Einsteinium","🔬|Curium","🏅|Nobelium","⚡|Titanium"], o:3, w:"Einsteinium, curium and nobelium are named after people. Titanium is named after the Titans of Greek myth."},
+  {t:["🚀|Apollo","🚀|Gemini","🚀|Mercury","🛰️|Voyager"], o:3, w:"Apollo, Gemini and Mercury were NASA programs that carried astronauts. Voyager probes were uncrewed."},
+  {t:["☕|Friends","🥣|Seinfeld","🍺|How I Met Your Mother","📻|Frasier"], o:3, w:"Friends, Seinfeld and How I Met Your Mother are set in New York. Frasier is set in Seattle."},
+  {t:["🦁|Gryffindor","🦡|Hufflepuff","🦅|Ravenclaw","🏰|Durmstrang"], o:3, w:"Gryffindor, Hufflepuff and Ravenclaw are Hogwarts houses. Durmstrang is a different wizarding school."},
+  {t:["🩺|Doc","😠|Grumpy","😴|Sleepy","😃|Smiley"], o:3, w:"Doc, Grumpy and Sleepy are Snow White's dwarfs. There's no Smiley (it's Happy)."},
+  {t:["🐢|Leonardo","🐢|Donatello","🐢|Raphael","🎨|Botticelli"], o:3, w:"Leonardo, Donatello and Raphael are Teenage Mutant Ninja Turtles. Botticelli was a painter but never a Turtle."},
+  {t:["🍸|Sean Connery","🍸|Roger Moore","🍸|Daniel Craig","🎬|Michael Caine"], o:3, w:"Connery, Moore and Craig all played James Bond. Michael Caine never did."},
+  {t:["🧴|Shampoo","🏠|Bungalow","🌴|Jungle","🍅|Ketchup"], o:3, w:"Shampoo, bungalow and jungle come from Hindi. Ketchup comes from a Chinese (Hokkien) word."},
+  {t:["🦘|Kangaroo","🐨|Koala","🌀|Boomerang","🦆|Platypus"], o:3, w:"Kangaroo, koala and boomerang come from Aboriginal languages. Platypus comes from Greek (flat foot)."},
+  {t:["🇦🇺|Australia","🇳🇿|New Zealand","🇸🇬|Singapore","🇹🇭|Thailand"], o:3, w:"Australia, New Zealand and Singapore use dollars. Thailand uses the baht."},
+  {t:["🇲🇽|Mexico","🇦🇷|Argentina","🇨🇱|Chile","🇧🇷|Brazil"], o:3, w:"Mexico, Argentina and Chile use pesos. Brazil uses the real."},
+  {t:["✈️|Black box flight recorder","🔩|Electric drill","🚙|Ute","☎️|Telephone"], o:3, w:"The black box flight recorder, electric drill and ute were Australian inventions. The telephone wasn't."},
+  // ---- Kept from the original set (the less obvious ones) ----
   {t:["🦘|Kangaroo","🐨|Koala","🐾|Wombat","🦆|Platypus"], o:3, w:"Kangaroos, koalas and wombats are marsupials. The platypus lays eggs."},
   {t:["☿️|Mercury","♀️|Venus","🔴|Mars","🌙|The Moon"], o:3, w:"Mercury, Venus and Mars are planets. The Moon is a moon."},
   {t:["🍅|Tomato","🥒|Cucumber","🎃|Pumpkin","🥕|Carrot"], o:3, w:"Botanically, tomatoes, cucumbers and pumpkins are fruits (they hold seeds). A carrot is a root."},
-  {t:["🐬|Dolphin","🐋|Whale","🌊|Seal","🦈|Shark"], o:3, w:"Dolphins, whales and seals are mammals. A shark is a fish."},
   {t:["🇪🇸|Spain","🇲🇽|Mexico","🇦🇷|Argentina","🇧🇷|Brazil"], o:3, w:"Spanish is the main language in the other three. Brazil speaks Portuguese."},
-  {t:["🎻|Violin","🎻|Cello","🎼|Harp","🎺|Trumpet"], o:3, w:"Violin, cello and harp are string instruments. The trumpet is brass."},
-  {t:["🐍|Python","🐍|Cobra","🐍|Boa","🦎|Gecko"], o:3, w:"Python, cobra and boa are snakes. A gecko is a lizard."},
-  {t:["⬛|Square","▬|Rectangle","🔷|Rhombus","🔺|Triangle"], o:3, w:"Squares, rectangles and rhombuses have four sides. A triangle has three."},
-  {t:["🍋|Lemon","🟢|Lime","🍊|Orange","🍌|Banana"], o:3, w:"Lemons, limes and oranges are citrus fruits."},
   {t:["🌉|Sydney","🚋|Melbourne","☀️|Brisbane","🏛️|Canberra"], o:3, w:"Sydney, Melbourne and Brisbane are coastal state capitals. Canberra is inland and isn't a state capital."},
-  {t:["🐧|Penguin","🐦|Dodo","🐦|Ostrich","🦅|Eagle"], o:3, w:"Penguins, dodos and ostriches are (or were) flightless. Eagles can fly."},
   {t:["🏔️|Everest","🏔️|K2","🏔️|Kangchenjunga","🌋|Kilimanjaro"], o:3, w:"Everest, K2 and Kangchenjunga are in Asia's great ranges. Kilimanjaro is in Africa."},
-  {t:["🏏|Cricket ball","🎾|Tennis ball","⛳|Golf ball","🏉|Rugby ball"], o:3, w:"Cricket, tennis and golf balls are round. A rugby ball is oval."},
   {t:["🦁|Lion","🐯|Tiger","🐆|Leopard","🐕|Hyena"], o:3, w:"Lions, tigers and leopards are big cats. Hyenas aren't cats at all."},
   {t:["⚙️|Iron","🟠|Copper","🟡|Gold","🥉|Bronze"], o:3, w:"Iron, copper and gold are chemical elements. Bronze is an alloy (a metal mix)."},
   {t:["🌳|Oak","🍁|Maple","🌳|Birch","🌲|Pine"], o:3, w:"Oak, maple and birch are deciduous (they drop their leaves). Pine is an evergreen conifer."},
   {t:["📅|January","📅|March","📅|May","📅|June"], o:3, w:"January, March and May have 31 days. June has 30."},
   {t:["2️⃣|Two","3️⃣|Three","5️⃣|Five","9️⃣|Nine"], o:3, w:"2, 3 and 5 are prime numbers. 9 is 3 × 3."},
-  {t:["🧀|Cheddar","🧀|Brie","🧀|Mozzarella","⬜|Tofu"], o:3, w:"Cheddar, brie and mozzarella are made from milk. Tofu is made from soybeans."},
   {t:["🐝|Bee","🦋|Butterfly","🐞|Beetle","🦇|Bat"], o:3, w:"Bees, butterflies and beetles are insects. A bat is a mammal."},
   {t:["🪐|Saturn","🟠|Jupiter","🔵|Neptune","🔴|Mars"], o:3, w:"Saturn, Jupiter and Neptune are giant planets. Mars is small and rocky."},
   {t:["🖼️|Mona Lisa","🌌|The Starry Night","😱|The Scream","🗿|The Thinker"], o:3, w:"The other three are paintings. The Thinker is a sculpture."},
   {t:["🗼|Tokyo","🏯|Beijing","🏙️|Seoul","🌆|Shanghai"], o:3, w:"Tokyo, Beijing and Seoul are capital cities. Shanghai isn't."},
-  {t:["⛵|Auckland","🏛️|Wellington","🌸|Christchurch","⛰️|Hobart"], o:3, w:"Auckland, Wellington and Christchurch are in New Zealand. Hobart is in Tasmania."},
-  {t:["⬡|Hexagon","🛑|Octagon","⬠|Pentagon","⭕|Circle"], o:3, w:"Hexagons, octagons and pentagons have straight sides. A circle has none."},
-  {t:["🎤|Soprano","🎤|Alto","🎤|Tenor","🎹|Piano"], o:3, w:"Soprano, alto and tenor are singing voices. The piano is an instrument."},
   {t:["🎾|Tennis","🏸|Badminton","🟢|Squash","⛳|Golf"], o:3, w:"Tennis, badminton and squash are racquet sports."},
   {t:["🐊|Crocodile","🐢|Turtle","🐍|Snake","🐸|Frog"], o:3, w:"Crocodiles, turtles and snakes are reptiles. Frogs are amphibians."},
   {t:["🦅|Eagle","🕊️|Albatross","🐦|Birdie","👻|Bogey"], o:3, w:"In golf, eagle, albatross and birdie are scores under par. A bogey is over par."},
-  {t:["🎼|Mozart","🎼|Beethoven","🎼|Bach","🎨|Picasso"], o:3, w:"Mozart, Beethoven and Bach were composers. Picasso was a painter."},
   {t:["🎺|Trumpet","🎺|Trombone","📯|Tuba","🎷|Saxophone"], o:3, w:"Trumpet, trombone and tuba are brass instruments. The sax is made of brass but is a woodwind (it uses a reed)."},
-  {t:["💧|Water","🧊|Ice","♨️|Steam","🧂|Salt"], o:3, w:"Water, ice and steam are all H₂O."},
-  {t:["🌡️|Celsius","🌡️|Fahrenheit","🌡️|Kelvin","🔊|Decibel"], o:3, w:"Celsius, Fahrenheit and Kelvin measure temperature. Decibels measure sound."},
-  {t:["🏝️|Tasmania","🏝️|K'gari (Fraser Island)","🦘|Kangaroo Island","🔴|Uluru"], o:3, w:"Tasmania, K'gari and Kangaroo Island are islands. Uluru is in the middle of the desert."},
-  {t:["🌊|Brisbane River","🚣|Yarra","🛶|Murray","🇬🇧|Thames"], o:3, w:"The Brisbane, Yarra and Murray are Australian rivers. The Thames is in England."},
-  {t:["🍝|Spaghetti","🍝|Penne","🌀|Fusilli","🍚|Basmati"], o:3, w:"Spaghetti, penne and fusilli are pasta. Basmati is rice."},
   {t:["♟️|Chess","⚫|Draughts","⚪|Go","🎲|Monopoly"], o:3, w:"Chess, draughts and Go are pure strategy. Monopoly uses dice."},
   {t:["🎲|Snakes & Ladders","🎲|Ludo","🎩|Monopoly","♟️|Chess"], o:3, w:"Snakes & Ladders, Ludo and Monopoly all use dice. Chess doesn't."},
-  {t:["🎈|Hydrogen","🎈|Helium","💨|Oxygen","💧|Water"], o:3, w:"Hydrogen, helium and oxygen are elements. Water is a compound."},
   {t:["🌍|Earth","💨|Air","💧|Water","⛰️|Stone"], o:3, w:"Earth, air and water are classical elements (along with fire)."},
-  {t:["⚖️|Kilogram","⚖️|Gram","🚛|Tonne","🥛|Litre"], o:3, w:"Kilograms, grams and tonnes measure mass. Litres measure volume."},
   {t:["🌹|Rose","🌷|Tulip","🌼|Daisy","🌿|Fern"], o:3, w:"Roses, tulips and daisies flower. Ferns never flower."},
-  {t:["🎱|Snooker","🎱|Pool","🎱|Billiards","🎯|Darts"], o:3, w:"Snooker, pool and billiards are played on a table with a cue."},
   {t:["📅|2016","📅|2020","📅|2024","📅|2022"], o:3, w:"2016, 2020 and 2024 are leap years."},
   {t:["🔢|16","🔢|25","🔢|36","🔢|48"], o:3, w:"16, 25 and 36 are square numbers (4², 5², 6²)."},
-  {t:["🔢|7","🔢|14","🔢|21","🔢|26"], o:3, w:"7, 14 and 21 are multiples of 7."},
-  {t:["🗼|Paris","🏛️|Rome","💃|Madrid","⚽|Barcelona"], o:3, w:"Paris, Rome and Madrid are capital cities. Barcelona isn't."},
-  {t:["📚|Hermione","🧹|Ron","⚡|Harry","💍|Frodo"], o:3, w:"Hermione, Ron and Harry are from Harry Potter. Frodo is from The Lord of the Rings."},
-  {t:["🤠|Woody","🚀|Buzz","🦖|Rex","🟢|Shrek"], o:3, w:"Woody, Buzz and Rex are Toy Story characters."},
-  {t:["❄️|Elsa","🧜‍♀️|Ariel","🌊|Moana","💗|Barbie"], o:3, w:"Elsa, Ariel and Moana are Disney characters. Barbie is a Mattel doll."},
-  {t:["⛵|James Cook","⛵|Matthew Flinders","⛵|Abel Tasman","🚀|Neil Armstrong"], o:3, w:"Cook, Flinders and Tasman explored by sea. Armstrong went to the Moon."},
   {t:["🦉|Owl","🦇|Bat","🐾|Possum","🐦|Magpie"], o:3, w:"Owls, bats and possums are nocturnal. Magpies are out during the day (and swooping in spring)."},
   {t:["🐼|Giant panda","❄️|Polar bear","🐻|Grizzly","🐨|Koala"], o:3, w:"Pandas, polar bears and grizzlies are bears. A koala is a marsupial, not a bear."},
-  {t:["⏱️|Minute","⏰|Hour","📅|Day","📏|Metre"], o:3, w:"Minutes, hours and days measure time. A metre measures length."},
-  {t:["☁️|Cumulus","🌫️|Stratus","☁️|Cirrus","🌊|Tsunami"], o:3, w:"Cumulus, stratus and cirrus are types of cloud."},
-  {t:["⬆️|North","⬇️|South","➡️|East","🔝|Up"], o:3, w:"North, south and east are compass points."},
   {t:["🚲|Bicycle","🚲|Tricycle","🎪|Unicycle","🛹|Skateboard"], o:3, w:"Bicycles, tricycles and unicycles have pedals."},
   {t:["❤️|Ruby","💚|Emerald","💙|Sapphire","🤍|Pearl"], o:3, w:"Ruby, emerald and sapphire are mineral gemstones. Pearls grow inside oysters."},
-  {t:["🥭|Mango","🍍|Pineapple","🧡|Papaya","🍎|Apple"], o:3, w:"Mango, pineapple and papaya are tropical fruits."},
   {t:["🎭|Shakespeare","📖|Dickens","✒️|Jane Austen","🎨|Leonardo da Vinci"], o:3, w:"Shakespeare, Dickens and Austen were writers. Da Vinci was mainly a painter and inventor."},
-  {t:["🏔️|Mount Everest","🏜️|Sahara","🌳|Amazon","🔱|Atlantis"], o:3, w:"Everest, the Sahara and the Amazon are real places. Atlantis is a myth."},
   {t:["⚡|Zeus","🔱|Poseidon","☀️|Apollo","🔨|Thor"], o:3, w:"Zeus, Poseidon and Apollo are Greek gods. Thor is Norse."},
-  {t:["🔤|Scrabble","🔠|Boggle","🍌|Bananagrams","🧱|Jenga"], o:3, w:"Scrabble, Boggle and Bananagrams are word games."},
-  {t:["🌸|Haiku","📜|Sonnet","😄|Limerick","💃|Waltz"], o:3, w:"Haiku, sonnets and limericks are kinds of poem. The waltz is a dance."},
-  {t:["💃|Tango","💃|Salsa","🕺|Foxtrot","🦢|Origami"], o:3, w:"Tango, salsa and foxtrot are dances. Origami is paper folding."},
   {t:["🥉|Bronze","🎺|Brass","🔩|Steel","🟠|Copper"], o:3, w:"Bronze, brass and steel are alloys. Copper is a pure element."},
   {t:["🌺|Waratah","🌿|Kangaroo paw","🌸|Sturt's desert pea","🌷|Tulip"], o:3, w:"Waratahs, kangaroo paws and Sturt's desert peas are native Australian wildflowers."},
-  {t:["🌳|Eucalyptus","💛|Wattle","🌾|Banksia","🍁|Maple"], o:3, w:"Eucalyptus, wattle and banksia are native to Australia."},
   {t:["🌊|Atlantic","🌊|Pacific","🌊|Indian","⛵|Mediterranean"], o:3, w:"The Atlantic, Pacific and Indian are oceans. The Mediterranean is a sea."},
-  {t:["🏜️|Gobi","🐪|Sahara","🦎|Simpson","🌳|Amazon"], o:3, w:"The Gobi, Sahara and Simpson are deserts. The Amazon is a rainforest."},
-  {t:["🍰|Lamington","☁️|Pavlova","🍪|Anzac biscuit","🥐|Croissant"], o:3, w:"Lamingtons, pavlova and Anzac biscuits are Aussie and Kiwi classics. The croissant is French."},
-  {t:["🐕|Bluey","🐕|Bingo","🐕|Bandit","🐷|Peppa"], o:3, w:"Bluey, Bingo and Bandit are the Heeler family. Peppa is from a different show."},
   {t:["🏏|Cricket","⚾|Baseball","🥎|Softball","🏑|Hockey"], o:3, w:"In cricket, baseball and softball you bat at a pitched ball."},
-  {t:["📦|Microwave","❄️|Fridge","🍞|Toaster","🛋️|Sofa"], o:3, w:"Microwaves, fridges and toasters are electrical appliances."},
   {t:["☿️|Mercury","♀️|Venus","🔴|Mars","🌍|Earth"], o:3, w:"Mercury, Venus and Mars are named after Roman gods. Earth isn't."},
   {t:["🕷️|Spider","🦂|Scorpion","🔴|Tick","🐜|Ant"], o:3, w:"Spiders, scorpions and ticks are arachnids (eight legs). Ants are insects (six legs)."},
   {t:["⭐|Starfish","🌊|Jellyfish","🐙|Octopus","🐟|Goldfish"], o:3, w:"Despite the names, starfish, jellyfish and octopuses aren't fish. A goldfish is."},
   {t:["🌰|Almond","🥜|Cashew","🌰|Walnut","🥜|Peanut"], o:3, w:"Almonds, cashews and walnuts grow on trees. Peanuts are legumes that grow underground."},
-  {t:["🐴|Seahorse","🐠|Clownfish","🦈|Shark","🐬|Dolphin"], o:3, w:"Seahorses, clownfish and sharks are fish. Dolphins are mammals."},
-  {t:["👓|Glasses","🔭|Telescope","🔍|Magnifying glass","📢|Megaphone"], o:3, w:"Glasses, telescopes and magnifying glasses help you see. A megaphone helps you be heard."},
   {t:["🎾|Wimbledon","🎾|US Open","🎾|Australian Open","⛳|The Masters"], o:3, w:"Wimbledon, the US Open and the Australian Open are tennis Grand Slams. The Masters is golf."},
   {t:["💀|Hamlet","👑|Macbeth","💕|Romeo and Juliet","🥣|Oliver Twist"], o:3, w:"Hamlet, Macbeth and Romeo and Juliet are by Shakespeare. Oliver Twist is by Dickens."},
-  {t:["☀️|The Sun","✨|Sirius","⭐|Polaris","🌙|The Moon"], o:3, w:"The Sun, Sirius and Polaris are stars."},
   {t:["⚡|Pikachu","🍄|Mario","💨|Sonic","🐭|Mickey Mouse"], o:3, w:"Pikachu, Mario and Sonic started out as video game characters. Mickey started in cartoons."},
-  {t:["☕|Cappuccino","🥛|Latte","☕|Flat white","🍵|Green tea"], o:3, w:"Cappuccinos, lattes and flat whites are coffees."},
-  {t:["🐼|Panda","🦓|Zebra","🐧|Penguin","🦩|Flamingo"], o:3, w:"Pandas, zebras and penguins are black and white."},
-  {t:["🥬|Lettuce","🌿|Spinach","🥬|Kale","🥕|Carrot"], o:3, w:"Lettuce, spinach and kale are leafy greens."},
-  {t:["💛|Daffodil","🌻|Sunflower","🌼|Buttercup","💙|Bluebell"], o:3, w:"Daffodils, sunflowers and buttercups are yellow flowers."},
-  {t:["🏂|Snowboard","⛷️|Skis","🛷|Toboggan","🏄|Surfboard"], o:3, w:"Snowboards, skis and toboggans are used on snow."},
   {t:["🌉|Sydney","🏖️|Rio de Janeiro","⛰️|Cape Town","🐪|Cairo"], o:3, w:"Sydney, Rio and Cape Town are in the Southern Hemisphere. Cairo is in the north."},
-  {t:["👍|Thumb","☝️|Index finger","💍|Ring finger","🦶|Big toe"], o:3, w:"Thumb, index finger and ring finger are on your hand."},
   {t:["🌡️|Mercury","🟠|Copper","🟡|Gold","⚙️|Iron"], o:0, w:"Copper, gold and iron are solid at room temperature. Mercury is a liquid metal."},
   {t:["🎸|John","🎸|Paul","🥁|Ringo","🎤|Mick"], o:3, w:"John, Paul and Ringo were Beatles. Mick Jagger is a Rolling Stone."},
   {t:["🐄|Cow","🐐|Goat","🐑|Sheep","🐖|Pig"], o:3, w:"Cows, goats and sheep chew the cud (they're ruminants). Pigs don't."},
@@ -1167,6 +1265,235 @@ const XMAS_CELEB_REFS = [
   {ref:"Ed Sheeran", x:"🎄 Duetted on 'Merry Christmas' with Elton John"},
   {ref:"Dwayne Johnson", x:"🎄 Starred in the Christmas film Red One"},
   {ref:"Ryan Reynolds", x:"🎄 Starred in the Christmas musical Spirited"},
+];
+
+/* =====================================================================
+   🏆 TEAM STREAK
+   Multiple-choice trivia that moves a teammate through their scenario.
+   ===================================================================== */
+
+/* TRIVIA: q = question, a = answers with the CORRECT ONE FIRST (the game shuffles them),
+   f = a short fact shown after the answer, c = category. Aim for pub-quiz level:
+   answerable, but with wrong answers that sound right. */
+const TRIVIA = [
+  // ---- Geography ----
+  {c:"🌏 Geography", q:"What is the capital of Canada?", a:["Ottawa","Toronto","Montreal","Vancouver"], f:"Queen Victoria picked Ottawa in 1857, partly as a compromise between English and French Canada."},
+  {c:"🌏 Geography", q:"Which is the smallest of the world's five oceans?", a:["Arctic","Southern","Indian","Atlantic"], f:"The Arctic Ocean is about 15 million km², roughly twice the size of Australia."},
+  {c:"🌏 Geography", q:"Which river flows through Baghdad?", a:["Tigris","Euphrates","Jordan","Nile"], f:"The Tigris and Euphrates together define ancient Mesopotamia."},
+  {c:"🌏 Geography", q:"What is the capital of New Zealand?", a:["Wellington","Auckland","Christchurch","Queenstown"], f:"Wellington is the world's southernmost capital of a sovereign state."},
+  {c:"🌏 Geography", q:"Marrakesh is a major city in which country?", a:["Morocco","Tunisia","Egypt","Algeria"], f:"Morocco's capital is Rabat, not Marrakesh or Casablanca."},
+  {c:"🌏 Geography", q:"Mount Kosciuszko is part of which mountain range?", a:["Snowy Mountains","Blue Mountains","Grampians","MacDonnell Ranges"], f:"At 2,228 m it's mainland Australia's highest peak."},
+  {c:"🌏 Geography", q:"Which country has the world's longest coastline?", a:["Canada","Australia","Russia","Indonesia"], f:"Canada's coastline is over 200,000 km, thanks to its thousands of Arctic islands."},
+  {c:"🌏 Geography", q:"Lake Titicaca sits on the border of Peru and which country?", a:["Bolivia","Chile","Ecuador","Argentina"], f:"It's one of the highest navigable lakes in the world, at about 3,800 m."},
+  {c:"🌏 Geography", q:"What is the capital of Turkey?", a:["Ankara","Istanbul","Izmir","Antalya"], f:"Istanbul is far bigger, but Ankara has been the capital since 1923."},
+  {c:"🌏 Geography", q:"Which desert stretches across much of Mongolia and northern China?", a:["Gobi","Kalahari","Atacama","Taklamakan"], f:"The Gobi is a cold desert, and snow is common in winter."},
+  {c:"🌏 Geography", q:"Which country has the largest population in Africa?", a:["Nigeria","Ethiopia","Egypt","South Africa"], f:"Nigeria has over 200 million people."},
+  {c:"🌏 Geography", q:"The Danube river empties into which sea?", a:["Black Sea","Adriatic Sea","Mediterranean Sea","Caspian Sea"], f:"The Danube flows through 10 countries, more than any other river."},
+  {c:"🌏 Geography", q:"Uluru sits in which national park?", a:["Uluṟu-Kata Tjuṯa","Kakadu","Litchfield","Nitmiluk"], f:"The park was handed back to its Anangu traditional owners in 1985."},
+  {c:"🌏 Geography", q:"Greenland is an autonomous territory of which country?", a:["Denmark","Norway","Iceland","Canada"], f:"Greenland is the world's largest island that isn't a continent."},
+  {c:"🌏 Geography", q:"What is the capital of Brazil?", a:["Brasília","Rio de Janeiro","São Paulo","Salvador"], f:"Brasília was purpose-built and became the capital in 1960."},
+  {c:"🌏 Geography", q:"Which of these countries is 'doubly landlocked' (surrounded only by landlocked countries)?", a:["Liechtenstein","Switzerland","Austria","Luxembourg"], f:"Only two countries are doubly landlocked: Liechtenstein and Uzbekistan."},
+  {c:"🌏 Geography", q:"The Rock of Gibraltar guards the entrance to which sea?", a:["Mediterranean","Red Sea","Baltic","Black Sea"], f:"The Strait of Gibraltar is only about 14 km wide at its narrowest."},
+  {c:"🌏 Geography", q:"Which Australian state has the longest coastline?", a:["Western Australia","Queensland","Northern Territory","New South Wales"], f:"WA's coastline is over 12,000 km on the mainland alone."},
+  {c:"🌏 Geography", q:"Which strait separates Tasmania from mainland Australia?", a:["Bass Strait","Torres Strait","Cook Strait","Strait of Malacca"], f:"It's named after George Bass, who sailed through it with Matthew Flinders in 1798."},
+  {c:"🌏 Geography", q:"How many time zones does mainland Australia use in standard time?", a:["Three","Two","Four","Five"], f:"Western, Central and Eastern. Daylight saving muddles it further in summer."},
+
+  // ---- Science & nature ----
+  {c:"🔬 Science", q:"What is the chemical symbol for potassium?", a:["K","P","Po","Pt"], f:"K comes from 'kalium', the Latin name."},
+  {c:"🔬 Science", q:"How many hearts does an octopus have?", a:["Three","One","Two","Eight"], f:"Two pump blood through the gills and one through the rest of the body."},
+  {c:"🔬 Science", q:"Which planet has the most known moons?", a:["Saturn","Jupiter","Uranus","Neptune"], f:"Saturn overtook Jupiter in 2023 and now has well over 100 confirmed moons."},
+  {c:"🔬 Science", q:"Which gas makes up most of Earth's atmosphere?", a:["Nitrogen","Oxygen","Carbon dioxide","Argon"], f:"Nitrogen is about 78%; oxygen about 21%."},
+  {c:"🔬 Science", q:"What is the largest organ of the human body?", a:["Skin","Liver","Brain","Lungs"], f:"An adult's skin weighs around 4 kg."},
+  {c:"🔬 Science", q:"Which blood type is known as the universal donor?", a:["O negative","AB positive","O positive","A negative"], f:"O negative red cells can be given to almost anyone in an emergency."},
+  {c:"🔬 Science", q:"Roughly how long does sunlight take to reach Earth?", a:["8 minutes","8 seconds","8 hours","80 minutes"], f:"About 8 minutes and 20 seconds, on average."},
+  {c:"🔬 Science", q:"Roughly how fast does sound travel through air?", a:["1,235 km/h","335 km/h","3,500 km/h","12,000 km/h"], f:"That's about 343 metres per second at 20 °C."},
+  {c:"🔬 Science", q:"Botanically, which of these is a berry?", a:["Banana","Strawberry","Raspberry","Cherry"], f:"Strawberries and raspberries aren't true berries; cherries are drupes."},
+  {c:"🔬 Science", q:"Which is the only mammal capable of true flight?", a:["Bat","Flying squirrel","Sugar glider","Colugo"], f:"Gliders like the sugar glider can only glide, not fly."},
+  {c:"🔬 Science", q:"Which Australian animal is famous for cube-shaped poo?", a:["Wombat","Echidna","Koala","Quokka"], f:"The cubes stop the poo rolling away. Wombats use them to mark territory."},
+  {c:"🔬 Science", q:"What is a group of crows called?", a:["A murder","A parliament","A gaggle","A pride"], f:"A parliament is owls; a gaggle is geese; a pride is lions."},
+  {c:"🔬 Science", q:"Which vitamin does your skin make in sunlight?", a:["Vitamin D","Vitamin C","Vitamin A","Vitamin B12"], f:"A few minutes of sun on bare skin does the job."},
+  {c:"🔬 Science", q:"What is absolute zero in degrees Celsius?", a:["−273.15 °C","−100 °C","−459.67 °C","−373.15 °C"], f:"−459.67 is absolute zero in Fahrenheit."},
+  {c:"🔬 Science", q:"How many bones are in an adult human body?", a:["206","186","212","250"], f:"Babies are born with around 300; many fuse as we grow."},
+  {c:"🔬 Science", q:"Which planet rotates on its side?", a:["Uranus","Neptune","Saturn","Venus"], f:"Uranus is tilted about 98°, probably from an ancient collision."},
+  {c:"🔬 Science", q:"How does a platypus find food underwater?", a:["Sensing electric fields","Echolocation","Sensing heat","Smell"], f:"Its bill detects the tiny electric signals of moving prey, with its eyes shut."},
+  {c:"🔬 Science", q:"What is the largest living species of lizard?", a:["Komodo dragon","Perentie","Green iguana","Nile monitor"], f:"Komodo dragons can reach 3 m. The perentie is Australia's biggest lizard."},
+  {c:"🔬 Science", q:"What colour is a polar bear's skin?", a:["Black","White","Pink","Grey"], f:"Their fur is actually see-through, not white."},
+  {c:"🔬 Science", q:"What is the most abundant element in the universe?", a:["Hydrogen","Helium","Oxygen","Carbon"], f:"About three-quarters of all ordinary matter is hydrogen."},
+  {c:"🔬 Science", q:"Which organ produces insulin?", a:["Pancreas","Liver","Thyroid","Kidneys"], f:"Insulin was first used to treat diabetes in 1922."},
+  {c:"🔬 Science", q:"How many teeth does an adult usually have, including wisdom teeth?", a:["32","28","30","36"], f:"Children have 20 baby teeth."},
+  {c:"🔬 Science", q:"Which land animal has the longest pregnancy?", a:["Elephant","Giraffe","Rhinoceros","Hippopotamus"], f:"African elephants are pregnant for about 22 months."},
+  {c:"🔬 Science", q:"What does the 'D' in DNA stand for?", a:["Deoxyribo-","Di-","Double","Dynamic"], f:"DNA is deoxyribonucleic acid."},
+  {c:"🔬 Science", q:"At sea level, water boils at what temperature in Fahrenheit?", a:["212 °F","180 °F","200 °F","232 °F"], f:"And it freezes at 32 °F."},
+
+  // ---- History ----
+  {c:"📜 History", q:"In which year did the First Fleet arrive at Sydney Cove?", a:["1788","1770","1777","1801"], f:"1770 is when Captain Cook landed at Botany Bay."},
+  {c:"📜 History", q:"Who was the second person to walk on the Moon?", a:["Buzz Aldrin","Michael Collins","Pete Conrad","John Glenn"], f:"Michael Collins stayed in orbit in the command module during Apollo 11."},
+  {c:"📜 History", q:"Which civilisation built Machu Picchu?", a:["Inca","Aztec","Maya","Olmec"], f:"It was built in the 1400s and rediscovered by the wider world in 1911."},
+  {c:"📜 History", q:"In what year did the Berlin Wall fall?", a:["1989","1991","1987","1985"], f:"The Soviet Union itself dissolved two years later, in 1991."},
+  {c:"📜 History", q:"What was the name of the ship that carried the Pilgrims to America in 1620?", a:["Mayflower","Endeavour","Santa María","Beagle"], f:"The Beagle carried Charles Darwin; the Endeavour carried James Cook."},
+  {c:"📜 History", q:"Who painted the ceiling of the Sistine Chapel?", a:["Michelangelo","Raphael","Leonardo da Vinci","Donatello"], f:"It took him about four years, from 1508 to 1512."},
+  {c:"📜 History", q:"Which was the first country to give all women the vote in national elections?", a:["New Zealand","Australia","Finland","United States"], f:"New Zealand did it in 1893; Australia followed in 1902."},
+  {c:"📜 History", q:"What was the name of Captain Cook's ship on his first Pacific voyage?", a:["HMS Endeavour","HMS Resolution","HMS Bounty","HMS Discovery"], f:"The Resolution was his ship for the second and third voyages."},
+  {c:"📜 History", q:"The ancient city of Petra is in which modern country?", a:["Jordan","Egypt","Israel","Syria"], f:"Petra's buildings are carved straight into rose-red sandstone cliffs."},
+  {c:"📜 History", q:"In which year was the Great Fire of London?", a:["1666","1066","1766","1606"], f:"1066 is the Battle of Hastings."},
+  {c:"📜 History", q:"Who wrote 'On the Origin of Species'?", a:["Charles Darwin","Alfred Russel Wallace","Gregor Mendel","Thomas Huxley"], f:"Wallace came up with natural selection independently at about the same time."},
+  {c:"📜 History", q:"Who was the first woman to win a Nobel Prize?", a:["Marie Curie","Rosalind Franklin","Ada Lovelace","Dorothy Hodgkin"], f:"Curie won twice: physics in 1903 and chemistry in 1911."},
+  {c:"📜 History", q:"The Victorian gold rush began in which decade?", a:["1850s","1820s","1880s","1900s"], f:"Gold was found near Ballarat and Bendigo in 1851."},
+  {c:"📜 History", q:"Which civilisation built the city of Tenochtitlan?", a:["Aztec","Inca","Maya","Toltec"], f:"Mexico City now stands on the site."},
+  {c:"📜 History", q:"What was the first artificial satellite?", a:["Sputnik 1","Explorer 1","Vostok 1","Telstar"], f:"Launched by the USSR in 1957. Telstar (1962) relayed the first live transatlantic TV."},
+  {c:"📜 History", q:"Who invented the World Wide Web?", a:["Tim Berners-Lee","Vint Cerf","Bill Gates","Steve Wozniak"], f:"He proposed it at CERN in 1989. Vint Cerf co-designed the internet's TCP/IP."},
+  {c:"📜 History", q:"The Rosetta Stone was key to decoding which writing?", a:["Egyptian hieroglyphs","Cuneiform","Linear B","Mayan glyphs"], f:"It carries the same decree in hieroglyphs, Demotic and Greek."},
+  {c:"📜 History", q:"Which Egyptian ruler was the last active pharaoh of the Ptolemaic Kingdom?", a:["Cleopatra","Nefertiti","Hatshepsut","Nefertari"], f:"Cleopatra lived closer in time to the Moon landing than to the building of the Great Pyramid."},
+  {c:"📜 History", q:"In which city was Archduke Franz Ferdinand killed in 1914?", a:["Sarajevo","Vienna","Belgrade","Budapest"], f:"The event triggered the start of World War I."},
+  {c:"📜 History", q:"Which country gifted the Statue of Liberty to the United States?", a:["France","United Kingdom","Spain","Netherlands"], f:"It was dedicated in 1886. Its copper skin turned green within a few decades."},
+
+  // ---- Screen & music ----
+  {c:"🎬 Pop culture", q:"Which band released the album 'Back in Black'?", a:["AC/DC","Cold Chisel","Midnight Oil","INXS"], f:"It's one of the best-selling albums of all time."},
+  {c:"🎬 Pop culture", q:"In 'Friends', what is the name of Ross's pet monkey?", a:["Marcel","Abu","Bubbles","Mr. Bigglesworth"], f:"Abu is Aladdin's monkey; Mr. Bigglesworth is Dr. Evil's cat."},
+  {c:"🎬 Pop culture", q:"Which film won the first Oscar for Best Animated Feature?", a:["Shrek","Monsters, Inc.","Ice Age","Lilo & Stitch"], f:"The category was introduced at the 2002 Academy Awards."},
+  {c:"🎬 Pop culture", q:"What is the highest-grossing film of all time (not adjusted for inflation)?", a:["Avatar","Avengers: Endgame","Titanic","Star Wars: The Force Awakens"], f:"Avatar's 2022 re-release pushed it back past Endgame."},
+  {c:"🎬 Pop culture", q:"Which Aussie soap featured Scott and Charlene's famous wedding?", a:["Neighbours","Home and Away","A Country Practice","Prisoner"], f:"Kylie Minogue and Jason Donovan's 1987 wedding episode drew millions of viewers in Australia and the UK."},
+  {c:"🎬 Pop culture", q:"Who sang 'Never Tear Us Apart'?", a:["INXS","Crowded House","Icehouse","Men at Work"], f:"It was on the 1987 album 'Kick'."},
+  {c:"🎬 Pop culture", q:"What is the name of Bluey's little sister?", a:["Bingo","Muffin","Socks","Coco"], f:"Muffin and Socks are their cousins; Coco is a friend."},
+  {c:"🎬 Pop culture", q:"In 'Toy Story', what's the name of the boy who owns Woody?", a:["Andy","Sid","Kevin","Max"], f:"Sid is the toy-torturing neighbour."},
+  {c:"🎬 Pop culture", q:"What's the name of the café in 'Friends'?", a:["Central Perk","Monk's Café","Luke's Diner","The Max"], f:"Monk's is the diner in 'Seinfeld'; Luke's is from 'Gilmore Girls'."},
+  {c:"🎬 Pop culture", q:"Which TV series is set in the fictional town of Hawkins, Indiana?", a:["Stranger Things","Riverdale","Twin Peaks","Gravity Falls"], f:"Twin Peaks is in Washington state; Gravity Falls is in Oregon."},
+  {c:"🎬 Pop culture", q:"Who directed 'Jurassic Park' (1993)?", a:["Steven Spielberg","James Cameron","George Lucas","Ridley Scott"], f:"It was the highest-grossing film ever until Titanic in 1997."},
+  {c:"🎬 Pop culture", q:"Which singer released the album '1989'?", a:["Taylor Swift","Katy Perry","Lorde","Adele"], f:"She re-recorded it as '1989 (Taylor's Version)' in 2023."},
+  {c:"🎬 Pop culture", q:"In 'The Lord of the Rings', what is Aragorn's reforged sword called?", a:["Andúril","Narsil","Sting","Glamdring"], f:"Narsil is the broken original; Sting is Frodo's; Glamdring is Gandalf's."},
+  {c:"🎬 Pop culture", q:"Which Australian actor won a posthumous Oscar for playing the Joker?", a:["Heath Ledger","Eric Bana","Hugh Jackman","Russell Crowe"], f:"For 'The Dark Knight' (2008)."},
+  {c:"🎬 Pop culture", q:"Which band recorded 'Smells Like Teen Spirit'?", a:["Nirvana","Pearl Jam","Soundgarden","Foo Fighters"], f:"Drummer Dave Grohl later founded the Foo Fighters."},
+  {c:"🎬 Pop culture", q:"Which Pokémon is number 001 in the national Pokédex?", a:["Bulbasaur","Pikachu","Charmander","Mew"], f:"Pikachu is number 025."},
+  {c:"🎬 Pop culture", q:"Which Beatles album cover shows the band on a zebra crossing?", a:["Abbey Road","Let It Be","Revolver","Help!"], f:"The crossing outside the studio is now heritage-listed."},
+  {c:"🎬 Pop culture", q:"What is the name of the wizarding bank in Harry Potter?", a:["Gringotts","Ollivanders","Honeydukes","Flourish and Blotts"], f:"It's run by goblins."},
+  {c:"🎬 Pop culture", q:"In the film 'The Castle', what is the family's surname?", a:["Kerrigan","Kennedy","Kelly","Kingston"], f:"'Tell him he's dreamin'!'"},
+  {c:"🎬 Pop culture", q:"Who voices Buzz Lightyear in the original 'Toy Story'?", a:["Tim Allen","Tom Hanks","Billy Crystal","Robin Williams"], f:"Tom Hanks voices Woody."},
+  {c:"🎬 Pop culture", q:"Which film features the line 'I'll be back'?", a:["The Terminator","Predator","RoboCop","Total Recall"], f:"Arnold Schwarzenegger reportedly wanted to say 'I will be back'."},
+  {c:"🎬 Pop culture", q:"Which Aussie band had a worldwide hit with 'Beds Are Burning'?", a:["Midnight Oil","Cold Chisel","Hunters & Collectors","The Angels"], f:"Released in 1987, it's about Aboriginal land rights."},
+  {c:"🎬 Pop culture", q:"In which city did The Wiggles form?", a:["Sydney","Melbourne","Brisbane","Adelaide"], f:"Three of the founders met studying early childhood education at Macquarie University."},
+  {c:"🎬 Pop culture", q:"Which streaming show was the first to win the Emmy for Outstanding Drama Series?", a:["The Handmaid's Tale","House of Cards","Stranger Things","The Crown"], f:"It won in 2017, beating established network dramas."},
+  {c:"🎬 Pop culture", q:"Who is known as the 'Princess of Pop' in Australia?", a:["Kylie Minogue","Delta Goodrem","Dannii Minogue","Tina Arena"], f:"Her first hit was a cover of 'The Loco-Motion' in 1987."},
+
+  // ---- Sport ----
+  {c:"🏅 Sport", q:"How many players does a netball team have on court?", a:["7","5","6","9"], f:"Each player wears a bib showing their position, like GS or WD."},
+  {c:"🏅 Sport", q:"Who won the first Rugby World Cup in 1987?", a:["New Zealand","Australia","South Africa","England"], f:"Australia won the next one, in 1991."},
+  {c:"🏅 Sport", q:"How long is a marathon?", a:["42.195 km","40 km","41.195 km","44.2 km"], f:"The odd distance dates from the 1908 London Olympics."},
+  {c:"🏅 Sport", q:"Which cricketer has the highest Test batting average?", a:["Don Bradman","Steve Smith","Sachin Tendulkar","Brian Lara"], f:"Bradman averaged 99.94; he needed just 4 runs in his last innings to reach 100."},
+  {c:"🏅 Sport", q:"Which city will host the 2032 Summer Olympics?", a:["Brisbane","Melbourne","Perth","Gold Coast"], f:"It'll be Australia's third Summer Games after Melbourne 1956 and Sydney 2000."},
+  {c:"🏅 Sport", q:"How many points is a try worth in rugby union?", a:["5","4","3","6"], f:"In rugby league a try is worth 4."},
+  {c:"🏅 Sport", q:"In golf, what's the name for three under par on a hole?", a:["Albatross","Eagle","Birdie","Condor"], f:"Birdie is one under, eagle two under, and the very rare condor is four under."},
+  {c:"🏅 Sport", q:"What is the maximum break in standard snooker?", a:["147","155","140","180"], f:"180 is the maximum with three darts."},
+  {c:"🏅 Sport", q:"How many Grand Slam singles titles did Ash Barty win?", a:["3","1","2","4"], f:"French Open 2019, Wimbledon 2021 and the Australian Open 2022."},
+  {c:"🏅 Sport", q:"Which AFL club is nicknamed the Dockers?", a:["Fremantle","West Coast","Port Adelaide","Gold Coast"], f:"They joined the AFL in 1995."},
+  {c:"🏅 Sport", q:"What is Usain Bolt's 100 m world record?", a:["9.58 seconds","9.63 seconds","9.69 seconds","9.74 seconds"], f:"Set in Berlin in 2009, and still standing."},
+  {c:"🏅 Sport", q:"The 'Fosbury flop' is a technique in which event?", a:["High jump","Pole vault","Diving","Long jump"], f:"Dick Fosbury used it to win gold at the 1968 Olympics."},
+  {c:"🏅 Sport", q:"How many players does a baseball team have on the field?", a:["9","11","10","8"], f:"Nine fielders, including the pitcher and catcher."},
+  {c:"🏅 Sport", q:"Over what distance is the Melbourne Cup run?", a:["3,200 m","2,400 m","2,000 m","3,600 m"], f:"That's two miles in the old measure."},
+  {c:"🏅 Sport", q:"Which country has won the most men's FIFA World Cups?", a:["Brazil","Germany","Italy","Argentina"], f:"Brazil has five titles."},
+  {c:"🏅 Sport", q:"Who has won the most Olympic gold medals of anyone?", a:["Michael Phelps","Ian Thorpe","Mark Spitz","Usain Bolt"], f:"Phelps won 23 golds across four Olympics."},
+  {c:"🏅 Sport", q:"In which city does the Tour de France traditionally finish?", a:["Paris","Nice","Lyon","Marseille"], f:"2024 was the rare exception, finishing in Nice because of the Paris Olympics."},
+  {c:"🏅 Sport", q:"In cricket, what does LBW stand for?", a:["Leg before wicket","Late ball wide","Long ball wicket","Leg behind wicket"], f:"One of the most argued-over decisions in sport."},
+  {c:"🏅 Sport", q:"In tennis, what is the score called when both players are on 40?", a:["Deuce","Advantage","Love-all","Tiebreak"], f:"From there you need two points in a row to win the game."},
+  {c:"🏅 Sport", q:"What shape is the playing field in Australian rules football?", a:["Oval","Rectangle","Circle","Diamond"], f:"No two AFL grounds are exactly the same size."},
+
+  // ---- Food & drink ----
+  {c:"🍽️ Food", q:"Which country does halloumi cheese originally come from?", a:["Cyprus","Greece","Turkey","Lebanon"], f:"Its high melting point is why you can grill it."},
+  {c:"🍽️ Food", q:"Which nut is the main ingredient of marzipan?", a:["Almond","Cashew","Hazelnut","Macadamia"], f:"Marzipan is ground almonds mixed with sugar or honey."},
+  {c:"🍽️ Food", q:"The pavlova is named after a famous what?", a:["Ballerina","Opera singer","Racehorse","Scientist"], f:"Anna Pavlova toured Australia and New Zealand in the 1920s, and both still claim the dessert."},
+  {c:"🍽️ Food", q:"Which spice comes from the crocus flower?", a:["Saffron","Turmeric","Paprika","Cardamom"], f:"It takes around 150 flowers to make one gram of saffron."},
+  {c:"🍽️ Food", q:"Which fruit is used in a classic tarte Tatin?", a:["Apple","Pear","Peach","Apricot"], f:"It's baked upside down, then flipped."},
+  {c:"🍽️ Food", q:"Kimchi is a staple of which cuisine?", a:["Korean","Japanese","Thai","Vietnamese"], f:"It's usually fermented napa cabbage with chilli."},
+  {c:"🍽️ Food", q:"Which pastry is used for profiteroles?", a:["Choux","Filo","Puff","Shortcrust"], f:"Choux puffs up thanks to steam, not yeast."},
+  {c:"🍽️ Food", q:"Which country produces the most coffee?", a:["Brazil","Vietnam","Colombia","Ethiopia"], f:"Brazil grows about a third of the world's coffee."},
+  {c:"🍽️ Food", q:"The flat white is usually credited to Australia and which other country?", a:["New Zealand","United Kingdom","Italy","United States"], f:"The trans-Tasman argument over who invented it is still running."},
+  {c:"🍽️ Food", q:"What is tofu made from?", a:["Soybeans","Chickpeas","Rice","Mung beans"], f:"It's made by curdling soy milk, a bit like cheese-making."},
+  {c:"🍽️ Food", q:"Which cheese is used in a traditional tiramisu?", a:["Mascarpone","Ricotta","Mozzarella","Burrata"], f:"Tiramisu roughly means 'pick me up', a nod to the coffee."},
+  {c:"🍽️ Food", q:"What's the main ingredient of baba ganoush?", a:["Eggplant","Chickpeas","Zucchini","Capsicum"], f:"Chickpeas are the base of hummus."},
+  {c:"🍽️ Food", q:"Which part of a chilli holds most of the heat?", a:["The white pith","The seeds","The skin","The stem"], f:"The seeds only taste hot because they touch the pith."},
+  {c:"🍽️ Food", q:"In which country was the Caesar salad invented?", a:["Mexico","Italy","United States","Spain"], f:"Restaurateur Caesar Cardini created it in Tijuana in the 1920s."},
+  {c:"🍽️ Food", q:"What gives Earl Grey tea its distinctive flavour?", a:["Bergamot","Lavender","Lemon","Jasmine"], f:"Bergamot is a fragrant citrus fruit."},
+  {c:"🍽️ Food", q:"Which Australian city is the Vegemite factory in?", a:["Melbourne","Sydney","Adelaide","Brisbane"], f:"It's been made at Port Melbourne since the 1920s."},
+
+  // ---- Words, money & Australia ----
+  {c:"🔤 Words & Oz", q:"Which letter is worth 10 points in English Scrabble?", a:["Q","J","X","K"], f:"Z is also worth 10. J and X are worth 8."},
+  {c:"🔤 Words & Oz", q:"How many letters are in the Greek alphabet?", a:["24","22","26","28"], f:"It runs from alpha to omega."},
+  {c:"🔤 Words & Oz", q:"'Kia ora' is a greeting in which language?", a:["Māori","Samoan","Hawaiian","Fijian"], f:"It literally means 'be well'."},
+  {c:"🔤 Words & Oz", q:"Which language has the most native speakers?", a:["Mandarin Chinese","Spanish","English","Hindi"], f:"English has the most speakers overall once you count second-language speakers."},
+  {c:"🔤 Words & Oz", q:"What does the 'S' in CSIRO stand for?", a:["Scientific","Science","Standards","Southern"], f:"Commonwealth Scientific and Industrial Research Organisation."},
+  {c:"🔤 Words & Oz", q:"Which Australian coin has twelve sides?", a:["50 cents","20 cents","$1","$2"], f:"The first 50c coin (1966) was round, and contained silver."},
+  {c:"🔤 Words & Oz", q:"Which Australian banknote is green?", a:["$100","$50","$20","$10"], f:"The $50 is yellow, the $20 red and the $10 blue."},
+  {c:"🔤 Words & Oz", q:"What is a group of kangaroos called?", a:["A mob","A pride","A gaggle","A flock"], f:"A baby kangaroo is a joey."},
+  {c:"🔤 Words & Oz", q:"What is Australia's national floral emblem?", a:["Golden wattle","Waratah","Kangaroo paw","Banksia"], f:"National Wattle Day is 1 September."},
+  {c:"🔤 Words & Oz", q:"What does the 'Q' in Qantas stand for?", a:["Queensland","Quality","Quick","Queen"], f:"Queensland and Northern Territory Aerial Services, founded in 1920."},
+  {c:"🔤 Words & Oz", q:"Which animal is on the Australian 20-cent coin?", a:["Platypus","Echidna","Lyrebird","Kangaroo"], f:"The echidna is on the 5c, the lyrebird on the 10c."},
+  {c:"🔤 Words & Oz", q:"Coffs Harbour is home to which 'Big Thing'?", a:["The Big Banana","The Big Pineapple","The Big Prawn","The Big Merino"], f:"Built in 1964, it's one of Australia's first Big Things."},
+  {c:"🔤 Words & Oz", q:"What is a word that reads the same backwards called?", a:["Palindrome","Anagram","Homonym","Acronym"], f:"'Racecar' and 'kayak' are both palindromes."},
+  {c:"🔤 Words & Oz", q:"In which state is Wagga Wagga?", a:["New South Wales","Victoria","Queensland","South Australia"], f:"It's the largest inland city in NSW."},
+
+  // ---- Tech ----
+  {c:"💻 Tech", q:"What does HTTP stand for?", a:["HyperText Transfer Protocol","High Transfer Text Protocol","HyperText Transmission Process","Host Text Transfer Protocol"], f:"The 'S' in HTTPS means secure."},
+  {c:"💻 Tech", q:"What does GPU stand for?", a:["Graphics processing unit","General processing unit","Graphical power unit","Global processing unit"], f:"GPUs now power most AI training too."},
+  {c:"💻 Tech", q:"In which year was the first iPhone released?", a:["2007","2005","2008","2010"], f:"It went on sale in the US on 29 June 2007."},
+  {c:"💻 Tech", q:"Which programming language shares its name with an Indonesian island famous for coffee?", a:["Java","Python","Ruby","Kotlin"], f:"Cheekily, Kotlin is also named after an island, near St Petersburg."},
+  {c:"💻 Tech", q:"How many bits are in a byte?", a:["8","4","10","16"], f:"Four bits make a 'nibble'."},
+  {c:"💻 Tech", q:"Which Australian organisation's research led to a key Wi-Fi patent?", a:["CSIRO","Telstra","ANU","NBN Co"], f:"The patent earned the CSIRO hundreds of millions of dollars in licence fees."},
+  {c:"💻 Tech", q:"What does the 'G' in 5G stand for?", a:["Generation","Gigahertz","Gigabit","Gateway"], f:"It's the fifth generation of mobile networks."},
+  {c:"💻 Tech", q:"The QWERTY keyboard layout was designed for what?", a:["Typewriters","Computers","Telegraphs","Mobile phones"], f:"Christopher Sholes patented it in the 1870s."},
+  {c:"💻 Tech", q:"Who co-founded Apple with Steve Jobs and designed its first computers?", a:["Steve Wozniak","Bill Gates","Paul Allen","Larry Page"], f:"Paul Allen co-founded Microsoft; Larry Page co-founded Google."},
+  {c:"💻 Tech", q:"What was the name of the first website-browsing program for the Web?", a:["WorldWideWeb","Mosaic","Netscape Navigator","Internet Explorer"], f:"Tim Berners-Lee wrote it in 1990; it was later renamed Nexus."},
+  {c:"💻 Tech", q:"Which company makes the PlayStation?", a:["Sony","Nintendo","Microsoft","Sega"], f:"The first PlayStation launched in Japan in 1994."},
+  {c:"💻 Tech", q:"Roughly how many emoji are there in the Unicode standard?", a:["Over 3,500","About 500","About 1,200","Over 10,000"], f:"New emoji are approved every year."},
+];
+
+/* XMAS_TRIVIA: added to the question pool when Christmas mode is on. */
+const XMAS_TRIVIA = [
+  {c:"🎄 Christmas", q:"In 'The Twelve Days of Christmas', what is given on the fifth day?", a:["Five gold rings","Five calling birds","Five swans a-swimming","Five geese a-laying"], f:"Calling birds are day four; geese day six; swans day seven."},
+  {c:"🎄 Christmas", q:"Which reindeer's name comes from the German for 'lightning'?", a:["Blitzen","Donner","Dasher","Comet"], f:"Donner means thunder."},
+  {c:"🎄 Christmas", q:"In 'Home Alone', where is the McCallister family flying to?", a:["Paris","London","New York","Rome"], f:"In 'Home Alone 2', Kevin ends up in New York."},
+  {c:"🎄 Christmas", q:"Which country is generally credited with starting the Christmas tree tradition?", a:["Germany","England","United States","Sweden"], f:"Queen Victoria's German husband Albert helped make it popular in Britain."},
+  {c:"🎄 Christmas", q:"Which Australian city's Christmas Pageant has run since 1933?", a:["Adelaide","Melbourne","Sydney","Brisbane"], f:"It's one of the largest Christmas parades in the world."},
+  {c:"🎄 Christmas", q:"In which year was the first Sydney to Hobart yacht race?", a:["1945","1955","1965","1938"], f:"Nine yachts started; the winner took over six days."},
+  {c:"🎄 Christmas", q:"What was the name of Ebenezer Scrooge's late business partner?", a:["Jacob Marley","Bob Cratchit","Mr Fezziwig","Tiny Tim"], f:"Bob Cratchit is his clerk; Fezziwig was his old boss."},
+  {c:"🎄 Christmas", q:"According to Guinness, what is the best-selling single of all time?", a:["White Christmas","All I Want for Christmas Is You","Last Christmas","Jingle Bells"], f:"Bing Crosby's recording has sold an estimated 50 million copies."},
+  {c:"🎄 Christmas", q:"In which country is KFC a popular Christmas dinner?", a:["Japan","South Korea","Philippines","United States"], f:"It started with a 1970s 'Kentucky for Christmas' ad campaign."},
+  {c:"🎄 Christmas", q:"What did mince pies originally contain?", a:["Meat","Fish","Cheese","Rice"], f:"Medieval mince pies were made with minced meat, fruit and spices."},
+  {c:"🎄 Christmas", q:"Rudolph first appeared in a 1939 booklet for which department store?", a:["Montgomery Ward","Macy's","Sears","Woolworths"], f:"The store gave away millions of copies to children."},
+  {c:"🎄 Christmas", q:"In 'The Nightmare Before Christmas', what is Jack Skellington's title?", a:["The Pumpkin King","The Skeleton King","Lord of Halloween","The Halloween Prince"], f:"Danny Elfman, the film's composer, sang Jack's songs."},
+  {c:"🎄 Christmas", q:"How many ghosts visit Scrooge in 'A Christmas Carol', including Marley?", a:["Four","Three","Five","Two"], f:"Marley, then the ghosts of Christmas Past, Present and Yet to Come."},
+  {c:"🎄 Christmas", q:"Which film follows the Griswold family's Christmas?", a:["National Lampoon's Christmas Vacation","Home Alone","Elf","Jingle All the Way"], f:"Chevy Chase plays Clark Griswold."},
+  {c:"🎄 Christmas", q:"At which ground is the Boxing Day Test traditionally played?", a:["MCG","SCG","The Gabba","Adelaide Oval"], f:"Crowds on day one have topped 90,000."},
+  {c:"🎄 Christmas", q:"Who wrote 'A Christmas Carol'?", a:["Charles Dickens","Charles Darwin","Lewis Carroll","Hans Christian Andersen"], f:"It was published in 1843 and sold out by Christmas Eve."},
+  {c:"🎄 Christmas", q:"In 'Elf', what is Buddy's name for the four main food groups?", a:["Candy, candy canes, candy corn and syrup","Cookies, milk, cake and pie","Sugar, spice, ice cream and jam","Chocolate, fudge, toffee and syrup"], f:"He puts maple syrup on his spaghetti."},
+  {c:"🎄 Christmas", q:"Which plant's red 'flowers' are actually coloured leaves called bracts?", a:["Poinsettia","Holly","Mistletoe","Amaryllis"], f:"The real flowers are the tiny yellow bits in the middle."},
+];
+
+/* TEAM: the teammates who star in Team Streak.
+   look: how their cartoon avatar is drawn (see drawMii below for the options)
+   goal: shown as "Help {name} {goal}!"; win: the celebration line
+   stations: steps along the way, in order. The LAST one is the goal itself: a 3-minute game
+             uses the first 5 plus the last; a 5-minute game uses all 10 */
+const TEAM = [
+  { id:"blake", name:"Blake", look:{skin:"#f1c6a6", hair:"short", hairColor:"#9a5530", beard:"short", beardColor:"#a35b33", glasses:"dark", shirt:"#222222", extra:"headset"},
+    goal:"binge every screen in the house", win:"Blake is a certified screen-time legend! 📺", scene:"#2b3a67", sceneTo:"#5b3a8c", finish:"🏆",
+    stations:[{e:"📱",l:"Doom-scroll"},{e:"📺",l:"Netflix binge"},{e:"🎬",l:"Cinema"},{e:"🎮",l:"Video games"},{e:"💻",l:"YouTube rabbit hole"},{e:"⌚",l:"Smartwatch"},{e:"📟",l:"Retro handheld"},{e:"🖥️",l:"Triple monitors"},{e:"🥽",l:"VR headset"},{e:"🍿",l:"Movie marathon"}] },
+  { id:"michelle", name:"Michelle", look:{skin:"#efc2a3", hair:"curly", hairColor:"#5b3b2a", glasses:"dark", shirt:"#1f1f1f"},
+    goal:"finish her HYROX race", win:"Michelle crossed the HYROX finish line! 🏁", scene:"#3d3d3d", sceneTo:"#b8860b", finish:"🏁",
+    stations:[{e:"🏃‍♀️",l:"1 km run"},{e:"⛷️",l:"SkiErg"},{e:"🛷",l:"Sled push"},{e:"🔗",l:"Sled pull"},{e:"💥",l:"Burpee broad jumps"},{e:"🚣‍♀️",l:"Rowing"},{e:"🧳",l:"Farmers carry"},{e:"🎒",l:"Sandbag lunges"},{e:"🏐",l:"Wall balls"},{e:"🏃‍♀️",l:"Final sprint"}] },
+  { id:"nino", name:"Nino", look:{skin:"#e3b591", hair:"crop", hairColor:"#241a15", shirt:"#2b2b2b"},
+    goal:"fill his trolley with Telstra merch", win:"Nino's trolley is overflowing with Telstra merch! 🛒", scene:"#0a2a6b", sceneTo:"#1e64d8", finish:"🛒",
+    stations:[{e:"🧢",l:"Cap"},{e:"👕",l:"Tee"},{e:"☕",l:"Mug"},{e:"🧥",l:"Hoodie"},{e:"🧦",l:"Socks"},{e:"🎒",l:"Backpack"},{e:"🧸",l:"Plush toy"},{e:"☂️",l:"Umbrella"},{e:"🥤",l:"Drink bottle"},{e:"🛒",l:"Checkout!"}] },
+  { id:"sunila", name:"Sunila", look:{skin:"#c48c66", hair:"bun", hairColor:"#1c1411", glasses:"round", shirt:"#f4f2ee", trim:"#111111"},
+    goal:"lead her fluffy pup to Best in Show", win:"Best in Show for Sunila's pup! 🐩🏆", scene:"#2f6b3a", sceneTo:"#8cc152", finish:"🏆",
+    stations:[{e:"🐩",l:"Sit"},{e:"🐾",l:"Shake paws"},{e:"🎾",l:"Fetch"},{e:"🚧",l:"Hurdle jump"},{e:"🌀",l:"Roll over"},{e:"🕳️",l:"Tunnel run"},{e:"⭕",l:"Hoop jump"},{e:"〰️",l:"Weave poles"},{e:"🎀",l:"Grooming"},{e:"🙇",l:"Take a bow"}] },
+  { id:"karl", name:"Karl", look:{skin:"#efc19e", hair:"swept", hairColor:"#3a2a20", beard:"stubble", beardColor:"#3a2a20", glasses:"thin", shirt:"#d6b88d"},
+    goal:"taste his way through the gin range", win:"Karl has tasted the full gin range! 🍸", scene:"#16424a", sceneTo:"#4aa3a2", finish:"🍸",
+    stations:[{e:"🌿",l:"London Dry"},{e:"🌸",l:"Pink gin"},{e:"🍋",l:"Citrus gin"},{e:"⚓",l:"Navy strength"},{e:"🍇",l:"Sloe gin"},{e:"🛢️",l:"Barrel-aged"},{e:"🌶️",l:"Pepperberry"},{e:"🍊",l:"Blood orange"},{e:"🌺",l:"Floral gin"},{e:"🏆",l:"Rare reserve"}] },
+  { id:"stirling", name:"Stirling", look:{skin:"#f2c8aa", hair:"bald", beard:"long", beardColor:"#8d8d8d", shirt:"#1e1e1e", extra:"headphones"},
+    goal:"complete his collectibles haul", win:"Stirling's collection is complete! 🗃️", scene:"#3a2d1c", sceneTo:"#c98d3a", finish:"🗃️",
+    stations:[{e:"👟",l:"Limited sneakers"},{e:"💿",l:"Rare vinyl"},{e:"🃏",l:"Trading cards"},{e:"🦸",l:"Action figure"},{e:"🕹️",l:"Retro console"},{e:"📚",l:"Vintage comics"},{e:"⌚",l:"Classic watch"},{e:"🧱",l:"Brick set"},{e:"📷",l:"Old camera"},{e:"🏆",l:"Holy-grail piece"}] },
+  { id:"adam", name:"Adam", look:{skin:"#edc09c", hair:"capback", hairColor:"#2a1f18", capColor:"#6e6e6e", beard:"mo", beardColor:"#2a1f18", shirt:"#1e1e1e"},
+    goal:"sink a birdie", win:"Birdie! Adam sinks it! ⛳🐦", scene:"#1f6b2e", sceneTo:"#7ac36a", finish:"⛳",
+    stations:[{e:"🏌️",l:"Tee shot"},{e:"🌳",l:"Clear the trees"},{e:"🟩",l:"Fairway"},{e:"🏖️",l:"Bunker escape"},{e:"🌊",l:"Carry the water"},{e:"🎯",l:"Approach shot"},{e:"🟢",l:"Hit the green"},{e:"📐",l:"Read the break"},{e:"⛳",l:"Line up the putt"},{e:"🐦",l:"Birdie putt"}] },
 ];
 
 /* ---------------------------------------------------------------------
@@ -1789,7 +2116,7 @@ GAME_DEFS.decoder = {
           <div id="dans" style="min-height:8rem;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-top:1rem"></div>`;
       },
       round() {
-        const order = [1, 1, 2, 2, 3, 2];
+        const order = [2, 3, 2, 1, 3, 2]; // mostly medium and hard
         const want = order[n++ % order.length];
         p = App.deck("decoder", xmasPick(EMOJI_PUZZLES, XMAS_EMOJI_PUZZLES), x => x.a).next(null, x => x.d === want);
         phase = "ask"; hintLvl = 0; marked = false; remain = S.decoderTimer || 0; lastTick = 99;
@@ -2298,6 +2625,228 @@ GAME_DEFS.celeb = {
   },
 };
 
+/* ---------------- Cartoon avatars (Mii-style), drawn in SVG ----------------
+   look: skin, hair (short | crop | swept | curly | bun | bald | capback), hairColor,
+         beard (short | long | stubble | mo), beardColor, glasses (dark | round | thin),
+         shirt, trim, capColor, extra (headset | headphones)
+   mood: idle | cheer | sad | think.   hat: true adds a Santa hat. */
+function drawMii(L, mood = "idle", hat = false) {
+  const skin = L.skin, hc = L.hairColor || "#2a1f18", bc = L.beardColor || hc, shirt = L.shirt || "#333";
+  const dark = "rgba(0,0,0,.28)", o = [];
+  // hair that sits behind the head
+  if (L.hair === "curly") {
+    o.push(`<path d="M36 104 Q20 38 100 24 Q180 38 164 104 Q178 162 156 216 L44 216 Q22 162 36 104 Z" fill="${hc}"/>`);
+    [[34,120],[30,150],[38,180],[48,206],[166,120],[170,150],[162,180],[152,206]].forEach(([x, y]) => o.push(`<circle cx="${x}" cy="${y}" r="15" fill="${hc}"/>`));
+  }
+  if (L.hair === "bun") o.push(`<circle cx="100" cy="30" r="21" fill="${hc}"/><path d="M84 36 Q100 26 116 36" stroke="${dark}" stroke-width="3" fill="none"/>`);
+  // arms
+  if (mood === "cheer") o.push(`<path d="M58 200 L30 150" stroke="${shirt}" stroke-width="20" stroke-linecap="round"/><path d="M142 200 L170 150" stroke="${shirt}" stroke-width="20" stroke-linecap="round"/><circle cx="28" cy="144" r="11" fill="${skin}"/><circle cx="172" cy="144" r="11" fill="${skin}"/>`);
+  else o.push(`<path d="M56 198 L46 244" stroke="${shirt}" stroke-width="20" stroke-linecap="round"/><path d="M144 198 L154 244" stroke="${shirt}" stroke-width="20" stroke-linecap="round"/>`);
+  // neck and body
+  o.push(`<rect x="86" y="146" width="28" height="40" rx="12" fill="${skin}"/>`);
+  o.push(`<path d="M42 252 Q42 186 100 178 Q158 186 158 252 Z" fill="${shirt}"/>`);
+  if (L.trim) o.push(`<path d="M80 182 L100 214 L120 182" stroke="${L.trim}" stroke-width="7" fill="none" stroke-linejoin="round"/><path d="M100 214 L100 252" stroke="${L.trim}" stroke-width="6"/>`);
+  else o.push(`<path d="M84 182 Q100 196 116 182" stroke="${dark}" stroke-width="4" fill="none"/>`);
+  // head and ears
+  o.push(`<ellipse cx="50" cy="104" rx="9" ry="13" fill="${skin}"/><ellipse cx="150" cy="104" rx="9" ry="13" fill="${skin}"/>`);
+  o.push(`<ellipse cx="100" cy="98" rx="50" ry="57" fill="${skin}"/>`);
+  // stubble / beards that sit under the features
+  const jaw = "M52 106 Q54 160 100 166 Q146 160 148 106 Q146 130 132 138 Q116 148 100 148 Q84 148 68 138 Q54 130 52 106 Z";
+  if (L.beard === "short") o.push(`<path d="${jaw}" fill="${bc}"/>`);
+  if (L.beard === "stubble") o.push(`<path d="${jaw}" fill="${bc}" opacity=".45"/>`);
+  if (L.beard === "mo") o.push(`<path d="${jaw}" fill="${bc}" opacity=".18"/>`);
+  if (L.beard === "long") o.push(`<path d="M56 112 Q60 150 80 160 Q84 206 100 240 Q116 206 120 160 Q140 150 144 112 Q132 140 100 146 Q68 140 56 112 Z" fill="${bc}"/><path d="M92 170 Q96 205 100 230 M108 170 Q104 205 100 230" stroke="#6d6d6d" stroke-width="3" fill="none"/><path d="M90 150 Q100 175 110 150" fill="#5a5a5a"/>`);
+  // cheeks, brows, eyes, nose
+  o.push(`<circle cx="70" cy="120" r="8" fill="#ff7b7b" opacity=".22"/><circle cx="130" cy="120" r="8" fill="#ff7b7b" opacity=".22"/>`);
+  const browC = L.hair === "bald" ? bc : hc;
+  if (mood === "sad") o.push(`<path d="M72 90 Q82 84 90 82" stroke="${browC}" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M128 90 Q118 84 110 82" stroke="${browC}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`);
+  else o.push(`<path d="M72 86 Q81 ${mood === "cheer" ? 78 : 81} 90 85" stroke="${browC}" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M110 85 Q119 ${mood === "cheer" ? 78 : 81} 128 86" stroke="${browC}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`);
+  if (mood === "cheer") o.push(`<path d="M75 103 Q82 94 89 103" stroke="#2a2320" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M111 103 Q118 94 125 103" stroke="#2a2320" stroke-width="4" fill="none" stroke-linecap="round"/>`);
+  else o.push(`<ellipse cx="82" cy="101" rx="4.6" ry="6.4" fill="#2a2320"/><ellipse cx="118" cy="101" rx="4.6" ry="6.4" fill="#2a2320"/><circle cx="83.5" cy="98.5" r="1.5" fill="#fff"/><circle cx="119.5" cy="98.5" r="1.5" fill="#fff"/>`);
+  o.push(`<path d="M96 110 Q100 117 104 110" stroke="${dark}" stroke-width="3" fill="none" stroke-linecap="round"/>`);
+  // moustaches, then the mouth on top
+  if (L.beard === "short" || L.beard === "stubble" || L.beard === "mo") o.push(`<path d="M82 125 Q100 114 118 125 Q109 129 100 126 Q91 129 82 125 Z" fill="${bc}"/>`);
+  if (L.beard === "long") o.push(`<path d="M80 126 Q100 114 120 126 Q110 132 100 128 Q90 132 80 126 Z" fill="#5f5f5f"/>`);
+  if (mood === "cheer") o.push(`<path d="M86 130 Q100 152 114 130 Z" fill="#7a2e2e"/><path d="M90 131 L110 131" stroke="#fff" stroke-width="3"/>`);
+  else if (mood === "sad") o.push(`<path d="M88 140 Q100 131 112 140" stroke="#7a2e2e" stroke-width="4" fill="none" stroke-linecap="round"/>`);
+  else if (mood === "think") o.push(`<path d="M92 136 Q100 133 108 136" stroke="#7a2e2e" stroke-width="4" fill="none" stroke-linecap="round"/>`);
+  else o.push(`<path d="M88 132 Q100 142 112 132" stroke="#7a2e2e" stroke-width="4" fill="none" stroke-linecap="round"/>`);
+  // glasses
+  if (L.glasses === "dark") o.push(`<rect x="65" y="89" width="32" height="25" rx="9" fill="rgba(255,255,255,.12)" stroke="#1b1b1b" stroke-width="4.5"/><rect x="103" y="89" width="32" height="25" rx="9" fill="rgba(255,255,255,.12)" stroke="#1b1b1b" stroke-width="4.5"/><path d="M97 99 Q100 95 103 99" stroke="#1b1b1b" stroke-width="4" fill="none"/><path d="M65 98 L52 96 M135 98 L148 96" stroke="#1b1b1b" stroke-width="4"/>`);
+  if (L.glasses === "round") o.push(`<circle cx="82" cy="101" r="15" fill="rgba(255,255,255,.12)" stroke="#bda7cf" stroke-width="3.5"/><circle cx="118" cy="101" r="15" fill="rgba(255,255,255,.12)" stroke="#bda7cf" stroke-width="3.5"/><path d="M97 100 Q100 96 103 100" stroke="#bda7cf" stroke-width="3" fill="none"/><path d="M67 99 L52 96 M133 99 L148 96" stroke="#bda7cf" stroke-width="3"/>`);
+  if (L.glasses === "thin") o.push(`<rect x="67" y="91" width="30" height="21" rx="7" fill="rgba(255,255,255,.1)" stroke="#5a5a5a" stroke-width="2.6"/><rect x="103" y="91" width="30" height="21" rx="7" fill="rgba(255,255,255,.1)" stroke="#5a5a5a" stroke-width="2.6"/><path d="M97 99 Q100 96 103 99 M67 98 L52 96 M133 98 L148 96" stroke="#5a5a5a" stroke-width="2.6" fill="none"/>`);
+  // hair on top
+  const H = {
+    short: "M50 98 Q44 40 100 34 Q156 40 150 98 Q147 70 128 62 Q104 52 80 60 Q58 68 50 98 Z",
+    crop: "M52 92 Q52 44 100 40 Q148 44 148 92 Q144 66 124 60 Q100 54 76 60 Q56 66 52 92 Z",
+    swept: "M48 98 Q42 36 106 32 Q162 38 152 98 Q150 66 128 56 Q100 46 74 58 Q56 68 48 98 Z",
+    curly: "M48 100 Q46 38 100 34 Q154 38 152 100 Q140 62 104 58 Q70 60 48 100 Z",
+    bun: "M50 96 Q50 42 100 40 Q150 42 150 96 Q146 64 100 58 Q54 64 50 96 Z",
+  };
+  if (H[L.hair]) o.push(`<path d="${H[L.hair]}" fill="${hc}"/>`);
+  if (L.hair === "swept") o.push(`<path d="M68 52 Q98 16 144 44 Q112 36 68 52 Z" fill="${hc}"/>`);
+  if (L.hair === "curly") [[56,64],[74,46],[100,40],[126,46],[144,64]].forEach(([x, y]) => o.push(`<circle cx="${x}" cy="${y}" r="12" fill="${hc}"/>`));
+  if (L.hair === "bun") o.push(`<path d="M100 42 L100 58" stroke="${dark}" stroke-width="2.5"/>`);
+  if (L.hair === "bald") o.push(`<path d="M72 60 Q90 46 114 50" stroke="#fff" stroke-width="5" opacity=".45" fill="none" stroke-linecap="round"/>`);
+  if (L.hair === "capback") {
+    const cc = L.capColor || "#666";
+    o.push(`<path d="M50 98 L50 78 L60 76 L60 98 Z M150 98 L150 78 L140 76 L140 98 Z" fill="${hc}"/>`);
+    o.push(`<path d="M47 84 Q46 28 100 28 Q154 28 153 84 Z" fill="${cc}"/><path d="M47 80 Q100 68 153 80 L153 88 Q100 76 47 88 Z" fill="rgba(0,0,0,.25)"/>`);
+    o.push(`<path d="M86 86 Q100 66 114 86 Z" fill="${hc}"/><path d="M100 28 L100 44" stroke="rgba(0,0,0,.2)" stroke-width="3"/>`);
+  }
+  // headset / headphones
+  if (L.extra === "headset") o.push(`<path d="M44 102 Q42 26 100 24 Q158 26 156 102" stroke="#2b2b2b" stroke-width="7" fill="none"/><rect x="36" y="90" width="18" height="30" rx="7" fill="#2b2b2b"/><rect x="146" y="90" width="18" height="30" rx="7" fill="#2b2b2b"/><path d="M46 118 Q54 146 82 142" stroke="#2b2b2b" stroke-width="4" fill="none"/><circle cx="84" cy="141" r="5" fill="#2b2b2b"/>`);
+  if (L.extra === "headphones") o.push(`<path d="M42 100 Q40 22 100 20 Q160 22 158 100" stroke="#1d1d1d" stroke-width="10" fill="none"/><ellipse cx="42" cy="106" rx="14" ry="22" fill="#1d1d1d"/><ellipse cx="158" cy="106" rx="14" ry="22" fill="#1d1d1d"/><ellipse cx="42" cy="106" rx="6" ry="12" fill="#444"/><ellipse cx="158" cy="106" rx="6" ry="12" fill="#444"/>`);
+  if (hat) o.push(`<path d="M50 66 Q70 4 132 12 Q164 18 168 58 L156 62 Q154 36 134 30 Q150 50 150 66 Z" fill="#d62828"/><path d="M44 62 Q100 46 156 62 L156 76 Q100 60 44 76 Z" fill="#fff"/><circle cx="164" cy="60" r="11" fill="#fff"/>`);
+  return `<svg class="mii mood-${mood}" viewBox="0 0 200 252" xmlns="http://www.w3.org/2000/svg">${o.join("")}</svg>`;
+}
+
+/* ---------------- 7. TEAM STREAK ----------------
+   Answer multiple-choice trivia to move a teammate through their scenario.
+   Goal: STREAK_GOAL steps within the session time. Every 3rd correct answer in a row is a
+   streak boost (+1 extra step). One 50:50 lifeline per game. */
+const STREAK_GOAL = { 3: 6, 5: 10 };   // minutes -> steps needed
+const STREAK_Q_SECS = 20;              // seconds to answer each question
+const STREAK_BOOST_EVERY = 3;
+const pickTeammate = (fixedId) => {
+  if (fixedId) return TEAM.find(t => t.id === fixedId) || TEAM[0];
+  const pool = TEAM.filter(t => t.id !== S.lastStreakPerson);
+  const p = rand(pool.length ? pool : TEAM); S.lastStreakPerson = p.id; saveSettings(); return p;
+};
+const streakStations = (p, goal) => p.stations.slice(0, goal - 1).concat(p.stations.slice(-1)); // always end on the goal
+const streakTrack = (p, goal, step, justDone) => {
+  const st = streakStations(p, goal), cols = goal > 6 ? 5 : 3;
+  return `<div class="tsTrack" style="grid-template-columns:repeat(${cols},1fr)">${st.map((s, i) => {
+    const cls = i < step ? "done" : i === step ? "next" : "todo";
+    return `<div class="tsNode ${cls} ${i === justDone ? "pop" : ""}"><span class="emoji">${s.e}</span><small>${esc(s.l)}</small>${i < step ? `<b class="tick">✓</b>` : ""}</div>`;
+  }).join("")}</div>`;
+};
+GAME_DEFS.streak = {
+  id: "streak", name: "Team Streak", icon: "🏆", color: "#f2b705",
+  desc: "Answer trivia as a team to help a teammate reach their goal.",
+  rules: ["Answer trivia together. Every correct answer moves your teammate one step closer to their goal.",
+          "Three right in a row is a 🔥 streak boost. One 50:50 lifeline per game."],
+  keys: [["1–4", "Answer"], ["Space", "Next"], ["H", "50:50"]],
+  intro(s) {
+    const p = s.streakCfg.person, goal = s.streakCfg.goal, mins = Math.round(s.cfg.total / 60);
+    return `<div class="tsIntro">
+      <div class="tsIntroMii">${drawMii(p.look, "cheer", S.xmas)}</div>
+      <div class="tsIntroText"><div class="tsKicker">🏆 Team Streak</div>
+        <h1>Help ${esc(p.name)} ${esc(p.goal)}!</h1>
+        <div class="rules"><div>Get <b>${goal} correct answers</b> in <b>${mins} minutes</b>.</div><div>3 in a row = 🔥 streak boost. One 50:50 lifeline.</div></div>
+        <div class="tsIntroTrack" style="background:linear-gradient(140deg,${p.scene},${p.sceneTo})">${streakTrack(p, goal, 0, -1)}</div>
+        <button class="btn primary big" id="startbtn">Let's go ▶ <kbd>Space</kbd></button></div></div>`;
+  },
+  create() {
+    let p, goal, step = 0, chain = 0, best = 0, q, opts = [], correct = 0, phase = "ask", remain = 0, nextIn = 0,
+      lifeline = true, removed = [], asked = 0, right = 0, lastTick = 99, qNo = 0;
+    const scene = (mood, bubble, justDone = -1) => {
+      $("#tsMii").innerHTML = drawMii(p.look, mood, S.xmas);
+      if (bubble != null) { const b = $("#tsBubble"); b.textContent = bubble; b.classList.remove("show"); void b.offsetWidth; b.classList.add("show"); }
+      $("#tsTrackWrap").innerHTML = streakTrack(p, goal, step, justDone);
+      $("#tsMeter").innerHTML = `⭐ <b>${step}</b> / ${goal} &nbsp; 🔥 streak <b>${chain}</b>`;
+      App.setStatus(`<span class="ptsbadge">⭐ ${step} / ${goal}</span><span class="pill">🔥 ${chain} in a row</span>`);
+    };
+    const controls = () => {
+      const C = App.controlsEl;
+      if (phase === "ask") C.innerHTML = `${lifeline ? `<button class="btn sun" data-s="5050">🎲 50:50 <kbd>H</kbd></button>` : ""}<button class="btn" data-s="skip">⏭ Skip question <kbd>→</kbd></button>`;
+      else if (phase === "answered") C.innerHTML = `<button class="btn primary big" data-s="next">Next question ➜ <kbd>Space</kbd></button>`;
+      else C.innerHTML = "";
+      $$("[data-s]", C).forEach(b => b.onclick = () => act(b.dataset.s));
+    };
+    const bar = () => {
+      const b = $("#tsTimer"); if (!b) return;
+      b.style.visibility = phase === "ask" ? "visible" : "hidden";
+      b.querySelector("i").style.width = clamp(remain / STREAK_Q_SECS, 0, 1) * 100 + "%"; b.classList.toggle("low", remain <= 5);
+      $("#tsSecs").textContent = phase === "ask" ? Math.ceil(remain) + "s" : phase === "answered" ? `Next in ${Math.max(0, Math.ceil(nextIn))}s` : "";
+    };
+    const answer = (i) => {
+      if (phase !== "ask" || removed.includes(i)) return;
+      phase = "answered"; asked++;
+      const ok = i === correct;
+      $$(".tsOpt").forEach((b, j) => { b.classList.toggle("right", j === correct); b.classList.toggle("wrong", j === i && !ok); b.classList.toggle("dim", j !== correct && j !== i); });
+      let gain = 0, msg;
+      if (ok) {
+        right++; chain++; best = Math.max(best, chain); gain = 1;
+        if (chain % STREAK_BOOST_EVERY === 0 && step + 1 < goal) { gain = 2; App.toast(`🔥 ${chain} in a row! Streak boost: +2 steps`); }
+        const from = step; step = Math.min(goal, step + gain);
+        const st = streakStations(p, goal)[step - 1];
+        msg = step >= goal ? "We did it!!" : `${st.l} ✓`;
+        Sound.good(); scene("cheer", msg, step - 1);
+        if (gain > 1) $$(".tsNode")[from] && $$(".tsNode")[from].classList.add("pop");
+      } else {
+        chain = 0; Sound.bad();
+        scene("sad", i < 0 ? "Too slow!" : rand(["Argh, so close!", "Noooo!", "We'll get the next one!", "Oh well…"]));
+      }
+      App.result(ok, 1);
+      $("#tsFact").innerHTML = `<div class="msg ${ok ? "good" : "bad"}">${ok ? (gain > 1 ? "✅ Correct! 🔥 Streak boost!" : "✅ Correct!") : i < 0 ? "⏰ Time's up!" : "❌ Not quite."}</div><div class="tsFactText">💡 ${esc(q.f)}</div>`;
+      if (step >= goal) { phase = "won"; controls(); bar(); setTimeout(() => { if (App.game === this_) App.streakEnd(true); }, 2400); return; }
+      nextIn = 5; controls(); bar();
+      setTimeout(() => { if (phase === "answered" && $("#tsMii")) scene("idle", null); }, 1800);
+    };
+    const fifty = () => {
+      if (phase !== "ask" || !lifeline) return;
+      lifeline = false; removed = shuffle([0, 1, 2, 3].filter(j => j !== correct)).slice(0, 2);
+      removed.forEach(j => $$(".tsOpt")[j].classList.add("gone")); Sound.whoosh(); App.toast("🎲 50:50: two wrong answers gone"); controls();
+    };
+    const act = (a) => {
+      if (a === "5050") fifty();
+      else if (a === "skip" && phase === "ask") App.nextRound(true);
+      else if (a === "next" && phase === "answered") App.nextRound();
+    };
+    const this_ = {
+      mount(stage) {
+        const s = App.session; p = s.streakCfg.person; goal = s.streakCfg.goal;
+        stage.innerHTML = `<div class="tsWrap">
+          <div class="tsQ"><div class="tsCat" id="tsCat"></div><div class="tsQText" id="tsQText"></div>
+            <div class="tsOpts" id="tsOpts"></div>
+            <div class="tsTimeRow"><div class="roundbar" id="tsTimer" style="width:100%"><i></i></div><b id="tsSecs"></b></div>
+            <div id="tsFact" class="tsFact"></div></div>
+          <div class="tsScene" style="background:linear-gradient(160deg,${p.scene},${p.sceneTo})">
+            <div class="tsTitle">Help ${esc(p.name)} ${esc(p.goal)} ${p.finish}</div>
+            <div class="tsHead"><div class="tsMii" id="tsMii"></div><div class="tsBubble" id="tsBubble"></div></div>
+            <div id="tsTrackWrap"></div><div class="tsMeter" id="tsMeter"></div></div></div>`;
+        scene("idle", rand(["Let's go team!", "You've got this!", "No pressure… 😅", "Help me out here!"]));
+      },
+      round(skipped) {
+        const pool = S.xmas ? TRIVIA.concat(XMAS_TRIVIA) : TRIVIA;
+        q = App.deck("trivia", pool, x => x.q).next();
+        const order = shuffle([0, 1, 2, 3]); opts = order.map(i => q.a[i]); correct = order.indexOf(0);
+        phase = "ask"; remain = STREAK_Q_SECS; removed = []; lastTick = 99; qNo++;
+        $("#tsCat").textContent = `${q.c} · Question ${qNo}`;
+        $("#tsQText").textContent = q.q;
+        $("#tsOpts").innerHTML = opts.map((t, i) => `<button class="tsOpt" data-i="${i}"><span class="k">${i + 1}</span><span>${esc(t)}</span></button>`).join("");
+        $$(".tsOpt").forEach(b => b.onclick = () => answer(+b.dataset.i));
+        $("#tsFact").innerHTML = "";
+        const qt = $("#tsQText"); qt.style.animation = "none"; void qt.offsetWidth; qt.style.animation = "";
+        if (skipped) scene("think", "Skip it!");
+        else if ($("#tsMii")) scene("think", null);
+        Host.set({ game: "Team Streak", answer: `${correct + 1}. ${q.a[0]}`, detail: q.q });
+        bar(); controls();
+      },
+      frame(dt) {
+        if (phase === "ask") {
+          remain -= dt / 1000; const s = Math.ceil(remain);
+          if (s <= 5 && s > 0 && s < lastTick) { lastTick = s; Sound.tick(); }
+          if (remain <= 0) { remain = 0; answer(-1); }
+          bar();
+        } else if (phase === "answered") {
+          nextIn -= dt / 1000; bar();
+          if (nextIn <= 0) App.nextRound();
+        }
+      },
+      onSpace() { act("next"); },
+      onSkip() { act("skip"); },
+      onHint() { fifty(); },
+      onKey(k) { if (/^[1-4]$/.test(k) && phase === "ask") { answer(+k - 1); return true; } return false; },
+      pickingNumbers: () => phase === "ask",
+      stats: () => ({ step, goal, asked, right, best, person: p }),
+      destroy() { phase = "done"; },
+    };
+    return this_;
+  },
+};
+
 const GAME_ORDER = ["zoom", "decoder", "hl", "odd", "draw", "celeb"];
 
 /* =====================================================================
@@ -2368,7 +2917,7 @@ const App = {
       rows = [...this.gameDef.keys, ["→", "Skip"], ["P", "Pause"]];
       if (this.session && this.session.teams) rows.push(["1–" + this.session.teams.length, this.gameDef.id === "odd" ? "Pick / points" : "Points"]);
       rows.push(["A", "Answers"], ["Esc", "Menu"], ["K", "Keys"]);
-    } else if (this.screen === "home") rows = [["1–6", "Choose game"], ["S", "Surprise me"], ["X", "Mix mode"], ["C", "Christmas"], ["A", "Answers"], ["F", "Fullscreen"], ["M", "Mute"], ["K", "Hide keys"]];
+    } else if (this.screen === "home") rows = [["1–6", "Choose game"], ["S", "Surprise me"], ["X", "Mix mode"], ["C", "Christmas"], ["T", "Team Streak"], ["A", "Answers"], ["F", "Fullscreen"], ["M", "Mute"], ["K", "Hide keys"]];
     else if (this.screen === "rules") rows = [["Space", "Start"], ["Esc", "Menu"], ["F", "Fullscreen"], ["M", "Mute"], ["K", "Hide keys"]];
     else if (this.screen === "wrap") rows = [["Space", "Play again"], ["Esc", "Menu"]];
     else rows = [["Esc", "Menu"]];
@@ -2388,15 +2937,21 @@ const App = {
     Host.set({ game: "", answer: "Pick a game. Each answer will appear here." });
     const cards = GAME_ORDER.map((id, i) => { const g = GAME_DEFS[id];
       return `<div class="card" data-g="${id}" tabindex="0"><div class="band" style="background:${g.color}"></div><div class="ic emoji">${g.icon}</div><h3>${g.name}</h3><p>${g.desc}</p><kbd>${i + 1}</kbd></div>`; }).join("");
+    const heads = TEAM.map(t => `<div class="tsHeadMini" title="${esc(t.name)}">${drawMii(t.look, "idle", S.xmas)}<small>${esc(t.name)}</small></div>`).join("");
     this.setScreen("home", `<div class="screen">
       <h1 class="title"><span class="emoji">${S.xmas ? "🎄" : "🎉"}</span> <span class="t1">Team</span> <span class="t2">Connect</span> Games</h1>
-      <div class="subtitle">${S.xmas ? "🎅 Christmas Edition: festive quick-fire games to kick off the meeting!" : "Quick-fire games to kick off the meeting. Pick one and go!"}</div>
+      <div class="subtitle">${S.xmas ? "🎅 Christmas Edition: festive games to kick off the meeting!" : "Quick games to kick off the meeting. Pick one and go!"}</div>
+      <div class="sectionhead"><h2>⚡ Mini games</h2><div class="minibtns">
+        <button class="btn pink" data-h="surprise"><span class="emoji">🎲</span> Surprise me <kbd>S</kbd></button>
+        <button class="btn teal" data-h="mix"><span class="emoji">🔀</span> Mix it up <kbd>X</kbd></button>
+        <button class="btn ${S.xmas ? "on" : ""}" data-h="xmas"><span class="emoji">🎄</span> Christmas ${S.xmas ? "on" : "off"} <kbd>C</kbd></button></div></div>
       <div class="cards">${cards}</div>
-      <div class="homebtns">
-        <button class="btn pink big" data-h="surprise"><span class="emoji">🎲</span> Surprise me <kbd>S</kbd></button>
-        <button class="btn teal big" data-h="mix"><span class="emoji">🔀</span> Mix it up <kbd>X</kbd></button>
-        <button class="btn big ${S.xmas ? "on" : ""}" data-h="xmas"><span class="emoji">🎄</span> Christmas ${S.xmas ? "on" : "off"} <kbd>C</kbd></button>
+      <div class="streakbanner">
+        <div class="sbText"><h2>🏆 Team Streak</h2><p>Trivia as a team. Help a teammate reach their goal!</p></div>
+        <div class="sbHeads">${heads}</div>
+        <div class="sbBtns"><button class="btn primary big" data-ts="3">⏱️ 3 min <kbd>T</kbd></button><button class="btn sun big" data-ts="5">⏱️ 5 min</button></div>
       </div></div>`);
+    $$("[data-ts]").forEach(b => b.onclick = () => this.streakSetup(+b.dataset.ts));
     $$(".card").forEach(c => c.onclick = () => this.setup({ mode: "single", game: c.dataset.g }));
     $$("[data-h]").forEach(b => b.onclick = () => b.dataset.h === "surprise" ? this.surprise() : b.dataset.h === "xmas" ? this.toggleXmas() : this.setup({ mode: "mix" }));
   },
@@ -2492,6 +3047,51 @@ const App = {
     });
     draw();
   },
+  streakSetup(mins) {
+    const st = { mins: mins || S.streakMins || 3, who: "" };
+    const w = this.openModal("", (k) => { if (k === "escape") { this.closeModal(); return true; } if (k === "enter") { go(); return true; } return false; });
+    const go = () => { S.streakMins = st.mins; saveSettings(); this.closeModal(); this.startStreak(st.mins, st.who); };
+    const draw = () => {
+      w.querySelector(".modal").innerHTML = `<h2>🏆 Team Streak</h2>
+        <div class="lbl">How long?</div><div class="row">${[3, 5].map(m => `<button class="chip ${st.mins === m ? "on" : ""}" data-m="${m}">⏱️ ${m} minutes · ${STREAK_GOAL[m]} to win</button>`).join("")}</div>
+        <div class="lbl">Who are we helping?</div>
+        <div class="tsPick"><button class="tsPickOne ${st.who === "" ? "on" : ""}" data-w=""><div class="tsPickIc emoji">🎲</div><small>Random</small></button>
+          ${TEAM.map(t => `<button class="tsPickOne ${st.who === t.id ? "on" : ""}" data-w="${t.id}">${drawMii(t.look, "idle", S.xmas)}<small>${esc(t.name)}</small></button>`).join("")}</div>
+        <div class="note" style="margin-top:.6rem">${st.who ? `Help ${esc(TEAM.find(t => t.id === st.who).name)} ${esc(TEAM.find(t => t.id === st.who).goal)}.` : "A random teammate (not the same as last time)."} Each question has ${STREAK_Q_SECS} seconds.</div>
+        <div class="foot"><button class="btn" data-x="cancel">Cancel <kbd>Esc</kbd></button><button class="btn primary big" data-x="go">Let's play ▶ <kbd>Enter</kbd></button></div>`;
+      const m = w.querySelector(".modal");
+      $$("[data-m]", m).forEach(b => b.onclick = () => { st.mins = +b.dataset.m; draw(); });
+      $$("[data-w]", m).forEach(b => b.onclick = () => { st.who = b.dataset.w; draw(); });
+      $("[data-x=cancel]", m).onclick = () => this.closeModal(); $("[data-x=go]", m).onclick = go;
+    };
+    draw();
+  },
+  startStreak(mins, who) {
+    const person = pickTeammate(who);
+    this.startSession({ games: ["streak"], total: mins * 60, teams: null, streak: { person, goal: STREAK_GOAL[mins] || 6, mins, who } });
+  },
+  streakEnd(win) {
+    const s = this.session; if (!s || this.screen === "wrap") return;
+    const st = this.game && this.game.stats ? this.game.stats() : { step: 0, goal: s.streakCfg.goal, asked: s.rounds, right: s.correct, best: s.best, person: s.streakCfg.person };
+    s.running = false; this._wrapAt = performance.now();
+    try { this.game.destroy(); } catch (e) {} this.game = null;
+    const p = st.person, used = Math.max(0, s.cfg.total - this.remaining());
+    const tt = $("#toast"); if (tt) tt.style.opacity = 0;
+    if (win) Sound.good(); else Sound.chime();
+    const reached = st.step ? streakStations(p, st.goal)[st.step - 1].l : "the starting line";
+    this.setScreen("wrap", `<div class="screen"><div class="tsEnd">
+      <div class="tsEndMii">${drawMii(p.look, win ? "cheer" : "sad", S.xmas)}</div>
+      <div class="tsEndText"><div class="tsKicker">🏆 Team Streak</div>
+        <h1>${win ? esc(p.win) : `So close! ${esc(p.name)} made it to ${esc(reached)}.`}</h1>
+        <div class="tsIntroTrack" style="background:linear-gradient(140deg,${p.scene},${p.sceneTo})">${streakTrack(p, st.goal, st.step, -1)}</div>
+        <div class="stats"><div class="stat"><b>${st.right} / ${st.asked}</b>answered correctly</div><div class="stat"><b>🔥 ${st.best}</b>best streak</div><div class="stat"><b>⏱️ ${fmtTime(used)}</b>${win ? "to win" : "played"}</div></div>
+        <div class="homebtns"><button class="btn primary big" id="again">🔁 Play again <kbd>Space</kbd></button><button class="btn big" id="tohome">🏠 Home <kbd>Esc</kbd></button></div></div></div></div>`);
+    $("#again").onclick = () => this.again(); $("#tohome").onclick = () => this.home();
+    if (win) for (let i = 0; i < 45; i++) { const c = document.createElement("div"); c.className = "confetti emoji";
+      c.textContent = rand([p.finish, "🎉", "⭐", "✨", "🎊", ...p.stations.slice(0, 4).map(x => x.e)]); c.style.left = Math.random() * 100 + "vw";
+      c.style.animationDuration = 2.5 + Math.random() * 2.5 + "s"; c.style.animationDelay = Math.random() * .8 + "s";
+      document.body.appendChild(c); setTimeout(() => c.remove(), 6000); }
+  },
   isChallenge(st) { return st.mode === "single" && st.game === "celeb" && st.challenge > 0; },
   totalSecs(st) { if (this.isChallenge(st)) return 0; return st.minutes === 0 ? 0 : st.minutes === -1 ? Math.round(clamp(st.custom || 1, .5, 60) * 60) : st.minutes * 60; },
 
@@ -2549,11 +3149,11 @@ const App = {
   storageOK() { try { localStorage.setItem("tcg._t", "1"); localStorage.removeItem("tcg._t"); return true; } catch (e) { return false; } },
 
   /* ---------- session ---------- */
-  startSession({ games, total, teams, roundLimit = 0 }) {
+  startSession({ games, total, teams, roundLimit = 0, streak = null }) {
     const n = games.length, untimed = !total;
     const base = Math.floor(total / n), segs = games.map((_, i) => untimed ? 0 : base + (i < total - base * n ? 1 : 0));
     this.session = { games, segs, segIdx: 0, untimed, timeUp: false, segUp: false, running: false, rounds: 0, correct: 0,
-      streak: 0, best: 0, teams, pending: 0, decks: {}, lastTick: 99, roundLimit, cfg: { games: games.slice(), total, roundLimit, teams: teams ? teams.map(t => t.name) : null } };
+      streak: 0, best: 0, teams, pending: 0, decks: {}, lastTick: 99, roundLimit, streakCfg: streak, cfg: { games: games.slice(), total, roundLimit, teams: teams ? teams.map(t => t.name) : null, streak } };
     this.rules(games[0]);
   },
   deck(gid, items, keyFn) { const d = this.session.decks; return d[gid] || (d[gid] = new Deck(gid, items, keyFn)); },
@@ -2561,6 +3161,7 @@ const App = {
   rules(gid) {
     const g = GAME_DEFS[gid], s = this.session;
     this.gameDef = g;
+    if (g.intro) { this.setScreen("rules", `<div class="screen">${g.intro(s)}</div>`); $("#startbtn").onclick = () => this.beginGame(gid); return; }
     const info = [s.untimed ? (s.roundLimit ? `🕵️ ${s.roundLimit} faces · ⏱️ stopwatch` : "∞ No timer") : `⏱️ ${fmtTime(this.remaining())}${s.games.length > 1 ? ` · ${s.games.length} games` : ""}`,
       s.teams ? `🏆 ${s.teams.map(t => esc(t.name)).join(" vs ")}` : "🔥 Group mode"].join(" &nbsp;·&nbsp; ");
     this.setScreen("rules", `<div class="screen"><div class="splash">
@@ -2585,6 +3186,7 @@ const App = {
       <div id="stage"></div><div id="controls"></div><div id="scoreboard"></div>`);
     $$("[data-t]").forEach(b => b.onclick = () => { const t = b.dataset.t; if (t === "pause") this.togglePause(); else this.adjust(t === "plus" ? 30 : -30); });
     this.stageEl = $("#stage"); this.controlsEl = $("#controls");
+    $("#app").classList.toggle("streakmode", gid === "streak");
     if (this.game) { try { this.game.destroy(); } catch (e) {} }
     this.game = g.create(); this.game.mount(this.stageEl, this.controlsEl);
     s.running = true; s.lastTick = 99;
@@ -2701,6 +3303,7 @@ const App = {
 
   /* ---------- wrap-up ---------- */
   wrap() {
+    if (this.session && this.session.streakCfg) { this.streakEnd(false); return; }
     const s = this.session; s.running = false; this._wrapAt = performance.now();
     try { this.game.destroy(); } catch (e) {} this.game = null;
     const tt = $("#toast"); if (tt) tt.style.opacity = 0;
@@ -2730,6 +3333,7 @@ const App = {
   },
   again() {
     const c = this.session.cfg;
+    if (c.streak) { this.startStreak(c.streak.mins, c.streak.who); return; }
     this.startSession({ games: c.games.slice(), total: c.total, roundLimit: c.roundLimit || 0, teams: c.teams ? c.teams.map(n => ({ name: n, score: 0 })) : null });
   },
 
@@ -2750,6 +3354,7 @@ const App = {
       if (k === "s" || k === " ") { this.surprise(); return handled(); }
       if (k === "x") { this.setup({ mode: "mix" }); return handled(); }
       if (k === "c") { this.toggleXmas(); return handled(); }
+      if (k === "t") { this.streakSetup(3); return handled(); }
       return;
     }
     if (k === "escape") { this.home(); return handled(); }
