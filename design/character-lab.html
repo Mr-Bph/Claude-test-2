@@ -28,6 +28,13 @@
   button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
   .lbl{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
   ul{margin:4px 0 0;padding-left:18px;color:var(--muted);font-size:14px;line-height:1.5}
+  .castrow{display:grid;grid-template-columns:repeat(7,1fr);gap:12px;padding:10px 32px 18px}
+  .castrow .card{padding:10px 6px 12px}
+  .castrow .stage{height:230px}
+  .castrow svg{height:222px}
+  .castrow h2{font-size:17px}
+  .castrow p{font-size:12.5px;min-height:0}
+  @media (max-width:1100px){.castrow{grid-template-columns:repeat(4,1fr)}}
   @media (max-width:900px){.row{grid-template-columns:1fr}.hero{grid-template-columns:1fr}}
 </style>
 </head>
@@ -37,12 +44,15 @@
   <p>One character (Blake) drawn by the same modular rig in three finishes. Same parts, same proportions: only the shading changes. The hero below is live: it breathes, blinks and tilts on its own; try the expressions and the jump.</p>
 </header>
 <div class="row" id="sheet"></div>
+<section class="cast"><div class="lbl" style="padding:0 32px">The cast · finish C</div><div class="castrow" id="cast"></div></section>
 <section class="hero">
   <div class="stage" id="heroStage"></div>
   <div class="panel">
     <div class="lbl">Hero character</div>
     <h2>Blake</h2>
-    <p>Traits pushed for likeness: <b>ginger hair and full beard</b>, <b>dark rectangular glasses</b> and his <b>headset</b>. Everything else stays simple on purpose.</p>
+    <p>Pick anyone from the cast. Each person is one config object on the shared rig; likeness comes from two or three pushed traits.</p>
+    <div class="lbl">Character</div>
+    <div class="btns" id="whoBtns"></div>
     <div class="lbl">Finish</div>
     <div class="btns" id="styleBtns"></div>
     <div class="lbl">Expression</div>
@@ -59,16 +69,33 @@
    CHARACTERS (config): one object per person. New people = new config.
    ===================================================================== */
 const PEOPLE = {
-  blake: {
-    name: "Blake",
-    skin: "#f2c3a0",
-    hair: { front: "swept", back: null, color: "#b65b30" },
-    brows: { shape: "thick", color: "#a4502a" },
-    beard: { style: "full", color: "#b65b30" },
+  blake: { name: "Blake", skin: "#f2c3a0",
+    hair: { front: "swept", color: "#b65b30" }, brows: { color: "#a4502a", weight: 1 },
+    beard: { style: "full", color: "#b65b30" }, glasses: { style: "rect", color: "#1d1b22" },
+    outfit: { top: "#232227", style: "tee", pants: "#3c4b66", shoes: "#2b2a30" }, accessories: ["headset"] },
+  michelle: { name: "Michelle", skin: "#f0c1a1",
+    hair: { front: "curly", back: "curlyLong", color: "#5c3a27" }, brows: { color: "#4a2e20", weight: .85 },
     glasses: { style: "rect", color: "#1d1b22" },
-    outfit: { top: "#232227", pants: "#3c4b66", shoes: "#2b2a30" },
-    accessories: ["headset"],
-  },
+    outfit: { top: "#26252b", style: "tee", pants: "#2e3442", shoes: "#3a3540" }, accessories: [] },
+  nino: { name: "Nino", skin: "#e2b28c",
+    hair: { front: "crop", color: "#231915" }, brows: { color: "#231915", weight: 1.05 },
+    outfit: { top: "#2c2c31", style: "tee", pants: "#3b4a63", shoes: "#26252b" }, accessories: [] },
+  sunila: { name: "Sunila", skin: "#c48a63",
+    hair: { front: "bun", back: "bun", color: "#1d1411" }, brows: { color: "#1d1411", weight: .8, arch: true },
+    glasses: { style: "round", color: "#c3aed8" },
+    outfit: { top: "#f6f3ee", style: "trim", trim: "#17151a", pants: "#2b2a30", shoes: "#17151a" }, accessories: [] },
+  karl: { name: "Karl", skin: "#eebf9b",
+    hair: { front: "quiff", color: "#3b2a20" }, brows: { color: "#33241b", weight: .95 },
+    beard: { style: "stubbleMo", color: "#3b2a20" }, glasses: { style: "thin", color: "#55535b" },
+    outfit: { top: "#d8b98d", style: "jumper", pants: "#3c4b66", shoes: "#4a3a2c" }, accessories: [] },
+  stirling: { name: "Stirling", skin: "#f1c6a7",
+    hair: { front: "bald", color: "#8f8f8f" }, brows: { color: "#7d7670", weight: .95 },
+    beard: { style: "long", color: "#9b9a98" },
+    outfit: { top: "#1f1f23", style: "tee", pants: "#2c2f38", shoes: "#1f1f23" }, accessories: ["headphones"] },
+  adam: { name: "Adam", skin: "#ebbc96",
+    hair: { front: "capBack", color: "#2a1f18", cap: "#707074" }, brows: { color: "#2a1f18", weight: 1 },
+    beard: { style: "mo", color: "#2a1f18" },
+    outfit: { top: "#1f1f23", style: "tee", pants: "#3b4a63", shoes: "#e9e6e1" }, accessories: [] },
 };
 
 /* =====================================================================
@@ -79,11 +106,74 @@ const toHex = c => "#" + c.map(v => Math.max(0, Math.min(255, Math.round(v))).to
 const mix = (a, b, t) => toHex(hex(a).map((v, i) => v + (hex(b)[i] - v) * t));
 const light = (c, t) => mix(c, "#ffffff", t), dark = (c, t) => mix(c, "#1a1020", t);
 
+/* Parts library: each returns SVG for one layer. X = drawing context (fill, outline, finish). */
+const PARTS = {
+  hairBack: {
+    curlyLong: (P, X) => { const c = P.hair.color; let s = `<path d="M40 122 Q24 40 120 28 Q216 40 200 122 Q214 192 190 238 L50 238 Q26 192 40 122 Z" fill="${X.fill("hairB", dark(c, .08), 50, 20)}" ${X.OUT}/>`;
+      [[38,130],[32,160],[36,192],[46,222],[202,130],[208,160],[204,192],[194,222],[70,236],[100,240],[140,240],[170,236]].forEach(([x, y], i) => s += `<circle cx="${x}" cy="${y}" r="${15 + (i % 3) * 2}" fill="${X.fill("hc" + i, dark(c, .05), 40, 30)}" ${X.OUT}/>`);
+      return s; },
+    bun: (P, X) => `<circle cx="120" cy="30" r="24" fill="${X.fill("bun", P.hair.color, 40, 30)}" ${X.OUT}/><path d="M100 40 Q120 30 140 40" stroke="${light(P.hair.color, .18)}" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+  },
+  hairFront: {
+    swept: (P, X) => { const c = P.hair.color; return `<path d="M53 116 Q44 54 98 38 Q140 26 172 46 Q194 64 187 116 Q184 92 168 80 Q150 70 132 72 Q130 64 118 64 Q96 64 80 74 Q62 86 53 116 Z" fill="${X.fill("hair", c, 40, 18)}" ${X.OUT}/>
+      <path d="M82 54 Q110 18 152 30 Q174 38 182 60 Q152 42 122 46 Q98 48 82 54 Z" fill="${X.fill("tuft", light(c, .06), 40, 20)}" ${X.OUT}/>${X.sheen("M96 44 Q118 32 146 38")}`; },
+    crop: (P, X) => { const c = P.hair.color; return `<path d="M54 112 Q48 46 120 38 Q192 46 186 112 Q182 82 166 72 Q146 62 120 64 Q94 62 74 72 Q58 82 54 112 Z" fill="${X.fill("hair", c, 40, 18)}" ${X.OUT}/>
+      <path d="M76 70 Q120 54 164 70" stroke="${light(c, .14)}" stroke-width="2.5" fill="none" opacity=".6"/>${X.sheen("M92 48 Q120 40 150 46")}`; },
+    quiff: (P, X) => { const c = P.hair.color; return `<path d="M53 114 Q46 46 110 34 Q170 30 186 72 Q190 92 187 114 Q182 86 164 76 Q140 68 116 70 Q92 68 76 78 Q60 90 53 114 Z" fill="${X.fill("hair", c, 40, 18)}" ${X.OUT}/>
+      <path d="M66 60 Q96 16 152 26 Q180 34 186 62 Q152 40 118 44 Q88 46 66 60 Z" fill="${X.fill("tuft", light(c, .08), 40, 20)}" ${X.OUT}/>${X.sheen("M92 34 Q124 22 160 34")}`; },
+    curly: (P, X) => { const c = P.hair.color; let s = `<path d="M48 122 Q42 48 120 36 Q198 48 192 122 Q184 84 160 72 Q140 62 120 68 Q100 62 80 72 Q56 84 48 122 Z" fill="${X.fill("hair", c, 40, 18)}" ${X.OUT}/>`;
+      [[56,92],[66,68],[86,52],[108,44],[132,44],[154,52],[174,68],[184,92]].forEach(([x, y], i) => s += `<circle cx="${x}" cy="${y}" r="${12 + (i % 2) * 2}" fill="${X.fill("cf" + i, light(c, .04), 38, 30)}" ${X.OUT}/>`);
+      return s + X.sheen("M96 44 Q118 38 142 44"); },
+    bun: (P, X) => { const c = P.hair.color; return `<path d="M54 110 Q50 46 120 42 Q190 46 186 110 Q180 76 150 66 Q120 60 90 66 Q60 76 54 110 Z" fill="${X.fill("hair", c, 40, 18)}" ${X.OUT}/>
+      <path d="M120 44 L118 64" stroke="${light(c, .2)}" stroke-width="2.5"/>${X.sheen("M84 54 Q100 46 114 46")}${X.sheen("M126 46 Q142 46 156 54")}`; },
+    bald: (P, X) => X.toy ? `<ellipse cx="104" cy="58" rx="26" ry="11" fill="#fff" opacity=".35" filter="url(#${X.gid("blur")})" transform="rotate(-14 104 58)"/>` : `<path d="M84 60 Q104 48 128 52" stroke="#fff" stroke-opacity=".5" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+    capBack: (P, X) => { const c = P.hair.cap, h = P.hair.color; return `<path d="M54 112 L54 92 L66 90 L66 112 Z M186 112 L186 92 L174 90 L174 112 Z" fill="${h}"/>
+      <path d="M50 98 Q46 30 120 28 Q194 30 190 98 Q160 86 120 86 Q80 86 50 98 Z" fill="${X.fill("cap", c, 38, 22)}" ${X.OUT}/>
+      <path d="M50 94 Q120 76 190 94 L190 102 Q120 86 50 102 Z" fill="${dark(c, .25)}"/>
+      <path d="M102 96 Q120 70 138 96 Z" fill="${h}"/><path d="M104 92 L136 92" stroke="${dark(c, .4)}" stroke-width="3"/>
+      <circle cx="120" cy="30" r="5" fill="${dark(c, .2)}"/><path d="M120 34 L120 86 M86 40 L96 88 M154 40 L144 88" stroke="${dark(c, .18)}" stroke-width="1.6" opacity=".7"/>${X.sheen("M80 44 Q100 36 118 36")}`; },
+  },
+  beard: {
+    full: (P, X) => { const c = P.beard.color; return `<path d="M55 114 Q55 170 98 184 Q120 191 142 184 Q185 170 185 114 Q181 144 165 156 Q150 166 134 160 Q120 156 106 160 Q90 166 75 156 Q59 144 55 114 Z" fill="${X.fill("beard", c, 50, 30)}" ${X.OUT}/>
+      <path d="M58 110 L66 110 L68 132 L60 128 Z M182 110 L174 110 L172 132 L180 128 Z" fill="${c}"/>
+      <path d="M96 148 Q120 135 144 148 Q133 154 120 150 Q107 154 96 148 Z" fill="${X.fill("mo", dark(c, .08))}" ${X.OUT}/>`; },
+    long: (P, X) => { const c = P.beard.color; return `<path d="M60 124 Q64 160 86 172 Q92 226 120 262 Q148 226 154 172 Q176 160 180 124 Q168 152 140 158 Q120 162 100 158 Q72 152 60 124 Z" fill="${X.fill("beard", c, 45, 25)}" ${X.OUT}/>
+      <path d="M106 178 Q112 222 120 250 M134 178 Q128 222 120 250 M120 170 L120 244" stroke="${dark(c, .25)}" stroke-width="2.6" fill="none" opacity=".75"/>
+      <path d="M94 148 Q120 133 146 148 Q134 156 120 151 Q106 156 94 148 Z" fill="${X.fill("mo", dark(c, .3))}" ${X.OUT}/>`; },
+    stubbleMo: (P, X) => { const c = P.beard.color; return `<path d="M55 114 Q55 170 98 184 Q120 191 142 184 Q185 170 185 114 Q181 144 165 156 Q150 166 134 160 Q120 156 106 160 Q90 166 75 156 Q59 144 55 114 Z" fill="${c}" opacity=".32"/>
+      <path d="M110 166 Q120 172 130 166 L128 176 Q120 179 112 176 Z" fill="${c}" opacity=".7"/>
+      <path d="M96 148 Q120 136 144 148 Q133 153 120 150 Q107 153 96 148 Z" fill="${X.fill("mo", c)}" ${X.OUT}/>`; },
+    mo: (P, X) => { const c = P.beard.color; return `<path d="M55 114 Q55 170 98 184 Q120 191 142 184 Q185 170 185 114 Q181 144 165 156 Q150 166 134 160 Q120 156 106 160 Q90 166 75 156 Q59 144 55 114 Z" fill="${c}" opacity=".14"/>
+      <path d="M94 149 Q120 134 146 149 Q138 156 128 152 Q120 150 112 152 Q102 156 94 149 Z" fill="${X.fill("mo", c)}" ${X.OUT}/>`; },
+  },
+  glasses: {
+    rect: (P, X) => { const g = P.glasses.color; return `<rect x="83" y="106" width="32" height="27" rx="9" fill="rgba(210,230,255,.18)" stroke="${g}" stroke-width="4.5"/><rect x="125" y="106" width="32" height="27" rx="9" fill="rgba(210,230,255,.18)" stroke="${g}" stroke-width="4.5"/>
+      <path d="M115 116 Q120 112 125 116" fill="none" stroke="${g}" stroke-width="4"/><path d="M83 114 L60 110 M157 114 L180 110" stroke="${g}" stroke-width="4" stroke-linecap="round"/>${X.glint()}`; },
+    round: (P, X) => { const g = P.glasses.color; return `<circle cx="100" cy="121" r="16.5" fill="rgba(230,220,255,.16)" stroke="${g}" stroke-width="3.6"/><circle cx="140" cy="121" r="16.5" fill="rgba(230,220,255,.16)" stroke="${g}" stroke-width="3.6"/>
+      <path d="M116 118 Q120 114 124 118" fill="none" stroke="${g}" stroke-width="3.2"/><path d="M83.5 118 L60 112 M156.5 118 L180 112" stroke="${g}" stroke-width="3.2" stroke-linecap="round"/>${X.glint()}`; },
+    thin: (P, X) => { const g = P.glasses.color; return `<rect x="84" y="108" width="31" height="24" rx="8" fill="rgba(210,230,255,.12)" stroke="${g}" stroke-width="2.8"/><rect x="125" y="108" width="31" height="24" rx="8" fill="rgba(210,230,255,.12)" stroke="${g}" stroke-width="2.8"/>
+      <path d="M115 117 Q120 114 125 117 M84 115 L60 111 M156 115 L180 111" fill="none" stroke="${g}" stroke-width="2.6" stroke-linecap="round"/>${X.glint()}`; },
+  },
+  accessory: {
+    headset: (P, X) => `<g class="ch-headset" data-pivot="120,30"><path d="M48 124 Q42 16 120 14 Q198 16 192 124" stroke="#2a2830" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <rect x="36" y="104" width="22" height="38" rx="10" fill="${X.fill("cupL", "#2c2a33")}" ${X.OUT}/><rect x="182" y="104" width="22" height="38" rx="10" fill="${X.fill("cupR", "#2c2a33")}" ${X.OUT}/>
+      <path d="M48 140 Q54 172 92 170" stroke="#2c2a33" stroke-width="4.5" fill="none" stroke-linecap="round"/><rect x="88" y="164" width="14" height="10" rx="5" fill="#2c2a33"/></g>`,
+    headphones: (P, X) => `<g class="ch-headset" data-pivot="120,30"><path d="M44 118 Q38 10 120 8 Q202 10 196 118" stroke="#1e1d22" stroke-width="13" fill="none" stroke-linecap="round"/>
+      <ellipse cx="44" cy="124" rx="17" ry="26" fill="${X.fill("cupL", "#26252b")}" ${X.OUT}/><ellipse cx="196" cy="124" rx="17" ry="26" fill="${X.fill("cupR", "#26252b")}" ${X.OUT}/>
+      <ellipse cx="44" cy="124" rx="8" ry="15" fill="#3b3a42"/><ellipse cx="196" cy="124" rx="8" ry="15" fill="#3b3a42"/></g>`,
+  },
+  outfitDetail: {
+    tee: (P) => `<path d="M104 190 Q120 202 136 190" fill="none" stroke="${dark(P.outfit.top, .35)}" stroke-width="3" stroke-linecap="round"/>`,
+    trim: (P) => { const t = P.outfit.trim; return `<path d="M100 190 L120 222 L140 190" fill="none" stroke="${t}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M120 222 L120 272" stroke="${t}" stroke-width="6"/><path d="M82 262 L158 262" stroke="${t}" stroke-width="6" opacity=".9"/>`; },
+    jumper: (P) => { const c = P.outfit.top; return `<path d="M100 190 Q120 206 140 190" fill="none" stroke="${dark(c, .2)}" stroke-width="7" stroke-linecap="round"/><path d="M82 258 Q120 266 158 258" stroke="${dark(c, .15)}" stroke-width="6" fill="none"/>
+      ${[96, 108, 132, 144].map(x => `<path d="M${x} 212 L${x} 254" stroke="${dark(c, .08)}" stroke-width="2" opacity=".7"/>`).join("")}`; },
+  },
+};
+
 function makeRig(P, finish, uid) {
   const defs = [], gid = (n) => `${uid}-${n}`;
   const flat = finish === "flat", toy = finish === "toy";
   const OUT = flat ? `stroke="#3b2a34" stroke-width="3.2" stroke-linejoin="round"` : "";
-  // a shaded fill: flat = solid; soft = gentle radial; toy = stronger radial with a highlight
   const fill = (name, base, cx = 38, cy = 30) => {
     if (flat) return base;
     const hi = light(base, toy ? .32 : .16), lo = dark(base, toy ? .26 : .12);
@@ -92,74 +182,49 @@ function makeRig(P, finish, uid) {
   };
   if (!flat) defs.push(`<filter id="${gid("blur")}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${toy ? 3.2 : 4}"/></filter>`);
   const blur = flat ? "" : `filter="url(#${gid("blur")})"`;
-  const skin = P.skin, hair = P.hair.color, top = P.outfit.top;
-  const o = [];
+  const X = { fill, OUT, flat, toy, gid,
+    sheen: (d) => flat ? "" : `<path d="${d}" stroke="#fff" stroke-opacity="${toy ? .35 : .2}" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+    glint: () => flat ? "" : `<path d="M88 113 L94 109 M128 113 L134 109" stroke="#fff" stroke-opacity="${toy ? .8 : .5}" stroke-width="3" stroke-linecap="round"/>` };
+  const skin = P.skin, top = P.outfit.top, o = [];
 
-  // ground shadow
-  o.push(`<ellipse class="ch-shadow" cx="120" cy="320" rx="58" ry="8" fill="rgba(60,30,20,${flat ? .18 : .22})" ${flat ? "" : blur}/>`);
-  // legs + shoes
+  o.push(`<ellipse class="ch-shadow" cx="120" cy="320" rx="58" ry="8" fill="rgba(60,30,20,${flat ? .18 : .22})" ${blur}/>`);
+  if (P.hair.back) o.push(`<g class="ch-hairback" data-pivot="120,120">${PARTS.hairBack[P.hair.back](P, X)}</g>`);
   o.push(`<g class="ch-legs">
     <rect x="97" y="262" width="20" height="44" rx="9" fill="${fill("pantsL", P.outfit.pants, 30, 20)}" ${OUT}/>
     <rect x="123" y="262" width="20" height="44" rx="9" fill="${fill("pantsR", P.outfit.pants, 30, 20)}" ${OUT}/>
     <path d="M88 316 Q88 300 104 300 L114 300 Q121 300 121 309 L121 318 L88 318 Z" fill="${fill("shoeL", P.outfit.shoes)}" ${OUT}/>
-    <path d="M152 316 Q152 300 136 300 L126 300 Q119 300 119 309 L119 318 L152 318 Z" fill="${fill("shoeR", P.outfit.shoes)}" ${OUT}/>
-  </g>`);
-  // neck + torso
+    <path d="M152 316 Q152 300 136 300 L126 300 Q119 300 119 309 L119 318 L152 318 Z" fill="${fill("shoeR", P.outfit.shoes)}" ${OUT}/></g>`);
   o.push(`<g class="ch-torso"><rect x="108" y="172" width="24" height="26" rx="10" fill="${dark(skin, .12)}" ${OUT}/>
     <path d="M84 210 Q86 190 120 188 Q154 190 156 210 L161 262 Q161 274 120 274 Q79 274 79 262 Z" fill="${fill("top", top, 40, 18)}" ${OUT}/>
-    <path d="M104 190 Q120 202 136 190" fill="none" stroke="${dark(top, .35)}" stroke-width="3" stroke-linecap="round"/>
+    ${PARTS.outfitDetail[P.outfit.style || "tee"](P)}
     ${toy ? `<path d="M92 214 Q96 200 110 196" stroke="#fff" stroke-opacity=".22" stroke-width="5" fill="none" stroke-linecap="round"/>` : ""}
     ${flat ? "" : `<ellipse cx="120" cy="196" rx="34" ry="7" fill="rgba(30,10,20,.28)" ${blur}/>`}</g>`);
-  // arms: each its own group so it can swing from the shoulder
   const arm = (side) => {
     const s = side === "l" ? -1 : 1, sx = 120 + s * 32, ex = 120 + s * 42, hx = 120 + s * 45;
+    const sleeve = P.outfit.style === "jumper" || P.outfit.style === "trim" ? 246 : 228; // long sleeves
     return `<g class="ch-arm ch-arm-${side}" data-pivot="${sx},206">
       <path d="M${sx} 204 L${120 + s * 39} 228" stroke="${top}" stroke-width="22" stroke-linecap="round"/>
-      ${flat ? `<path d="M${sx} 204 L${120 + s * 39} 228" stroke="#3b2a34" stroke-width="26" stroke-linecap="round" opacity="0"/>` : ""}
-      <path d="M${120 + s * 39} 228 L${ex} 246" stroke="${skin}" stroke-width="15" stroke-linecap="round"/>
+      <path d="M${120 + s * 39} 228 L${ex} 246" stroke="${sleeve > 230 ? top : skin}" stroke-width="${sleeve > 230 ? 18 : 15}" stroke-linecap="round"/>
       <ellipse cx="${hx}" cy="254" rx="11.5" ry="12.5" fill="${fill("hand" + side, skin)}" ${OUT}/>
-      <ellipse cx="${hx - s * 9}" cy="249" rx="5" ry="6.5" fill="${fill("thumb" + side, skin)}" ${OUT}/>
-    </g>`;
+      <ellipse cx="${hx - s * 9}" cy="249" rx="5" ry="6.5" fill="${fill("thumb" + side, skin)}" ${OUT}/></g>`;
   };
   o.push(arm("l"), arm("r"));
 
-  // ----- head (pivots at the neck) -----
   const h = [];
   h.push(`<g class="ch-ears"><ellipse cx="55" cy="122" rx="11" ry="15" fill="${fill("earL", skin)}" ${OUT}/><ellipse cx="185" cy="122" rx="11" ry="15" fill="${fill("earR", skin)}" ${OUT}/></g>`);
   h.push(`<path class="ch-headshape" d="M120 42 C171 42 189 80 187 116 C185 154 160 184 120 184 C80 184 55 154 53 116 C51 80 69 42 120 42 Z" fill="${fill("head", skin, 36, 26)}" ${OUT}/>`);
-  if (toy) h.push(`<ellipse cx="92" cy="74" rx="22" ry="12" fill="#fff" opacity=".28" ${blur} transform="rotate(-22 92 74)"/>`);
-  h.push(`<g class="ch-blush"><ellipse cx="86" cy="140" rx="11" ry="7" fill="#ff8a7a" opacity="${flat ? .25 : .3}" ${flat ? "" : blur}/><ellipse cx="154" cy="140" rx="11" ry="7" fill="#ff8a7a" opacity="${flat ? .25 : .3}" ${flat ? "" : blur}/></g>`);
-  h.push(`<g class="ch-eyes" data-pivot="120,121"></g>`);
+  if (toy && P.hair.front !== "bald") h.push(`<ellipse cx="92" cy="80" rx="20" ry="10" fill="#fff" opacity=".22" ${blur} transform="rotate(-22 92 80)"/>`);
+  h.push(`<g class="ch-blush"><ellipse cx="86" cy="140" rx="11" ry="7" fill="#ff8a7a" opacity="${flat ? .25 : .3}" ${blur}/><ellipse cx="154" cy="140" rx="11" ry="7" fill="#ff8a7a" opacity="${flat ? .25 : .3}" ${blur}/></g>`);
+  h.push(`<g class="ch-eyes"></g>`);
   h.push(`<g class="ch-brows" transform="translate(0 -6)"></g>`);
   h.push(`<path class="ch-nose" d="M114 133 Q120 141 127 134" fill="none" stroke="${dark(skin, .3)}" stroke-width="3.2" stroke-linecap="round"/>`);
-  // beard sits under the mouth; the moustache sits on top of the beard
-  if (P.beard && P.beard.style === "full") {
-    const bc = P.beard.color;
-    h.push(`<g class="ch-beard"><path d="M55 114 Q55 170 98 184 Q120 191 142 184 Q185 170 185 114 Q181 144 165 156 Q150 166 134 160 Q120 156 106 160 Q90 166 75 156 Q59 144 55 114 Z" fill="${fill("beard", bc, 50, 30)}" ${OUT}/>
-      <path d="M58 110 L66 110 L68 132 L60 128 Z M182 110 L174 110 L172 132 L180 128 Z" fill="${bc}"/>
-      <path class="ch-moustache" d="M96 148 Q120 135 144 148 Q133 154 120 150 Q107 154 96 148 Z" fill="${fill("mo", dark(bc, .08))}" ${OUT}/></g>`);
-  }
+  if (P.beard) h.push(`<g class="ch-beard">${PARTS.beard[P.beard.style](P, X)}</g>`);
   h.push(`<g class="ch-mouth"></g>`);
-  if (P.glasses && P.glasses.style === "rect") {
-    const gc = P.glasses.color;
-    h.push(`<g class="ch-glasses"><rect x="83" y="106" width="32" height="27" rx="9" fill="rgba(210,230,255,.18)" stroke="${gc}" stroke-width="4.5"/>
-      <rect x="125" y="106" width="32" height="27" rx="9" fill="rgba(210,230,255,.18)" stroke="${gc}" stroke-width="4.5"/>
-      <path d="M115 116 Q120 112 125 116" fill="none" stroke="${gc}" stroke-width="4"/><path d="M83 114 L60 110 M157 114 L180 110" stroke="${gc}" stroke-width="4" stroke-linecap="round"/>
-      ${flat ? "" : `<path d="M88 112 L94 108 M130 112 L136 108" stroke="#fff" stroke-opacity="${toy ? .8 : .5}" stroke-width="3" stroke-linecap="round"/>`}</g>`);
-  }
-  if (P.hair.front === "swept") {
-    h.push(`<g class="ch-hair" data-pivot="120,60"><path d="M53 116 Q44 54 98 38 Q140 26 172 46 Q194 64 187 116 Q184 92 168 80 Q150 70 132 72 Q130 64 118 64 Q96 64 80 74 Q62 86 53 116 Z" fill="${fill("hair", hair, 40, 18)}" ${OUT}/>
-      <path d="M82 54 Q110 18 152 30 Q174 38 182 60 Q152 42 122 46 Q98 48 82 54 Z" fill="${fill("tuft", light(hair, .06), 40, 20)}" ${OUT}/>
-      ${flat ? "" : `<path d="M96 44 Q118 32 146 38" stroke="#fff" stroke-opacity="${toy ? .35 : .2}" stroke-width="4" fill="none" stroke-linecap="round"/>`}</g>`);
-  }
-  if (P.accessories.includes("headset")) {
-    h.push(`<g class="ch-headset" data-pivot="120,30"><path d="M48 124 Q42 16 120 14 Q198 16 192 124" stroke="${toy ? "#2c2a33" : "#26242c"}" stroke-width="10" fill="none" stroke-linecap="round"/>
-      <rect x="36" y="104" width="22" height="38" rx="10" fill="${fill("cupL", "#2c2a33")}" ${OUT}/><rect x="182" y="104" width="22" height="38" rx="10" fill="${fill("cupR", "#2c2a33")}" ${OUT}/>
-      <path d="M48 140 Q54 172 92 170" stroke="#2c2a33" stroke-width="4.5" fill="none" stroke-linecap="round"/><rect x="88" y="164" width="14" height="10" rx="5" fill="#2c2a33"/></g>`);
-  }
+  if (P.glasses) h.push(`<g class="ch-glasses">${PARTS.glasses[P.glasses.style](P, X)}</g>`);
+  h.push(`<g class="ch-hair" data-pivot="120,60">${PARTS.hairFront[P.hair.front](P, X)}</g>`);
+  P.accessories.forEach(a => h.push(PARTS.accessory[a](P, X)));
   o.push(`<g class="ch-head" data-pivot="120,180">${h.join("")}</g>`);
-
-  return `<svg viewBox="0 -6 240 334" xmlns="http://www.w3.org/2000/svg" data-finish="${finish}"><defs>${defs.join("")}</defs><g class="ch-root" data-pivot="120,320">${o.join("")}</g></svg>`;
+  return `<svg viewBox="0 -6 240 334" xmlns="http://www.w3.org/2000/svg" data-finish="${finish}" data-person="${P.name}"><defs>${defs.join("")}</defs><g class="ch-root">${o.join("")}</g></svg>`;
 }
 
 /* Expressions: eyes, brows and mouth are swapped per expression. */
@@ -171,7 +236,7 @@ const EXPRESSIONS = {
   sad:       { eyes: "open",   brows: "worried",mouth: "frown" },
 };
 function face(P, expr, finish) {
-  const E = EXPRESSIONS[expr], bc = P.brows.color, ink = "#2a1d24", flat = finish === "flat";
+  const E = EXPRESSIONS[expr], bc = P.brows.color, ink = "#2a1d24", flat = finish === "flat", bw = P.brows.weight || 1;
   const eye = (x) => ({
     open:   `<ellipse cx="${x}" cy="121" rx="7.5" ry="9.5" fill="#fff"/><ellipse cx="${x + 1}" cy="122" rx="5" ry="7" fill="${ink}"/><circle cx="${x + 2.6}" cy="118.5" r="1.9" fill="#fff"/>`,
     wide:   `<ellipse cx="${x}" cy="120" rx="8.5" ry="11" fill="#fff"/><circle cx="${x}" cy="121" r="4.6" fill="${ink}"/><circle cx="${x + 1.8}" cy="118.5" r="1.7" fill="#fff"/>`,
@@ -195,7 +260,7 @@ function face(P, expr, finish) {
   const out = flat ? `stroke="#3b2a34" stroke-width="1.5"` : "";
   return {
     eyes: eye(100) + eye(140),
-    brows: `<path d="${brow(100, -1)}" fill="${bc}" ${out}/><path d="${brow(140, 1)}" fill="${bc}" ${out}/>`,
+    brows: `<g transform="translate(100 104) scale(1 ${bw}) translate(-100 -104)"><path d="${brow(100, -1)}" fill="${bc}" ${out}/></g><g transform="translate(140 104) scale(1 ${bw}) translate(-140 -104)"><path d="${brow(140, 1)}" fill="${bc}" ${out}/></g>`,
     mouth,
   };
 }
@@ -218,9 +283,10 @@ const ease = {
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 function animator(svg, P) {
   const q = s => svg.querySelector(s), pivot = el => el.dataset.pivot;
-  const parts = { root: q(".ch-root"), head: q(".ch-head"), torso: q(".ch-torso"), eyes: q(".ch-eyes"), hair: q(".ch-hair"), set: q(".ch-headset"), armL: q(".ch-arm-l"), armR: q(".ch-arm-r") };
-  const st = { t: 0, tilt: 0, tiltTo: 0, hairRot: 0, hairVel: 0, blink: 0, jumpY: 0, sx: 1, sy: 1, arms: 0, armsTo: 0 };
-  let nextBlink = 1.5, nextTilt = 2, tweens = [];
+  const per = 2.9 + Math.random() * .7; // each character breathes at its own pace
+  const parts = { hairBack: q(".ch-hairback"), root: q(".ch-root"), head: q(".ch-head"), torso: q(".ch-torso"), eyes: q(".ch-eyes"), hair: q(".ch-hair"), set: q(".ch-headset"), armL: q(".ch-arm-l"), armR: q(".ch-arm-r") };
+  const st = { t: Math.random() * 10, tilt: 0, tiltTo: 0, hairRot: 0, hairVel: 0, blink: 0, jumpY: 0, sx: 1, sy: 1, arms: 0, armsTo: 0 };
+  let nextBlink = .5 + Math.random() * 3, nextTilt = 1 + Math.random() * 3, tweens = [];
   const tween = (key, to, dur, fn) => new Promise(res => tweens.push({ key, from: st[key], to, dur, t: 0, fn, res }));
   const T = (el, tf) => el && el.setAttribute("transform", tf);
   const rot = (el, a) => { if (!el) return; const [x, y] = pivot(el).split(","); T(el, `rotate(${a} ${x} ${y})`); };
@@ -237,13 +303,14 @@ function animator(svg, P) {
       // blinks
       if ((nextBlink -= dt) <= 0) { nextBlink = 2 + Math.random() * 3; tween("blink", 1, .07, ease.inCubic).then(() => tween("blink", 0, .1, ease.outCubic)).then(() => { if (Math.random() < .25) tween("blink", 1, .06, ease.inCubic).then(() => tween("blink", 0, .09, ease.outCubic)); }); }
     }
-    const breath = reduce ? 0 : Math.sin(st.t * 2 * Math.PI / 3.2), bob = reduce ? 0 : Math.sin(st.t * 2 * Math.PI / 3.2 - .6);
+    const breath = reduce ? 0 : Math.sin(st.t * 2 * Math.PI / per), bob = reduce ? 0 : Math.sin(st.t * 2 * Math.PI / per - .6);
     T(parts.root, `translate(0 ${st.jumpY}) translate(120 320) scale(${st.sx} ${st.sy}) translate(-120 -320)`);
     T(parts.torso, `translate(120 274) scale(${1 + breath * .006} ${1 + breath * .018}) translate(-120 -274)`);
     T(parts.head, `translate(0 ${bob * 1.6 - breath * .4}) rotate(${st.tilt} 120 180)`);
     rot(parts.hair, (st.hairRot - st.tilt) * -0.9);
+    rot(parts.hairBack, (st.hairRot - st.tilt) * -1.4 + st.tilt * .3);
     rot(parts.set, (st.hairRot - st.tilt) * -0.5);
-    const swing = Math.sin(st.t * 2 * Math.PI / 3.2 - 1.2) * (reduce ? 0 : 1.6);
+    const swing = Math.sin(st.t * 2 * Math.PI / per - 1.2) * (reduce ? 0 : 1.6);
     rot(parts.armL, swing - st.arms * 118); rot(parts.armR, -swing + st.arms * 118);
     T(parts.eyes, `translate(0 121) scale(1 ${1 - st.blink * .92}) translate(0 -121)`);
     requestAnimationFrame(frame);
@@ -265,7 +332,13 @@ function animator(svg, P) {
 /* =====================================================================
    PAGE: style sheet + hero
    ===================================================================== */
-const P = PEOPLE.blake;
+const TRAITS = {
+  blake: "Ginger hair and beard, dark glasses, headset", michelle: "Long brown curls, dark glasses",
+  nino: "Short dark crop, clean-shaven", sunila: "Sleek bun, round light frames, white top with black trim",
+  karl: "Swept quiff, moustache and stubble, thin glasses, beige jumper", stirling: "Bald, long grey beard, big headphones",
+  adam: "Backwards cap, moustache",
+};
+let P = PEOPLE.blake;
 const FINISHES = [
   { id: "flat", name: "A · Flat", desc: "Clean outlines, solid colour. Crisp and graphic, closest to a sticker." },
   { id: "soft", name: "B · Soft", desc: "No outlines, gentle gradients and blush. Friendly, picture-book feel." },
@@ -274,18 +347,27 @@ const FINISHES = [
 const sheet = document.getElementById("sheet");
 FINISHES.forEach((f, i) => {
   const c = document.createElement("div"); c.className = "card";
-  c.innerHTML = `<div class="stage">${makeRig(P, f.id, "s" + i)}</div><h2>${f.name}</h2><p>${f.desc}</p>${f.rec ? `<span class="tag">Recommended</span>` : ""}`;
+  c.innerHTML = `<div class="stage">${makeRig(P, f.id, "s" + i)}</div><h2>${f.name}</h2><p>${f.desc}</p>${f.rec ? `<span class="tag">Chosen</span>` : ""}`;
   sheet.appendChild(c); setExpression(c.querySelector("svg"), P, "happy");
 });
-let heroFinish = "toy", heroExpr = "idle", hero, anim;
+const cast = document.getElementById("cast");
+Object.entries(PEOPLE).forEach(([id, person]) => {
+  const c = document.createElement("div"); c.className = "card";
+  c.innerHTML = `<div class="stage">${makeRig(person, "toy", "c-" + id)}</div><h2>${person.name}</h2><p>${TRAITS[id]}</p>`;
+  cast.appendChild(c); const svg = c.querySelector("svg"); setExpression(svg, person, "idle"); animator(svg, person);
+});
+let heroFinish = "toy", heroExpr = "idle", heroWho = "blake", hero, anim;
 function drawHero() {
+  P = PEOPLE[heroWho];
   document.getElementById("heroStage").innerHTML = makeRig(P, heroFinish, "hero");
   hero = document.querySelector("#heroStage svg"); setExpression(hero, P, heroExpr); anim = animator(hero, P);
+  document.querySelector(".panel h2").textContent = P.name;
 }
-const sb = document.getElementById("styleBtns"), eb = document.getElementById("exprBtns");
+const sb = document.getElementById("styleBtns"), eb = document.getElementById("exprBtns"), wb = document.getElementById("whoBtns");
+Object.entries(PEOPLE).forEach(([id, p]) => { const b = document.createElement("button"); b.textContent = p.name; b.dataset.w = id; b.onclick = () => { heroWho = id; drawHero(); mark(); }; wb.appendChild(b); });
 FINISHES.forEach(f => { const b = document.createElement("button"); b.textContent = f.name; b.dataset.f = f.id; b.onclick = () => { heroFinish = f.id; drawHero(); mark(); }; sb.appendChild(b); });
 Object.keys(EXPRESSIONS).forEach(e => { const b = document.createElement("button"); b.textContent = e[0].toUpperCase() + e.slice(1); b.dataset.e = e; b.onclick = () => { heroExpr = e; setExpression(hero, P, e); mark(); }; eb.appendChild(b); });
-function mark() { sb.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.f === heroFinish)); eb.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.e === heroExpr)); }
+function mark() { sb.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.f === heroFinish)); eb.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.e === heroExpr)); wb.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.w === heroWho)); }
 document.getElementById("jumpBtn").onclick = () => anim.jump();
 document.getElementById("cheerBtn").onclick = async () => { const prev = heroExpr; setExpression(hero, P, "happy"); await anim.cheer(); setExpression(hero, P, prev); };
 drawHero(); mark();
