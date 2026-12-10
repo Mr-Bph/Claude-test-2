@@ -1018,12 +1018,13 @@ GAME_DEFS.streak = {
           "The first wrong answer ends the run. One 50:50 lifeline and one skip per game."],
   keys: [["1–4", "Answer"], ["Space", "Next"], ["H", "50:50"]],
   intro(s) {
-    const p = s.streakCfg.person, goal = s.streakCfg.goal, mins = Math.round(s.cfg.total / 60);
+    const p = s.streakCfg.person, goal = s.streakCfg.goal, t = s.cfg.total;
+    const within = t % 60 === 0 ? `${t / 60} minutes` : `the ${fmtTime(t)} left`;
     return `<div class="tsIntro">
       <div class="tsIntroMii">${drawTeammate(p, "cheer", S.xmas)}</div>
       <div class="tsIntroText"><div class="tsKicker">🏆 Team Streak</div>
         <h1>Help ${esc(p.name)} ${esc(p.goal)}!</h1>
-        <div class="rules"><div>Get <b>${goal} in a row</b> within <b>${mins} minutes</b>.</div><div>One wrong answer and it's over. One 50:50 and one skip.</div></div>
+        <div class="rules"><div>Get <b>${goal} in a row</b> within <b>${within}</b>.</div><div>One wrong answer and it's over. One 50:50 and one skip.</div></div>
         <div class="tsIntroTrack" style="background:linear-gradient(140deg,${p.scene},${p.sceneTo})">${streakTrack(p, goal, 0, -1)}</div>
         <button class="btn primary big" id="startbtn">Let's go ▶ <kbd>Space</kbd></button></div></div>`;
   },
@@ -1228,7 +1229,7 @@ const App = {
 
   /* ---------- legend ---------- */
   renderLegend(keep) {
-    let el = $("#legend"); if (el) el.remove(); clearTimeout(this._lt);
+    let el = $("#legend"); if (el) el.remove(); clearTimeout(this._legendT);
     if (!S.legendPin && keep === true) return; // just unpinned: hide now
     el = document.createElement("div"); el.id = "legend";
     let rows;
@@ -1242,7 +1243,7 @@ const App = {
     else rows = [["Esc", "Menu"]];
     el.innerHTML = `<div class="lrow">${rows.map(r => `<span><kbd>${r[0]}</kbd> ${r[1]}</span>`).join("")}</div>`;
     document.body.appendChild(el);
-    if (!S.legendPin) this._lt = setTimeout(() => el.classList.add("fade"), this.screen === "home" ? 8000 : 6000);
+    if (!S.legendPin) this._legendT = setTimeout(() => el.classList.add("fade"), this.screen === "home" ? 8000 : 6000);
   },
 
   /* ---------- screens ---------- */
@@ -1387,9 +1388,9 @@ const App = {
     };
     draw();
   },
-  startStreak(mins, who) {
+  startStreak(mins, who, secsLeft) {
     const person = pickTeammate(who);
-    this.startSession({ games: ["streak"], total: mins * 60, teams: null, streak: { person, goal: STREAK_GOAL[mins] || 5, mins, who } });
+    this.startSession({ games: ["streak"], total: secsLeft || mins * 60, teams: null, streak: { person, goal: STREAK_GOAL[mins] || 5, mins, who } });
   },
   streakEnd(win) {
     const s = this.session; if (!s || this.screen === "wrap") return;
@@ -1397,6 +1398,9 @@ const App = {
     s.running = false; this._wrapAt = performance.now();
     try { this.game.destroy(); } catch (e) {} this.game = null;
     const p = st.person, used = Math.max(0, s.cfg.total - this.remaining());
+    // Time left on the session clock: "Play again" carries on with it (once it hits zero, the next run gets a fresh clock).
+    s.leftover = s.timeUp ? 0 : Math.ceil(this.remaining());
+    const againLbl = s.leftover >= 5 ? `🔁 Play again <small class="againt">${fmtTime(s.leftover)} left</small>` : `🔁 Play again <small class="againt">new ${s.streakCfg.mins}:00</small>`;
     const tt = $("#toast"); if (tt) tt.style.opacity = 0;
     if (win) Sound.good(); else Sound.chime();
     const reached = st.step ? streakStations(p, st.goal)[st.step - 1].l : "the starting line";
@@ -1406,7 +1410,7 @@ const App = {
         <h1>${win ? esc(p.win) : `So close! ${esc(p.name)} made it to ${esc(reached)}.`}</h1>
         <div class="tsIntroTrack" style="background:linear-gradient(140deg,${p.scene},${p.sceneTo})">${streakTrack(p, st.goal, st.step, -1)}</div>
         <div class="stats"><div class="stat"><b>${st.right} / ${st.asked}</b>answered correctly</div><div class="stat"><b>🔥 ${st.best}</b>best streak</div><div class="stat"><b>⏱️ ${fmtTime(used)}</b>${win ? "to win" : "played"}</div></div>
-        <div class="homebtns"><button class="btn primary big" id="again">🔁 Play again <kbd>Space</kbd></button><button class="btn big" id="tohome">🏠 Home <kbd>Esc</kbd></button></div></div></div></div>`);
+        <div class="homebtns"><button class="btn primary big" id="again">${againLbl} <kbd>Space</kbd></button><button class="btn big" id="tohome">🏠 Home <kbd>Esc</kbd></button></div></div></div></div>`);
     $("#again").onclick = () => this.again(); $("#tohome").onclick = () => this.home();
     if (win) for (let i = 0; i < 45; i++) { const c = document.createElement("div"); c.className = "confetti emoji";
       c.textContent = rand([p.finish, "🎉", "⭐", "✨", "🎊", ...p.stations.slice(0, 4).map(x => x.e)]); c.style.left = Math.random() * 100 + "vw";
@@ -1654,7 +1658,7 @@ const App = {
   },
   again() {
     const c = this.session.cfg;
-    if (c.streak) { this.startStreak(c.streak.mins, c.streak.who); return; }
+    if (c.streak) { const left = this.session.leftover || 0; this.startStreak(c.streak.mins, c.streak.who, left >= 5 ? left : 0); return; }
     this.startSession({ games: c.games.slice(), total: c.total, roundLimit: c.roundLimit || 0, teams: c.teams ? c.teams.map(n => ({ name: n, score: 0 })) : null });
   },
 
