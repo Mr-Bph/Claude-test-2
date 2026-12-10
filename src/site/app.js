@@ -19,7 +19,7 @@ const Store = {
   set(k, v) { try { window.localStorage.setItem("tcg." + k, JSON.stringify(v)); } catch (e) { /* storage unavailable: ignore */ } },
 };
 
-const DEFAULTS = { dark: false, mute: false, legend: true, decoderTimer: 30, drawSpeed: "normal", stepAuto: 0, zoomPics: "photos", xmas: false, xmasMix: false, snow: true, celebFeatSecs: 20, celebChallenge: 10,
+const DEFAULTS = { dark: false, mute: false, legend: true, legendPin: false, decoderTimer: 30, drawSpeed: "normal", stepAuto: 0, zoomPics: "photos", xmas: false, xmasMix: false, snow: true, celebFeatSecs: 20, celebChallenge: 10,
   minutes: 3, customMin: 7, scoring: "group", teams: "Team Koala, Team Wombat", mode: "single", mix: ["zoom", "decoder"] };
 const S = Object.assign({}, DEFAULTS, Store.get("settings", {}));
 const saveSettings = () => Store.set("settings", S);
@@ -245,7 +245,7 @@ GAME_DEFS.zoom = {
     const controls = () => {
       const c = App.controlsEl, last = step >= LEVELS.length - 1;
       if (phase === "hold" || phase === "anim")
-        c.innerHTML = `<button class="btn ${last ? "primary" : "sun"} big" data-z="next">${last ? "👀 Reveal" : "🔍 Zoom out more"} <kbd>Space</kbd></button>
+        c.innerHTML = `<button class="btn primary big" data-z="next">${last ? "👀 Reveal" : "🔍 Zoom out more"} <kbd>Space</kbd></button>
           <button class="btn good" data-z="yes">✅ Got it <kbd>Y</kbd></button><button class="btn" data-z="hint">💡 Hint <kbd>H</kbd></button>${last ? "" : `<button class="btn" data-z="reveal">👀 Reveal <kbd>R</kbd></button>`}`;
       else if (!judged) c.innerHTML = judgeButtonsHTML(step, "data-z");
       else c.innerHTML = `<button class="btn primary big" data-z="next">Next ➜ <kbd>Space</kbd></button>`;
@@ -466,7 +466,7 @@ GAME_DEFS.hl = {
     const status = () => App.setStatus(`<span class="pill">⛓️ Chain: <b>${chain}</b></span>${bestChain ? `<span class="pill">🏅 Best: ${bestChain}</span>` : ""}`);
     const controls = () => {
       const c = App.controlsEl;
-      if (phase === "guess") c.innerHTML = `<button class="btn good big" data-h="up">⬆️ Higher <kbd>↑</kbd></button><button class="btn bad big" data-h="down">⬇️ Lower <kbd>↓</kbd></button><button class="btn" data-h="skip">⏭ New pair <kbd>→</kbd></button>`;
+      if (phase === "guess") c.innerHTML = `<button class="btn primary big" data-h="up">⬆️ Higher <kbd>↑</kbd></button><button class="btn primary big" data-h="down">⬇️ Lower <kbd>↓</kbd></button><button class="btn" data-h="skip">⏭ New pair <kbd>→</kbd></button>`;
       else c.innerHTML = phase === "revealed" ? `<button class="btn primary big" data-h="next">Next ➜ <kbd>Space</kbd></button>` : "";
       $$("[data-h]").forEach(x => x.onclick = () => act(x.dataset.h));
     };
@@ -642,7 +642,7 @@ GAME_DEFS.draw = {
     const controls = () => {
       const c = App.controlsEl, last = step >= ends.length - 1;
       if (phase === "hold" || phase === "anim")
-        c.innerHTML = `<button class="btn ${last ? "primary" : "sun"} big" data-w="next">${last ? "👀 Reveal" : "✏️ Draw more"} <kbd>Space</kbd></button>
+        c.innerHTML = `<button class="btn primary big" data-w="next">${last ? "👀 Reveal" : "✏️ Draw more"} <kbd>Space</kbd></button>
           <button class="btn good" data-w="yes">✅ Got it <kbd>Y</kbd></button><button class="btn" data-w="hint">💡 Hint <kbd>H</kbd></button>${last ? "" : `<button class="btn" data-w="reveal">👀 Reveal <kbd>R</kbd></button>`}`;
       else if (!judged) c.innerHTML = judgeButtonsHTML(step, "data-w");
       else c.innerHTML = `<button class="btn primary big" data-w="next">Next ➜ <kbd>Space</kbd></button>`;
@@ -831,7 +831,7 @@ GAME_DEFS.celeb = {
     const controls = () => {
       const C = App.controlsEl, ev = events[nextEv];
       const nextLbl = !ev ? "" : ev.type === "hint" ? "💡 Next hint" : ev.type === "feat" ? `${FEATURES[ev.k].icon} Show ${FEATURES[ev.k].label.toLowerCase()}` : "👀 Reveal";
-      if (phase === "play") C.innerHTML = `<button class="btn good big" data-c="yes">✅ Got it <kbd>Y</kbd></button><button class="btn sun big" data-c="skip">⏭ ${nextLbl} <kbd>Space</kbd></button>${ev && ev.type === "end" ? "" : `<button class="btn" data-c="reveal">👀 Reveal <kbd>R</kbd></button>`}`;
+      if (phase === "play") C.innerHTML = `<button class="btn good big" data-c="yes">✅ Got it <kbd>Y</kbd></button><button class="btn primary big" data-c="skip">⏭ ${nextLbl} <kbd>Space</kbd></button>${ev && ev.type === "end" ? "" : `<button class="btn" data-c="reveal">👀 Reveal <kbd>R</kbd></button>`}`;
       else if (phase === "revealed" && !judged) C.innerHTML = `<button class="btn good big" data-c="yes">✅ They got it +${finalPts} <kbd>Y</kbd></button><button class="btn bad big" data-c="no">❌ Nobody <kbd>N</kbd></button><button class="btn primary" data-c="next">Next ➜ <kbd>Space</kbd></button>`;
       else if (phase === "revealed") C.innerHTML = `<button class="btn primary big" data-c="next">Next ➜ <kbd>Space</kbd></button>`;
       else C.innerHTML = "";
@@ -1032,8 +1032,9 @@ GAME_DEFS.streak = {
       lifeline = true, skipLeft = 1, removed = [], asked = 0, right = 0, lastTick = 99, qNo = 0, sc = null, hurried = false;
     const meter = (justDone = -1) => {
       $("#tsTrackWrap").innerHTML = streakTrack(p, goal, step, justDone);
-      $("#tsMeter").innerHTML = `⭐ <b>${step}</b> / ${goal} in a row`;
-      App.setStatus(`<span class="ptsbadge">⭐ ${step} / ${goal}</span><span class="pill">🔥 ${step} in a row</span>`);
+      // Progress is shown once: a badge on the scene plus the station track under it.
+      const bd = $("#tsBadge"); bd.innerHTML = `<span class="emoji">⭐</span> ${step} / ${goal}`;
+      if (justDone >= 0) { bd.classList.remove("bump"); void bd.offsetWidth; bd.classList.add("bump"); }
     };
     // Fallback (no scene engine): the old flat avatar with a speech bubble.
     const flat = (mood, bubble) => {
@@ -1042,8 +1043,8 @@ GAME_DEFS.streak = {
       if (bubble != null) { const b = $("#tsBubble"); b.textContent = bubble; b.classList.remove("show"); void b.offsetWidth; b.classList.add("show"); }
     };
     const controls = () => {
-      const C = App.controlsEl;
-      if (phase === "ask") C.innerHTML = `${lifeline ? `<button class="btn sun" data-s="5050">🎲 50:50 <kbd>H</kbd></button>` : ""}${skipLeft ? `<button class="btn" data-s="skip">⏭ Skip (1 left) <kbd>→</kbd></button>` : ""}`;
+      const C = $("#tsActs"); if (!C) return;
+      if (phase === "ask") C.innerHTML = `${lifeline ? `<button class="btn small ghost" data-s="5050">🎲 50:50 <kbd>H</kbd></button>` : ""}${skipLeft ? `<button class="btn small ghost" data-s="skip">⏭ Skip (1 left) <kbd>→</kbd></button>` : ""}`;
       else if (phase === "answered") C.innerHTML = `<button class="btn primary big" data-s="next">Next question ➜ <kbd>Space</kbd></button>`;
       else C.innerHTML = "";
       $$("[data-s]", C).forEach(b => b.onclick = () => act(b.dataset.s));
@@ -1092,11 +1093,11 @@ GAME_DEFS.streak = {
           <div class="tsQ"><div class="tsCat" id="tsCat"></div><div class="tsQText" id="tsQText"></div>
             <div class="tsOpts" id="tsOpts"></div>
             <div class="tsTimeRow"><div class="roundbar" id="tsTimer" style="width:100%"><i></i></div><b id="tsSecs"></b></div>
+            <div class="tsActs" id="tsActs"></div>
             <div id="tsFact" class="tsFact"></div></div>
-          <div class="tsScene" style="background:linear-gradient(160deg,${p.scene},${p.sceneTo})">
-            <div class="tsTitle">Help ${esc(p.name)} ${esc(p.goal)} ${p.finish}</div>
-            <div class="tsWorld" id="tsWorld"></div>
-            <div id="tsTrackWrap" class="tsTrackMini"></div><div class="tsMeter" id="tsMeter"></div></div></div>`;
+          <div class="tsScene" style="background:linear-gradient(160deg,${p.scene},${p.sceneTo})" aria-label="Help ${esc(p.name)} ${esc(p.goal)}">
+            <div class="tsWorld" id="tsWorld"></div><div class="tsBadge" id="tsBadge"></div>
+            <div id="tsTrackWrap" class="tsTrackMini"></div></div></div>`;
         const world = $("#tsWorld");
         try { sc = Scenes.create(world, p, goal, streakStations(p, goal)); } catch (e) { console.error(e); sc = null; }
         if (sc) sc.intro();
@@ -1165,6 +1166,7 @@ const App = {
     document.addEventListener("keydown", e => this.onKey(e));
     ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => Sound.init(), { passive: true }));
     document.addEventListener("fullscreenchange", () => this.renderUtil());
+    document.addEventListener("pointerdown", e => { if (this._menu && !e.target.closest("#utilbar")) this.closeMenu(); });
     setInterval(() => this.tickTimer(), 200);
     const loop = (ts) => { const dt = this.lastTs ? Math.min(100, ts - this.lastTs) : 16; this.lastTs = ts;
       if (this.screen === "game" && this.game && !this.paused) { try { this.game.frame(dt); } catch (e) { console.error(e); } }
@@ -1174,24 +1176,45 @@ const App = {
 
   /* ---------- utility bar ---------- */
   renderUtil() {
-    const fs = !!document.fullscreenElement;
-    $("#utilbar").innerHTML = `
+    const fs = !!document.fullscreenElement, el = $("#utilbar");
+    if (this.screen === "home") {
+      this._menu = false;
+      el.innerHTML = `
       <button class="btn icon" title="Fullscreen (F)" data-u="fs"><span class="emoji">${fs ? "🗗" : "⛶"}</span></button>
       <button class="btn icon" title="Mute (M)" data-u="mute"><span class="emoji">${S.mute ? "🔇" : "🔊"}</span></button>
       <button class="btn icon" title="Dark mode" data-u="dark"><span class="emoji">${S.dark ? "☀️" : "🌙"}</span></button>
-      <button class="btn icon ${S.legend ? "on" : ""}" title="Keyboard legend (K)" data-u="keys"><span class="emoji">⌨️</span></button>
+      <button class="btn icon ${S.legendPin ? "on" : ""}" title="Keyboard keys (K)" data-u="keys"><span class="emoji">⌨️</span></button>
       <button class="btn icon" title="Host answers: private pop-up (A)" data-u="host"><span class="emoji">🔑</span></button>
-      ${this.screen === "home" ? `<button class="btn icon" title="Settings" data-u="settings"><span class="emoji">⚙️</span></button>` : ""}`;
-    $$("[data-u]").forEach(b => b.onclick = () => this.util(b.dataset.u));
+      <button class="btn icon" title="Settings" data-u="settings"><span class="emoji">⚙️</span></button>`;
+    } else {
+      // In a game everything the host rarely needs lives behind one button, so the play area stays clear.
+      const s = this.session, timed = this.screen === "game" && s && !s.untimed;
+      const item = (u, ic, label, key, on) => `<button class="umi ${on ? "on" : ""}" data-u="${u}" role="menuitem"><span class="emoji">${ic}</span><span>${label}</span>${key ? `<kbd>${key}</kbd>` : ""}</button>`;
+      el.innerHTML = `<button class="btn icon umore ${this._menu ? "open" : ""}" data-u="menu" title="Host menu" aria-haspopup="menu" aria-expanded="${!!this._menu}">⋯</button>
+        <div class="umenu" role="menu" ${this._menu ? "" : "hidden"}>
+          ${timed ? `<div class="umrow">${item("minus", "⏪", "−30s")}${item("plus", "⏩", "+30s")}</div>` : ""}
+          ${item("fs", fs ? "🗗" : "⛶", fs ? "Exit fullscreen" : "Fullscreen", "F")}
+          ${item("mute", S.mute ? "🔇" : "🔊", S.mute ? "Sound off" : "Sound on", "M")}
+          ${item("dark", S.dark ? "☀️" : "🌙", S.dark ? "Light mode" : "Dark mode")}
+          ${item("keys", "⌨️", "Always show keys", "K", S.legendPin)}
+          ${item("host", "🔑", "Host answers", "A")}
+          <hr>${item("exit", "🏠", "Back to menu", "Esc")}
+        </div>`;
+    }
+    $$("[data-u]", el).forEach(b => b.onclick = (e) => { e.stopPropagation(); this.util(b.dataset.u); });
   },
+  closeMenu() { if (this._menu) { this._menu = false; this.renderUtil(); } },
   util(u) {
+    if (u === "menu") { this._menu = !this._menu; this.renderUtil(); return; }
+    if (u === "minus" || u === "plus") { this.adjust(u === "plus" ? 30 : -30); return; } // menu stays open for repeat taps
+    if (u === "exit") { this._menu = false; this.home(); return; }
     if (u === "fs") this.fullscreen();
     if (u === "mute") { S.mute = !S.mute; saveSettings(); this.toast(S.mute ? "🔇 Sound off" : "🔊 Sound on"); }
     if (u === "dark") { S.dark = !S.dark; saveSettings(); document.documentElement.dataset.theme = S.dark ? "dark" : "light"; }
-    if (u === "keys") { S.legend = !S.legend; saveSettings(); this.renderLegend(); }
+    if (u === "keys") { S.legendPin = !S.legendPin; saveSettings(); this.renderLegend(true); this.toast(S.legendPin ? "⌨️ Keys always shown" : "⌨️ Keys hidden (they show briefly on each screen)"); }
     if (u === "settings") this.settings();
     if (u === "host") Host.open();
-    this.renderUtil();
+    this._menu = false; this.renderUtil();
   },
   fullscreen() {
     try { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => this.toast("Fullscreen isn't available here. Try F11"));
@@ -1204,9 +1227,9 @@ const App = {
   },
 
   /* ---------- legend ---------- */
-  renderLegend() {
-    let el = $("#legend"); if (el) el.remove();
-    if (!S.legend) return;
+  renderLegend(keep) {
+    let el = $("#legend"); if (el) el.remove(); clearTimeout(this._lt);
+    if (!S.legendPin && keep === true) return; // just unpinned: hide now
     el = document.createElement("div"); el.id = "legend";
     let rows;
     if (this.screen === "game" && this.gameDef) {
@@ -1219,6 +1242,7 @@ const App = {
     else rows = [["Esc", "Menu"]];
     el.innerHTML = `<div class="lrow">${rows.map(r => `<span><kbd>${r[0]}</kbd> ${r[1]}</span>`).join("")}</div>`;
     document.body.appendChild(el);
+    if (!S.legendPin) this._lt = setTimeout(() => el.classList.add("fade"), this.screen === "home" ? 8000 : 6000);
   },
 
   /* ---------- screens ---------- */
@@ -1226,7 +1250,7 @@ const App = {
     this.screen = name; this.paused = false; $("#pauseov") && $("#pauseov").remove();
     if (typeof gsap !== "undefined") gsap.globalTimeline.resume();
     document.body.classList.toggle("ingame", name !== "home");
-    $("#app").innerHTML = html; $("#app").className = name; this.renderUtil(); this.renderLegend(); Snow.update();
+    $("#app").innerHTML = html; $("#app").className = name; this._menu = false; this.renderUtil(); this.renderLegend(); Snow.update();
   },
   home() {
     if (this.game) { try { this.game.destroy(); } catch (e) {} this.game = null; }
@@ -1240,12 +1264,12 @@ const App = {
       <div class="subtitle">${S.xmas ? "🎅 Christmas Edition: festive games to kick off the meeting!" : "Quick games to kick off the meeting. Pick one and go!"}</div></header>
       <section class="streakbanner">
         <div class="sbText"><div class="sbKicker">★ Team game</div><h2><span class="emoji">🏆</span> Team Streak</h2><p>Trivia together. Get the run going to help a teammate reach their goal. One wrong answer ends it!</p>
-          <div class="sbBtns"><button class="btn primary big" data-ts="3"><span class="emoji">⏱️</span> 3 min <kbd>T</kbd></button><button class="btn sun big" data-ts="5"><span class="emoji">⏱️</span> 5 min</button></div></div>
+          <div class="sbBtns"><button class="btn primary big" data-ts="3"><span class="emoji">⏱️</span> 3 min <kbd>T</kbd></button><button class="btn primary big" data-ts="5"><span class="emoji">⏱️</span> 5 min</button></div></div>
         <div class="sbStage"><div class="sbHeads">${heads}</div></div>
       </section>
       <div class="sectionhead"><h2><span class="emoji">⚡</span> Mini games</h2><div class="minibtns">
-        <button class="btn pink" data-h="surprise"><span class="emoji">🎲</span> Surprise me <kbd>S</kbd></button>
-        <button class="btn teal" data-h="mix"><span class="emoji">🔀</span> Mix it up <kbd>X</kbd></button>
+        <button class="btn" data-h="surprise"><span class="emoji">🎲</span> Surprise me <kbd>S</kbd></button>
+        <button class="btn" data-h="mix"><span class="emoji">🔀</span> Mix it up <kbd>X</kbd></button>
         <button class="btn ${S.xmas ? "on" : ""}" data-h="xmas"><span class="emoji">🎄</span> Christmas ${S.xmas ? "on" : "off"} <kbd>C</kbd></button></div></div>
       <div class="cards">${cards}</div></div>`);
     $$("[data-ts]").forEach(b => b.onclick = () => this.streakSetup(+b.dataset.ts));
@@ -1411,7 +1435,7 @@ const App = {
         <div class="lbl">Display & sound</div><div class="row">
           <button class="chip ${S.dark ? "on" : ""}" data-t="dark">🌙 Dark mode</button>
           <button class="chip ${S.mute ? "on" : ""}" data-t="mute">🔇 Mute</button>
-          <button class="chip ${S.legend ? "on" : ""}" data-t="legend">⌨️ Keyboard legend</button></div>
+          <button class="chip ${S.legendPin ? "on" : ""}" data-t="legendPin">⌨️ Always show keys</button></div>
         <div class="lbl">No-repeat history</div>
         <div class="note" style="margin:.2rem 0 .4rem">Seen in this browser so far: ${this.historyStats()}</div>
         <div class="row"><button class="btn bad small" data-r="hist">🗑️ Reset history</button><span class="note" id="histnote">The app avoids items you've seen in recent sessions${this.storageOK() ? "." : " (browser storage is unavailable, so history only lasts this session)."}</span></div>
@@ -1419,7 +1443,7 @@ const App = {
       const m = w.querySelector(".modal");
       $$("[data-k]", m).forEach(b => b.onclick = () => { const v = b.dataset.v; S[b.dataset.k] = isNaN(+v) ? v : +v; saveSettings(); draw(); });
       $$("[data-t]", m).forEach(b => b.onclick = () => { const k = b.dataset.t; S[k] = k === "snow" ? S.snow === false : !S[k]; saveSettings();
-        this.applyTheme(); if (k === "xmas" && S.xmas) Sound.jingle(); this.renderUtil(); this.renderLegend(); draw(); });
+        this.applyTheme(); if (k === "xmas" && S.xmas) Sound.jingle(); this.renderUtil(); this.renderLegend(true); draw(); });
       $$("[data-xm]", m).forEach(b => b.onclick = () => { S.xmasMix = b.dataset.xm === "1"; saveSettings(); draw(); });
       $("[data-r=credits]", m).onclick = () => this.credits();
       $("[data-r=hist]", m).onclick = () => { History.reset(); $("#histnote").textContent = "✅ History cleared. Everything is fresh again."; setTimeout(() => this.settings(), 900); Sound.chime(); };
@@ -1477,8 +1501,7 @@ const App = {
         <div id="hudmid"><span id="status"></span><span id="lastpill"></span></div>
         <div id="timerbox">
           <div><div id="timer">${s.untimed ? "∞" : fmtTime(this.remaining())}</div><div id="timersub"></div></div>
-          <button class="btn icon" data-t="pause" title="Pause (P)"><span class="emoji" id="pauseic">⏸️</span></button>
-          ${s.untimed ? "" : `<button class="btn small" data-t="minus" title="Remove 30 seconds">−30s</button><button class="btn small" data-t="plus" title="Add 30 seconds">+30s</button>`}
+          <button class="tbtn" data-t="pause" title="Pause (P)" aria-label="Pause"><span class="emoji" id="pauseic">⏸️</span></button>
         </div></div>
       <div id="stage"></div><div id="controls"></div><div id="scoreboard"></div>`);
     $$("[data-t]").forEach(b => b.onclick = () => { const t = b.dataset.t; if (t === "pause") this.togglePause(); else this.adjust(t === "plus" ? 30 : -30); });
@@ -1642,6 +1665,7 @@ const App = {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (this.modal) { if (this.modal.onKey && this.modal.onKey(k, e)) e.preventDefault(); return; }
     if (typing) return;
+    if (k === "escape" && this._menu) { this.closeMenu(); e.preventDefault(); return; }
     const handled = () => e.preventDefault();
     if (k === "f") { this.fullscreen(); return handled(); }
     if (k === "m") { this.util("mute"); return handled(); }

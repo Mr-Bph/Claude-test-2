@@ -21,6 +21,13 @@
    Everything is sized in rem; the root size scales with the window so
    the layout looks the same at 1280x720 and 1920x1080.
    ===================================================================== */
+/* Colour roles (keep to these so the site and every game feel like one product):
+   --panel/--line/--ink  neutral surfaces, borders, text: most things
+   --accent              THE main action on a screen (one solid button), selected chips
+   --sun                 highlight / special: points at stake, current step, lifelines, winners, frozen frames
+   --good / --bad        correct / wrong only (never for ordinary choices)
+   --teal                progress and countdown bars
+   --accent2             brand decoration only (title, VS badge, confetti), not for controls */
 :root{
   --bg:#fff6e9; --bg2:#ffe9cc; --panel:#ffffff; --ink:#1d1640; --ink2:#4a4170;
   --line:#1d1640; --accent:#6c2bd9; --accent2:#ff4f8b; --teal:#00a39a; --sun:#ffb400;
@@ -37,17 +44,16 @@ html[data-theme="dark"]{
   --good:#2fd36b; --bad:#ff5a5a; --amber:#ffb020; --shadow:0 .35rem 0 #000;
   --tile1:#8a6d00; --tile2:#0d6f68; --tile3:#9c2f58; --tile4:#4b3aa0;
 }
-/* 🎄 Christmas mode colours (light, then dark) */
+/* 🎄 Christmas mode colours (light, then dark). Actions use sugar-plum, not red/green, so red and green still mean wrong/right. */
 html[data-xmas="1"]{
-  --bg:#fdf5ea; --bg2:#f7e0cc; --accent:#c62828; --accent2:#1b7f3b; --teal:#1b7f3b; --sun:#f2b705;
+  --bg:#fdf5ea; --bg2:#f7e0cc; --accent:#8a2170; --accent2:#c62828; --teal:#1b7f3b; --sun:#f2b705;
   --tile1:#ffd9d4; --tile2:#d2efd9; --tile3:#fff0bf; --tile4:#e2e7ff;
 }
 html[data-xmas="1"][data-theme="dark"]{
-  --bg:#0f1f17; --bg2:#183527; --accent:#e5484d; --accent2:#3fbf6e; --teal:#2f9e5a; --sun:#f5c542;
+  --bg:#0f1f17; --bg2:#183527; --accent:#b8519e; --accent2:#e5484d; --teal:#2f9e5a; --sun:#f5c542;
   --tile1:#7a2020; --tile2:#1d5a34; --tile3:#7a5a0c; --tile4:#2c3b7a; --panel:#1d3a2b; --ink2:#c9e3d2;
 }
 html[data-xmas="1"] .title .t2{color:var(--accent2)}
-html[data-xmas="1"] .btn.pink{background:var(--accent)}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden}
 body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:1.6rem;line-height:1.25;
@@ -76,6 +82,10 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
 .btn.icon{width:3.4rem;height:3.4rem;padding:0;font-size:1.6rem;border-radius:.9rem}
 .btn:focus-visible{outline:.25rem solid var(--sun);outline-offset:.2rem}
 .btn.on{background:var(--sun);color:#1d1640}
+.btn.ghost{background:transparent;box-shadow:none;border-width:.16rem;border-color:color-mix(in srgb,var(--ink) 45%,transparent);color:var(--ink)}
+.btn.ghost:hover{background:var(--panel);border-color:var(--line)}
+.btn kbd{background:transparent;color:inherit;border-color:currentColor;border-width:.12rem;border-bottom-width:.12rem;opacity:.55;font-size:.85em;padding:0 .35rem;min-width:0}
+.btn.big kbd{font-size:.55em}
 
 /* ---------- screens ---------- */
 #app{position:fixed;inset:0}
@@ -88,7 +98,18 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
 
 /* top-right utility bar (always visible) */
 #utilbar{position:fixed;top:1rem;right:1rem;display:flex;gap:.6rem;z-index:50}
-body.ingame #utilbar{top:50%;right:1rem;flex-direction:column;transform:translateY(-50%)}
+body.ingame #utilbar{top:1rem;right:1.2rem}
+.btn.umore{width:4.4rem;height:4.4rem;font-family:var(--font);font-size:2.4rem;font-weight:900;line-height:1;padding:0}
+.btn.umore.open{background:var(--ink);color:var(--panel)}
+.umenu{position:absolute;top:5.2rem;right:0;min-width:22rem;background:var(--panel);border:.22rem solid var(--line);border-radius:1.2rem;box-shadow:0 .4rem 0 var(--line);padding:.5rem;display:flex;flex-direction:column;gap:.1rem;animation:fadeIn .15s}
+.umenu[hidden]{display:none}
+.umenu hr{border:0;border-top:.15rem solid color-mix(in srgb,var(--ink) 14%,transparent);margin:.3rem .2rem}
+.umrow{display:flex;gap:.3rem;margin-bottom:.2rem}
+.umrow .umi{flex:1;justify-content:center;background:var(--bg)}
+.umi{display:flex;align-items:center;gap:.8rem;width:100%;border:0;background:transparent;color:var(--ink);font-weight:700;font-size:1.4rem;padding:.55rem .7rem;border-radius:.7rem;text-align:left}
+.umi span:nth-child(2){flex:1}
+.umi:hover,.umi:focus-visible{background:var(--bg2);outline:none}
+.umi.on::after{content:"✓";font-weight:900;color:var(--accent)}
 
 /* ---------- home ---------- */
 .title{font-family:var(--display);font-weight:700;font-size:4.2rem;margin:0;letter-spacing:-.02rem;text-align:center;line-height:1}
@@ -126,18 +147,24 @@ input.num{width:6rem;text-align:center}
 .note{font-size:1.25rem;color:var(--ink2);font-weight:600}
 
 /* ---------- in-game HUD ---------- */
-#hud{position:fixed;top:0;left:0;right:0;height:6.4rem;display:flex;align-items:center;justify-content:space-between;padding:0 1.2rem;z-index:40;pointer-events:none}
+#hud{position:fixed;top:0;left:0;right:0;height:6.4rem;display:flex;align-items:center;justify-content:space-between;padding:0 6.6rem 0 1.4rem;z-index:40;pointer-events:none}
 #hud > *{pointer-events:auto}
-#hudgame{display:flex;align-items:center;gap:.8rem;font-family:var(--display);font-size:2.2rem;font-weight:900;background:var(--panel);border:.22rem solid var(--line);border-radius:1rem;padding:.35rem 1rem;box-shadow:0 .25rem 0 var(--line)}
-#hudmid{font-size:1.7rem;font-weight:800;display:flex;gap:.8rem;align-items:center}
-#timerbox{display:flex;align-items:center;gap:.5rem;background:var(--panel);border:.25rem solid var(--line);border-radius:1.1rem;padding:.35rem .6rem;box-shadow:0 .3rem 0 var(--line)}
-#timer{font-family:var(--display);font-size:3rem;font-weight:900;min-width:8.5rem;text-align:center;font-variant-numeric:tabular-nums;border-radius:.7rem;padding:0 .4rem;transition:background .3s,color .3s}
+#hudgame{display:flex;align-items:center;gap:.6rem;font-family:var(--display);font-size:2rem;font-weight:700;color:var(--ink)}
+#hudgame .note{font-family:var(--font)}
+#hudmid{font-size:1.5rem;font-weight:800;display:flex;gap:.6rem;align-items:center}
+#status{display:flex;gap:.6rem;align-items:center}
+#timerbox{position:relative;display:flex;align-items:center;height:4.4rem;background:var(--panel);border:.22rem solid var(--line);border-radius:1.1rem;box-shadow:0 .25rem 0 var(--line);overflow:hidden}
+#timer{font-family:var(--display);font-size:2.5rem;font-weight:700;min-width:7.4rem;height:100%;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;padding:0 .8rem;transition:background .3s,color .3s}
+.tbtn{height:100%;width:4rem;border:0;border-left:.18rem solid color-mix(in srgb,var(--ink) 18%,transparent);background:transparent;font-size:1.5rem;display:flex;align-items:center;justify-content:center;padding:0}
+.tbtn:hover{background:var(--bg2)}
+.tbtn:focus-visible{outline:.25rem solid var(--sun);outline-offset:-.25rem}
 #timer.amber{background:var(--amber);color:#1d1640}
 #timer.red{background:var(--bad);color:#fff;animation:pulse 1s infinite}
 #timer.paused{opacity:.5}
-#timersub{font-size:1rem;font-weight:800;color:var(--ink2);text-align:center;line-height:1.1}
+#timersub{position:absolute;left:0;right:4rem;bottom:.1rem;font-size:.75rem;font-weight:800;color:var(--ink2);text-align:center;line-height:1;text-transform:uppercase;letter-spacing:.05rem}
+#timersub:empty{display:none}
 @keyframes pulse{50%{transform:scale(1.06)}}
-.pill{background:var(--panel);border:.2rem solid var(--line);border-radius:999px;padding:.3rem 1rem;font-weight:800;box-shadow:0 .2rem 0 var(--line)}
+.pill{background:var(--panel);border:.18rem solid var(--line);border-radius:999px;padding:.25rem 1rem;font-weight:800;font-size:1.4rem}
 .pill.last{background:var(--bad);color:#fff;animation:pulse 1s infinite}
 
 /* game stage sits under HUD */
@@ -159,6 +186,8 @@ input.num{width:6rem;text-align:center}
 /* key legend */
 #legend{position:fixed;left:50%;transform:translateX(-50%);bottom:.4rem;background:var(--panel);border:.15rem solid var(--line);border-radius:.8rem;padding:.2rem .9rem;z-index:45;font-size:1.05rem;font-weight:700;white-space:nowrap;max-width:calc(100vw - 2rem);overflow:hidden}
 #legend .lrow{display:flex;gap:1.1rem;justify-content:center}
+#legend{transition:opacity .6s,transform .6s}
+#legend.fade{opacity:0;transform:translate(-50%,1rem);pointer-events:none}
 #legend kbd{font-size:.9rem;border-bottom-width:.2rem}
 #legend table{border-collapse:collapse}
 #legend td{padding:.12rem .4rem}
@@ -170,7 +199,7 @@ kbd{display:inline-block;color:var(--ink);background:var(--bg);border:.15rem sol
 .splash h1{font-family:var(--display);font-size:5rem;margin:.4rem 0 1rem}
 .rules{font-size:2.3rem;font-weight:700;line-height:1.35;margin:0 auto 2rem;max-width:70rem}
 .rules div{margin:.4rem 0}
-.count{font-family:var(--display);font-size:8rem;font-weight:900;color:var(--accent2);animation:pop .5s}
+.count{font-family:var(--display);font-size:8rem;font-weight:900;color:var(--accent);animation:pop .5s}
 .paused-ov{position:fixed;inset:0;background:rgba(10,6,30,.6);z-index:60;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;font-family:var(--display);font-size:6rem;font-weight:900}
 .paused-ov small{font-size:1.8rem;font-family:var(--font);margin-top:1rem}
 .final{display:grid;grid-template-columns:1fr;gap:.6rem;margin:.8rem auto 1.4rem;min-width:40rem}
@@ -188,8 +217,8 @@ kbd{display:inline-block;color:var(--ink);background:var(--bg);border:.15rem sol
 /* answer banner shared by games */
 .answer{font-family:var(--display);font-size:4rem;font-weight:900;background:var(--sun);color:#1d1640;border:.3rem solid var(--line);border-radius:1.3rem;padding:.4rem 2rem;box-shadow:0 .4rem 0 var(--line);animation:pop .45s;text-align:center;max-width:90%}
 .hintbox{font-size:2rem;font-weight:800;color:var(--ink);background:var(--panel);border:.22rem dashed var(--ink2);border-radius:1rem;padding:.3rem 1.2rem;animation:pop .35s;margin-top:.6rem;text-align:center}
-.cat{font-size:2.1rem;font-weight:900;background:var(--accent);color:#fff;border-radius:999px;padding:.3rem 1.4rem;border:.22rem solid var(--line)}
-.ptsbadge{font-family:var(--display);font-weight:900;font-size:2.2rem;background:var(--accent2);color:#fff;border:.22rem solid var(--line);border-radius:1rem;padding:.2rem 1rem;min-width:9rem;text-align:center}
+.cat,.deckname,.tsCat{font-family:var(--display);font-weight:600;font-size:1.6rem;letter-spacing:.04rem;color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,var(--panel));border:0;border-radius:999px;padding:.25rem 1.1rem}
+.ptsbadge{font-family:var(--display);font-weight:700;font-size:1.7rem;background:var(--sun);color:#1d1640;border:.18rem solid var(--line);border-radius:999px;padding:.15rem 1.1rem;text-align:center}
 .flash-good{animation:pop .5s}
 .msg{font-size:2.4rem;font-weight:900;margin:.4rem 0;text-align:center}
 .msg.good{color:var(--good)} .msg.bad{color:var(--bad)}
@@ -205,7 +234,7 @@ html[data-theme="dark"] .zoomframe{background:#f3efff}
 .zside .hintbox{font-size:1.7rem}
 .zside .msg{font-size:2rem}
 .meter{width:1.6rem;height:22rem;border:.22rem solid var(--line);border-radius:1rem;overflow:hidden;background:var(--bg2);position:relative}
-.meter i{position:absolute;bottom:0;left:0;right:0;background:var(--accent2);transition:height .2s linear}
+.meter i{position:absolute;bottom:0;left:0;right:0;background:var(--sun);transition:height .2s linear}
 
 /* ---------- Emoji Decoder ---------- */
 .emojiseq{font-size:8rem;letter-spacing:.6rem;margin:1.6rem 0;text-align:center;line-height:1.15;animation:pop .5s}
@@ -225,7 +254,7 @@ html[data-theme="dark"] .zoomframe{background:#f3efff}
 .hlcard.wrong{border-color:var(--bad);box-shadow:0 .5rem 0 var(--bad);animation:shake .4s}
 .vs{align-self:center;font-family:var(--display);font-size:3rem;font-weight:900;background:var(--accent2);color:#fff;border:.25rem solid var(--line);border-radius:50%;width:6rem;height:6rem;display:flex;align-items:center;justify-content:center}
 .hlbtns{display:flex;flex-direction:column;gap:.8rem;align-self:center}
-.deckname{font-size:1.9rem;font-weight:900;margin-bottom:.8rem;background:var(--teal);color:#fff;border:.22rem solid var(--line);border-radius:999px;padding:.25rem 1.4rem}
+.deckname{margin-bottom:.8rem}
 
 /* ---------- Odd One Out ---------- */
 .ootq{font-size:2.4rem;font-weight:900;margin-bottom:1rem}
@@ -259,7 +288,7 @@ html[data-theme="dark"] .zoomframe{background:#f3efff}
 .pips{display:flex;flex-direction:column;gap:.5rem}
 .pip{width:4.6rem;height:3.6rem;border:.2rem solid var(--line);border-radius:.8rem;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--display);font-weight:900;font-size:1.7rem;line-height:1;background:var(--panel);color:var(--ink);transition:all .3s}
 .pip small{font-size:.8rem;font-family:var(--font)}
-.pip.cur{background:var(--accent2);color:#fff;transform:scale(1.12);box-shadow:0 .25rem 0 var(--line)}
+.pip.cur{background:var(--sun);color:#1d1640;transform:scale(1.12);box-shadow:0 .25rem 0 var(--line)}
 .pip.past{opacity:.3}
 .judgeq{font-size:2.2rem;font-weight:900;text-align:center;line-height:1.2}
 .judgeq small{font-size:1.4rem;color:var(--ink2);font-weight:700}
@@ -322,27 +351,32 @@ html[data-theme="dark"] .zoomframe{background:#f3efff}
 .mii.mood-think{animation:miiThink 2s ease-in-out infinite}
 /* ---------- Team Streak game ---------- */
 #app.streakmode #scoreboard{display:none}
-#app.streakmode #stage{padding:0 5.5rem 0 2rem}
-.tsWrap{display:flex;gap:1.6rem;align-items:stretch;width:100%;max-width:84rem;height:100%;padding:.4rem 0}
-.tsQ{flex:1;display:flex;flex-direction:column;gap:.7rem;justify-content:flex-start;padding-top:.8rem}
-.tsCat{align-self:flex-start;font-weight:900;font-size:1.45rem;background:var(--accent);color:#fff;border:.2rem solid var(--line);border-radius:999px;padding:.2rem 1rem}
-.tsQText{font-family:var(--display);font-size:2.4rem;font-weight:900;line-height:1.15;animation:pop .45s}
+#app.streakmode #stage{padding:0 2.4rem;bottom:2.4rem}
+.tsWrap{display:flex;gap:2.4rem;align-items:stretch;width:100%;max-width:100rem;height:100%;padding:.4rem 0}
+.tsQ{flex:.85;display:flex;flex-direction:column;gap:.9rem;justify-content:center;min-width:0}
+.tsCat{align-self:flex-start;font-size:1.3rem}
+.tsQText{font-family:var(--display);font-size:2.6rem;font-weight:700;line-height:1.15;animation:pop .45s}
 .tsOpts{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
-.tsOpt{display:flex;align-items:center;gap:.8rem;text-align:left;font-weight:800;font-size:1.75rem;padding:.75rem 1rem;border:.25rem solid var(--line);border-radius:1.1rem;
-  background:var(--panel);color:var(--ink);box-shadow:0 .3rem 0 var(--line);transition:transform .1s,background .2s,opacity .3s;min-height:5rem}
+.tsOpt{display:flex;align-items:center;gap:.8rem;text-align:left;font-weight:800;font-size:1.65rem;padding:.65rem 1rem;border:.2rem solid var(--line);border-radius:1.1rem;
+  background:var(--panel);color:var(--ink);box-shadow:0 .22rem 0 var(--line);transition:transform .1s,background .2s,opacity .3s;min-height:4.6rem}
 .tsOpt:hover{transform:translateY(-.15rem)}
-.tsOpt .k{flex:none;width:2.4rem;height:2.4rem;border-radius:.6rem;background:var(--ink);color:var(--panel);display:flex;align-items:center;justify-content:center;font-size:1.4rem}
+.tsOpt .k{flex:none;width:2rem;height:2rem;border-radius:.5rem;background:color-mix(in srgb,var(--ink) 12%,transparent);color:var(--ink2);display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+.tsOpt.right .k,.tsOpt.wrong .k{background:rgba(255,255,255,.25);color:#fff}
 .tsOpt.right{background:var(--good);color:#fff;animation:pop .4s}
 .tsOpt.wrong{background:var(--bad);color:#fff;animation:shake .4s}
 .tsOpt.dim{opacity:.45}
 .tsOpt.gone{visibility:hidden}
 .tsTimeRow{display:flex;align-items:center;gap:.8rem}
-.tsTimeRow b{font-size:1.5rem;min-width:7rem;text-align:right;white-space:nowrap}
+.tsTimeRow .roundbar{height:.8rem;margin-top:0;border-width:.15rem}
+.tsTimeRow b{font-size:1.3rem;min-width:7rem;text-align:right;white-space:nowrap;color:var(--ink2)}
+.tsActs{display:flex;gap:.6rem;flex-wrap:wrap;min-height:3.2rem;align-items:center}
+.tsActs .btn.big{font-size:1.9rem;padding:.55rem 1.6rem}
 .tsFact{min-height:5.2rem}
 .tsFact .msg{font-size:1.9rem;text-align:left;margin:0}
 .tsFactText{font-size:1.4rem;font-weight:700;color:var(--ink2)}
-.tsScene{flex:1.2;border:.3rem solid var(--line);border-radius:1.6rem;box-shadow:0 .45rem 0 var(--line);padding:.9rem 1rem;display:flex;flex-direction:column;gap:.5rem;color:#fff;min-width:0}
-.tsTitle{font-family:var(--display);font-weight:900;font-size:1.55rem;text-align:center;text-shadow:0 .15rem 0 rgba(0,0,0,.35)}
+.tsScene{position:relative;flex:1.5;border:.28rem solid var(--line);border-radius:1.6rem;box-shadow:0 .45rem 0 var(--line);padding:.7rem;display:flex;flex-direction:column;gap:.6rem;color:#fff;min-width:0}
+.tsBadge{position:absolute;top:1.4rem;left:1.4rem;z-index:3;font-family:var(--display);font-weight:700;font-size:1.7rem;background:rgba(19,15,40,.72);color:#fff;border-radius:999px;padding:.2rem 1rem;pointer-events:none}
+.tsBadge.bump{animation:pop .5s}
 .tsHead{display:flex;align-items:flex-end;justify-content:center;gap:.4rem;height:11.5rem}
 .tsMii svg{height:11.5rem;width:auto;filter:drop-shadow(0 .3rem .2rem rgba(0,0,0,.3))}
 .tsBubble{align-self:flex-start;background:#fff;color:#1d1640;font-weight:900;font-size:1.3rem;border-radius:1rem;padding:.4rem .8rem;border:.18rem solid #1d1640;max-width:11rem;opacity:0;transform:scale(.8)}
@@ -387,8 +421,7 @@ html[data-theme="dark"] .zoomframe{background:#f3efff}
 .tsTrackMini .tsNode .emoji{font-size:1.3rem}
 .tsTrackMini .tsNode small{font-size:.68rem}
 .tsTrackMini .tsNode .tick{width:1.2rem;height:1.2rem;font-size:.8rem;top:-.4rem}
-@media (max-aspect-ratio: 4/5){.tsWrap{flex-direction:column;gap:.8rem}.tsScene{flex:none;height:44vh}.tsQText{font-size:2rem}}
-.tsMeter{text-align:center;font-weight:800;font-size:1.35rem}
+@media (max-aspect-ratio: 4/5){.tsWrap{flex-direction:column;gap:.8rem}.tsScene{order:-1;flex:none;height:44vh}.tsQText{font-size:2rem}}
 .tsIntro,.tsEnd{display:flex;align-items:center;gap:2.4rem;max-width:80rem}
 .tsIntroMii svg,.tsEndMii svg{height:24rem;width:auto}
 .tsIntroText,.tsEndText{flex:1}
@@ -416,7 +449,10 @@ html[data-theme="dark"] .zoomframe{background:#f3efff}
   #utilbar{top:.6rem;right:.6rem;gap:.4rem}
   #utilbar .btn.icon{width:3.8rem;height:3.8rem;font-size:1.7rem;padding:0}
   #utilbar [data-u="keys"]{display:none}
-  body.ingame #utilbar{top:.6rem;right:.6rem;flex-direction:row;transform:none}
+  body.ingame #utilbar{top:.8rem;right:.8rem}
+  .umore{width:4.2rem!important;height:4.2rem!important;font-size:2rem!important}
+  .umenu{top:5rem;min-width:24rem}
+  .umi{font-size:1.6rem;padding:.7rem .8rem}
   #app.home .screen{padding:5.4rem 1.2rem 2rem}
   .hero{align-items:center;padding-right:0;gap:.6rem}
   .hero .title{font-size:3.6rem;white-space:normal;text-align:center}
@@ -436,21 +472,52 @@ html[data-theme="dark"] .zoomframe{background:#f3efff}
   .card kbd{display:none}
   .sectionhead .minibtns .btn{font-size:1.4rem}
   /* in-game: HUD sits under the utility buttons, stage scrolls, controls hug the bottom */
-  #hud{top:4.8rem;height:auto;padding:0 .8rem;gap:.5rem;flex-wrap:wrap}
-  #hudgame{font-size:1.7rem;padding:.25rem .6rem}
+  #hud{height:5.8rem;padding:0 5.8rem 0 .8rem;gap:.5rem}
+  #hudgame{font-size:2rem}
   #hudgame .hgname,#hudgame .note{display:none}
-  #hudmid{font-size:1.35rem;gap:.4rem}
-  #hudmid .pill{padding:.2rem .6rem}
-  #timer{font-size:2.2rem;min-width:6rem}
-  #timerbox [data-t="minus"],#timerbox [data-t="plus"]{display:none}
-  #stage,#app.streakmode #stage{top:10.4rem;bottom:6.6rem;padding:0 1rem;justify-content:flex-start;overflow-y:auto}
+  #hudmid{font-size:1.3rem;gap:.4rem}
+  #status{gap:.4rem}
+  .pill{padding:.15rem .6rem;font-size:1.3rem}
+  .ptsbadge{font-size:1.5rem;padding:.1rem .7rem}
+  #timerbox{height:4.2rem}
+  #timer{font-size:2.2rem;min-width:6rem;padding:0 .5rem}
+  #stage,#app.streakmode #stage{top:5.8rem;bottom:6.6rem;padding:0 1.2rem;justify-content:flex-start;overflow-y:auto}
+  #app.streakmode #stage{bottom:1rem}
   #controls{bottom:1rem;flex-wrap:wrap;gap:.6rem}
-  .tsWrap{flex-direction:column;gap:.8rem;height:auto}
-  .tsQ{flex:none;padding-top:0}
+  .tsWrap{flex-direction:column;gap:1rem;height:auto;padding-bottom:1rem}
+  .tsScene{order:-1;flex:none;height:auto}
+  .tsScene .tsWorld{flex:none;height:22rem}
+  .tsQ{flex:none;justify-content:flex-start}
   .tsQText{font-size:2.1rem}
   .tsOpt{font-size:1.6rem;min-height:4.4rem}
-  .tsScene{flex:none}
-  .tsScene .tsWorld{height:24rem}
+  /* the six mini games: stack side-by-side layouts, keep everything inside the screen */
+  #stage{top:10.8rem}
+  #scoreboard{top:5.8rem;left:.8rem;right:.8rem;width:auto;transform:none;flex-direction:row;flex-wrap:wrap}
+  #scoreboard .sb{flex:1;padding:.3rem .6rem}
+  .sbteam{font-size:1.3rem}
+  .layout-row{flex-direction:column;gap:1rem;width:100%}
+  .layout-row .pips{flex-direction:row;order:2}
+  .pip{width:4.2rem;height:3.4rem}
+  .pip.cur{transform:scale(1.08)}
+  .zside,.layout-row .zside{width:100%!important;min-height:0;order:3}
+  .zoomframe,.drawframe{width:28rem;height:28rem}
+  .celebframe{width:100%;max-width:36rem;height:auto;aspect-ratio:33/28.5}
+  .emojiseq{font-size:6rem}
+  .roundbar{width:min(44rem,88vw)}
+  .hl{gap:.8rem}
+  .hlcard{width:auto;flex:1;min-height:16rem;padding:1rem .6rem}
+  .hlcard .e{font-size:3.4rem} .hlcard .q{font-size:1.6rem} .hlcard .v{font-size:2.6rem}
+  .vs{width:3.8rem;height:3.8rem;font-size:1.8rem;flex:none}
+  .tiles{grid-template-columns:1fr 1fr;gap:1rem}
+  .tile{min-height:10rem;font-size:1.7rem}
+  .tile .e{font-size:3.4rem}
+  .ootq{font-size:2rem;text-align:center}
+  .why{font-size:1.6rem}
+  .answer{font-size:2.6rem}
+  .final,.final.two{min-width:0;width:100%;grid-template-columns:1fr}
+  .splash h1{font-size:3.6rem}
+  .rules{font-size:1.8rem}
+  #controls .btn.big{font-size:1.8rem;padding:.55rem 1.2rem}
   .tsIntro,.tsEnd{flex-direction:column;gap:1rem;text-align:center}
   .tsIntroMii svg,.tsEndMii svg{height:15rem}
   .tsIntroText h1,.tsEndText h1{font-size:2.8rem}
@@ -4416,7 +4483,7 @@ const Store = {
   set(k, v) { try { window.localStorage.setItem("tcg." + k, JSON.stringify(v)); } catch (e) { /* storage unavailable: ignore */ } },
 };
 
-const DEFAULTS = { dark: false, mute: false, legend: true, decoderTimer: 30, drawSpeed: "normal", stepAuto: 0, zoomPics: "photos", xmas: false, xmasMix: false, snow: true, celebFeatSecs: 20, celebChallenge: 10,
+const DEFAULTS = { dark: false, mute: false, legend: true, legendPin: false, decoderTimer: 30, drawSpeed: "normal", stepAuto: 0, zoomPics: "photos", xmas: false, xmasMix: false, snow: true, celebFeatSecs: 20, celebChallenge: 10,
   minutes: 3, customMin: 7, scoring: "group", teams: "Team Koala, Team Wombat", mode: "single", mix: ["zoom", "decoder"] };
 const S = Object.assign({}, DEFAULTS, Store.get("settings", {}));
 const saveSettings = () => Store.set("settings", S);
@@ -4642,7 +4709,7 @@ GAME_DEFS.zoom = {
     const controls = () => {
       const c = App.controlsEl, last = step >= LEVELS.length - 1;
       if (phase === "hold" || phase === "anim")
-        c.innerHTML = `<button class="btn ${last ? "primary" : "sun"} big" data-z="next">${last ? "👀 Reveal" : "🔍 Zoom out more"} <kbd>Space</kbd></button>
+        c.innerHTML = `<button class="btn primary big" data-z="next">${last ? "👀 Reveal" : "🔍 Zoom out more"} <kbd>Space</kbd></button>
           <button class="btn good" data-z="yes">✅ Got it <kbd>Y</kbd></button><button class="btn" data-z="hint">💡 Hint <kbd>H</kbd></button>${last ? "" : `<button class="btn" data-z="reveal">👀 Reveal <kbd>R</kbd></button>`}`;
       else if (!judged) c.innerHTML = judgeButtonsHTML(step, "data-z");
       else c.innerHTML = `<button class="btn primary big" data-z="next">Next ➜ <kbd>Space</kbd></button>`;
@@ -4863,7 +4930,7 @@ GAME_DEFS.hl = {
     const status = () => App.setStatus(`<span class="pill">⛓️ Chain: <b>${chain}</b></span>${bestChain ? `<span class="pill">🏅 Best: ${bestChain}</span>` : ""}`);
     const controls = () => {
       const c = App.controlsEl;
-      if (phase === "guess") c.innerHTML = `<button class="btn good big" data-h="up">⬆️ Higher <kbd>↑</kbd></button><button class="btn bad big" data-h="down">⬇️ Lower <kbd>↓</kbd></button><button class="btn" data-h="skip">⏭ New pair <kbd>→</kbd></button>`;
+      if (phase === "guess") c.innerHTML = `<button class="btn primary big" data-h="up">⬆️ Higher <kbd>↑</kbd></button><button class="btn primary big" data-h="down">⬇️ Lower <kbd>↓</kbd></button><button class="btn" data-h="skip">⏭ New pair <kbd>→</kbd></button>`;
       else c.innerHTML = phase === "revealed" ? `<button class="btn primary big" data-h="next">Next ➜ <kbd>Space</kbd></button>` : "";
       $$("[data-h]").forEach(x => x.onclick = () => act(x.dataset.h));
     };
@@ -5039,7 +5106,7 @@ GAME_DEFS.draw = {
     const controls = () => {
       const c = App.controlsEl, last = step >= ends.length - 1;
       if (phase === "hold" || phase === "anim")
-        c.innerHTML = `<button class="btn ${last ? "primary" : "sun"} big" data-w="next">${last ? "👀 Reveal" : "✏️ Draw more"} <kbd>Space</kbd></button>
+        c.innerHTML = `<button class="btn primary big" data-w="next">${last ? "👀 Reveal" : "✏️ Draw more"} <kbd>Space</kbd></button>
           <button class="btn good" data-w="yes">✅ Got it <kbd>Y</kbd></button><button class="btn" data-w="hint">💡 Hint <kbd>H</kbd></button>${last ? "" : `<button class="btn" data-w="reveal">👀 Reveal <kbd>R</kbd></button>`}`;
       else if (!judged) c.innerHTML = judgeButtonsHTML(step, "data-w");
       else c.innerHTML = `<button class="btn primary big" data-w="next">Next ➜ <kbd>Space</kbd></button>`;
@@ -5228,7 +5295,7 @@ GAME_DEFS.celeb = {
     const controls = () => {
       const C = App.controlsEl, ev = events[nextEv];
       const nextLbl = !ev ? "" : ev.type === "hint" ? "💡 Next hint" : ev.type === "feat" ? `${FEATURES[ev.k].icon} Show ${FEATURES[ev.k].label.toLowerCase()}` : "👀 Reveal";
-      if (phase === "play") C.innerHTML = `<button class="btn good big" data-c="yes">✅ Got it <kbd>Y</kbd></button><button class="btn sun big" data-c="skip">⏭ ${nextLbl} <kbd>Space</kbd></button>${ev && ev.type === "end" ? "" : `<button class="btn" data-c="reveal">👀 Reveal <kbd>R</kbd></button>`}`;
+      if (phase === "play") C.innerHTML = `<button class="btn good big" data-c="yes">✅ Got it <kbd>Y</kbd></button><button class="btn primary big" data-c="skip">⏭ ${nextLbl} <kbd>Space</kbd></button>${ev && ev.type === "end" ? "" : `<button class="btn" data-c="reveal">👀 Reveal <kbd>R</kbd></button>`}`;
       else if (phase === "revealed" && !judged) C.innerHTML = `<button class="btn good big" data-c="yes">✅ They got it +${finalPts} <kbd>Y</kbd></button><button class="btn bad big" data-c="no">❌ Nobody <kbd>N</kbd></button><button class="btn primary" data-c="next">Next ➜ <kbd>Space</kbd></button>`;
       else if (phase === "revealed") C.innerHTML = `<button class="btn primary big" data-c="next">Next ➜ <kbd>Space</kbd></button>`;
       else C.innerHTML = "";
@@ -5429,8 +5496,9 @@ GAME_DEFS.streak = {
       lifeline = true, skipLeft = 1, removed = [], asked = 0, right = 0, lastTick = 99, qNo = 0, sc = null, hurried = false;
     const meter = (justDone = -1) => {
       $("#tsTrackWrap").innerHTML = streakTrack(p, goal, step, justDone);
-      $("#tsMeter").innerHTML = `⭐ <b>${step}</b> / ${goal} in a row`;
-      App.setStatus(`<span class="ptsbadge">⭐ ${step} / ${goal}</span><span class="pill">🔥 ${step} in a row</span>`);
+      // Progress is shown once: a badge on the scene plus the station track under it.
+      const bd = $("#tsBadge"); bd.innerHTML = `<span class="emoji">⭐</span> ${step} / ${goal}`;
+      if (justDone >= 0) { bd.classList.remove("bump"); void bd.offsetWidth; bd.classList.add("bump"); }
     };
     // Fallback (no scene engine): the old flat avatar with a speech bubble.
     const flat = (mood, bubble) => {
@@ -5439,8 +5507,8 @@ GAME_DEFS.streak = {
       if (bubble != null) { const b = $("#tsBubble"); b.textContent = bubble; b.classList.remove("show"); void b.offsetWidth; b.classList.add("show"); }
     };
     const controls = () => {
-      const C = App.controlsEl;
-      if (phase === "ask") C.innerHTML = `${lifeline ? `<button class="btn sun" data-s="5050">🎲 50:50 <kbd>H</kbd></button>` : ""}${skipLeft ? `<button class="btn" data-s="skip">⏭ Skip (1 left) <kbd>→</kbd></button>` : ""}`;
+      const C = $("#tsActs"); if (!C) return;
+      if (phase === "ask") C.innerHTML = `${lifeline ? `<button class="btn small ghost" data-s="5050">🎲 50:50 <kbd>H</kbd></button>` : ""}${skipLeft ? `<button class="btn small ghost" data-s="skip">⏭ Skip (1 left) <kbd>→</kbd></button>` : ""}`;
       else if (phase === "answered") C.innerHTML = `<button class="btn primary big" data-s="next">Next question ➜ <kbd>Space</kbd></button>`;
       else C.innerHTML = "";
       $$("[data-s]", C).forEach(b => b.onclick = () => act(b.dataset.s));
@@ -5489,11 +5557,11 @@ GAME_DEFS.streak = {
           <div class="tsQ"><div class="tsCat" id="tsCat"></div><div class="tsQText" id="tsQText"></div>
             <div class="tsOpts" id="tsOpts"></div>
             <div class="tsTimeRow"><div class="roundbar" id="tsTimer" style="width:100%"><i></i></div><b id="tsSecs"></b></div>
+            <div class="tsActs" id="tsActs"></div>
             <div id="tsFact" class="tsFact"></div></div>
-          <div class="tsScene" style="background:linear-gradient(160deg,${p.scene},${p.sceneTo})">
-            <div class="tsTitle">Help ${esc(p.name)} ${esc(p.goal)} ${p.finish}</div>
-            <div class="tsWorld" id="tsWorld"></div>
-            <div id="tsTrackWrap" class="tsTrackMini"></div><div class="tsMeter" id="tsMeter"></div></div></div>`;
+          <div class="tsScene" style="background:linear-gradient(160deg,${p.scene},${p.sceneTo})" aria-label="Help ${esc(p.name)} ${esc(p.goal)}">
+            <div class="tsWorld" id="tsWorld"></div><div class="tsBadge" id="tsBadge"></div>
+            <div id="tsTrackWrap" class="tsTrackMini"></div></div></div>`;
         const world = $("#tsWorld");
         try { sc = Scenes.create(world, p, goal, streakStations(p, goal)); } catch (e) { console.error(e); sc = null; }
         if (sc) sc.intro();
@@ -5562,6 +5630,7 @@ const App = {
     document.addEventListener("keydown", e => this.onKey(e));
     ["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => Sound.init(), { passive: true }));
     document.addEventListener("fullscreenchange", () => this.renderUtil());
+    document.addEventListener("pointerdown", e => { if (this._menu && !e.target.closest("#utilbar")) this.closeMenu(); });
     setInterval(() => this.tickTimer(), 200);
     const loop = (ts) => { const dt = this.lastTs ? Math.min(100, ts - this.lastTs) : 16; this.lastTs = ts;
       if (this.screen === "game" && this.game && !this.paused) { try { this.game.frame(dt); } catch (e) { console.error(e); } }
@@ -5571,24 +5640,45 @@ const App = {
 
   /* ---------- utility bar ---------- */
   renderUtil() {
-    const fs = !!document.fullscreenElement;
-    $("#utilbar").innerHTML = `
+    const fs = !!document.fullscreenElement, el = $("#utilbar");
+    if (this.screen === "home") {
+      this._menu = false;
+      el.innerHTML = `
       <button class="btn icon" title="Fullscreen (F)" data-u="fs"><span class="emoji">${fs ? "🗗" : "⛶"}</span></button>
       <button class="btn icon" title="Mute (M)" data-u="mute"><span class="emoji">${S.mute ? "🔇" : "🔊"}</span></button>
       <button class="btn icon" title="Dark mode" data-u="dark"><span class="emoji">${S.dark ? "☀️" : "🌙"}</span></button>
-      <button class="btn icon ${S.legend ? "on" : ""}" title="Keyboard legend (K)" data-u="keys"><span class="emoji">⌨️</span></button>
+      <button class="btn icon ${S.legendPin ? "on" : ""}" title="Keyboard keys (K)" data-u="keys"><span class="emoji">⌨️</span></button>
       <button class="btn icon" title="Host answers: private pop-up (A)" data-u="host"><span class="emoji">🔑</span></button>
-      ${this.screen === "home" ? `<button class="btn icon" title="Settings" data-u="settings"><span class="emoji">⚙️</span></button>` : ""}`;
-    $$("[data-u]").forEach(b => b.onclick = () => this.util(b.dataset.u));
+      <button class="btn icon" title="Settings" data-u="settings"><span class="emoji">⚙️</span></button>`;
+    } else {
+      // In a game everything the host rarely needs lives behind one button, so the play area stays clear.
+      const s = this.session, timed = this.screen === "game" && s && !s.untimed;
+      const item = (u, ic, label, key, on) => `<button class="umi ${on ? "on" : ""}" data-u="${u}" role="menuitem"><span class="emoji">${ic}</span><span>${label}</span>${key ? `<kbd>${key}</kbd>` : ""}</button>`;
+      el.innerHTML = `<button class="btn icon umore ${this._menu ? "open" : ""}" data-u="menu" title="Host menu" aria-haspopup="menu" aria-expanded="${!!this._menu}">⋯</button>
+        <div class="umenu" role="menu" ${this._menu ? "" : "hidden"}>
+          ${timed ? `<div class="umrow">${item("minus", "⏪", "−30s")}${item("plus", "⏩", "+30s")}</div>` : ""}
+          ${item("fs", fs ? "🗗" : "⛶", fs ? "Exit fullscreen" : "Fullscreen", "F")}
+          ${item("mute", S.mute ? "🔇" : "🔊", S.mute ? "Sound off" : "Sound on", "M")}
+          ${item("dark", S.dark ? "☀️" : "🌙", S.dark ? "Light mode" : "Dark mode")}
+          ${item("keys", "⌨️", "Always show keys", "K", S.legendPin)}
+          ${item("host", "🔑", "Host answers", "A")}
+          <hr>${item("exit", "🏠", "Back to menu", "Esc")}
+        </div>`;
+    }
+    $$("[data-u]", el).forEach(b => b.onclick = (e) => { e.stopPropagation(); this.util(b.dataset.u); });
   },
+  closeMenu() { if (this._menu) { this._menu = false; this.renderUtil(); } },
   util(u) {
+    if (u === "menu") { this._menu = !this._menu; this.renderUtil(); return; }
+    if (u === "minus" || u === "plus") { this.adjust(u === "plus" ? 30 : -30); return; } // menu stays open for repeat taps
+    if (u === "exit") { this._menu = false; this.home(); return; }
     if (u === "fs") this.fullscreen();
     if (u === "mute") { S.mute = !S.mute; saveSettings(); this.toast(S.mute ? "🔇 Sound off" : "🔊 Sound on"); }
     if (u === "dark") { S.dark = !S.dark; saveSettings(); document.documentElement.dataset.theme = S.dark ? "dark" : "light"; }
-    if (u === "keys") { S.legend = !S.legend; saveSettings(); this.renderLegend(); }
+    if (u === "keys") { S.legendPin = !S.legendPin; saveSettings(); this.renderLegend(true); this.toast(S.legendPin ? "⌨️ Keys always shown" : "⌨️ Keys hidden (they show briefly on each screen)"); }
     if (u === "settings") this.settings();
     if (u === "host") Host.open();
-    this.renderUtil();
+    this._menu = false; this.renderUtil();
   },
   fullscreen() {
     try { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => this.toast("Fullscreen isn't available here. Try F11"));
@@ -5601,9 +5691,9 @@ const App = {
   },
 
   /* ---------- legend ---------- */
-  renderLegend() {
-    let el = $("#legend"); if (el) el.remove();
-    if (!S.legend) return;
+  renderLegend(keep) {
+    let el = $("#legend"); if (el) el.remove(); clearTimeout(this._lt);
+    if (!S.legendPin && keep === true) return; // just unpinned: hide now
     el = document.createElement("div"); el.id = "legend";
     let rows;
     if (this.screen === "game" && this.gameDef) {
@@ -5616,6 +5706,7 @@ const App = {
     else rows = [["Esc", "Menu"]];
     el.innerHTML = `<div class="lrow">${rows.map(r => `<span><kbd>${r[0]}</kbd> ${r[1]}</span>`).join("")}</div>`;
     document.body.appendChild(el);
+    if (!S.legendPin) this._lt = setTimeout(() => el.classList.add("fade"), this.screen === "home" ? 8000 : 6000);
   },
 
   /* ---------- screens ---------- */
@@ -5623,7 +5714,7 @@ const App = {
     this.screen = name; this.paused = false; $("#pauseov") && $("#pauseov").remove();
     if (typeof gsap !== "undefined") gsap.globalTimeline.resume();
     document.body.classList.toggle("ingame", name !== "home");
-    $("#app").innerHTML = html; $("#app").className = name; this.renderUtil(); this.renderLegend(); Snow.update();
+    $("#app").innerHTML = html; $("#app").className = name; this._menu = false; this.renderUtil(); this.renderLegend(); Snow.update();
   },
   home() {
     if (this.game) { try { this.game.destroy(); } catch (e) {} this.game = null; }
@@ -5637,12 +5728,12 @@ const App = {
       <div class="subtitle">${S.xmas ? "🎅 Christmas Edition: festive games to kick off the meeting!" : "Quick games to kick off the meeting. Pick one and go!"}</div></header>
       <section class="streakbanner">
         <div class="sbText"><div class="sbKicker">★ Team game</div><h2><span class="emoji">🏆</span> Team Streak</h2><p>Trivia together. Get the run going to help a teammate reach their goal. One wrong answer ends it!</p>
-          <div class="sbBtns"><button class="btn primary big" data-ts="3"><span class="emoji">⏱️</span> 3 min <kbd>T</kbd></button><button class="btn sun big" data-ts="5"><span class="emoji">⏱️</span> 5 min</button></div></div>
+          <div class="sbBtns"><button class="btn primary big" data-ts="3"><span class="emoji">⏱️</span> 3 min <kbd>T</kbd></button><button class="btn primary big" data-ts="5"><span class="emoji">⏱️</span> 5 min</button></div></div>
         <div class="sbStage"><div class="sbHeads">${heads}</div></div>
       </section>
       <div class="sectionhead"><h2><span class="emoji">⚡</span> Mini games</h2><div class="minibtns">
-        <button class="btn pink" data-h="surprise"><span class="emoji">🎲</span> Surprise me <kbd>S</kbd></button>
-        <button class="btn teal" data-h="mix"><span class="emoji">🔀</span> Mix it up <kbd>X</kbd></button>
+        <button class="btn" data-h="surprise"><span class="emoji">🎲</span> Surprise me <kbd>S</kbd></button>
+        <button class="btn" data-h="mix"><span class="emoji">🔀</span> Mix it up <kbd>X</kbd></button>
         <button class="btn ${S.xmas ? "on" : ""}" data-h="xmas"><span class="emoji">🎄</span> Christmas ${S.xmas ? "on" : "off"} <kbd>C</kbd></button></div></div>
       <div class="cards">${cards}</div></div>`);
     $$("[data-ts]").forEach(b => b.onclick = () => this.streakSetup(+b.dataset.ts));
@@ -5808,7 +5899,7 @@ const App = {
         <div class="lbl">Display & sound</div><div class="row">
           <button class="chip ${S.dark ? "on" : ""}" data-t="dark">🌙 Dark mode</button>
           <button class="chip ${S.mute ? "on" : ""}" data-t="mute">🔇 Mute</button>
-          <button class="chip ${S.legend ? "on" : ""}" data-t="legend">⌨️ Keyboard legend</button></div>
+          <button class="chip ${S.legendPin ? "on" : ""}" data-t="legendPin">⌨️ Always show keys</button></div>
         <div class="lbl">No-repeat history</div>
         <div class="note" style="margin:.2rem 0 .4rem">Seen in this browser so far: ${this.historyStats()}</div>
         <div class="row"><button class="btn bad small" data-r="hist">🗑️ Reset history</button><span class="note" id="histnote">The app avoids items you've seen in recent sessions${this.storageOK() ? "." : " (browser storage is unavailable, so history only lasts this session)."}</span></div>
@@ -5816,7 +5907,7 @@ const App = {
       const m = w.querySelector(".modal");
       $$("[data-k]", m).forEach(b => b.onclick = () => { const v = b.dataset.v; S[b.dataset.k] = isNaN(+v) ? v : +v; saveSettings(); draw(); });
       $$("[data-t]", m).forEach(b => b.onclick = () => { const k = b.dataset.t; S[k] = k === "snow" ? S.snow === false : !S[k]; saveSettings();
-        this.applyTheme(); if (k === "xmas" && S.xmas) Sound.jingle(); this.renderUtil(); this.renderLegend(); draw(); });
+        this.applyTheme(); if (k === "xmas" && S.xmas) Sound.jingle(); this.renderUtil(); this.renderLegend(true); draw(); });
       $$("[data-xm]", m).forEach(b => b.onclick = () => { S.xmasMix = b.dataset.xm === "1"; saveSettings(); draw(); });
       $("[data-r=credits]", m).onclick = () => this.credits();
       $("[data-r=hist]", m).onclick = () => { History.reset(); $("#histnote").textContent = "✅ History cleared. Everything is fresh again."; setTimeout(() => this.settings(), 900); Sound.chime(); };
@@ -5874,8 +5965,7 @@ const App = {
         <div id="hudmid"><span id="status"></span><span id="lastpill"></span></div>
         <div id="timerbox">
           <div><div id="timer">${s.untimed ? "∞" : fmtTime(this.remaining())}</div><div id="timersub"></div></div>
-          <button class="btn icon" data-t="pause" title="Pause (P)"><span class="emoji" id="pauseic">⏸️</span></button>
-          ${s.untimed ? "" : `<button class="btn small" data-t="minus" title="Remove 30 seconds">−30s</button><button class="btn small" data-t="plus" title="Add 30 seconds">+30s</button>`}
+          <button class="tbtn" data-t="pause" title="Pause (P)" aria-label="Pause"><span class="emoji" id="pauseic">⏸️</span></button>
         </div></div>
       <div id="stage"></div><div id="controls"></div><div id="scoreboard"></div>`);
     $$("[data-t]").forEach(b => b.onclick = () => { const t = b.dataset.t; if (t === "pause") this.togglePause(); else this.adjust(t === "plus" ? 30 : -30); });
@@ -6039,6 +6129,7 @@ const App = {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (this.modal) { if (this.modal.onKey && this.modal.onKey(k, e)) e.preventDefault(); return; }
     if (typing) return;
+    if (k === "escape" && this._menu) { this.closeMenu(); e.preventDefault(); return; }
     const handled = () => e.preventDefault();
     if (k === "f") { this.fullscreen(); return handled(); }
     if (k === "m") { this.util("mute"); return handled(); }
