@@ -21,7 +21,7 @@ sources in `src/` and run `./build.sh` to regenerate it:
 | `src/content` | Questions, puzzles, decks, Christmas content and the Team Streak teammates |
 | `src/characters` | One config per teammate for the animated characters |
 | `src/rig` | `rig.js` draws a character as layered SVG; `puppet.js` animates it (GSAP) |
-| `src/scenes` | Team Streak worlds: `stage.js` (shared camera, effects, default scene), `golf.js` (Adam), `hyrox.js` (Michelle), `dogshow.js` (Sunila), `merch.js` (Nino), `gin.js` (Karl), `collect.js` (Stirling) |
+| `src/scenes` | Team Streak worlds: `stage.js` (shared camera, effects, default scene), `golf.js` (Adam), `hyrox.js` (Michelle), `dogshow.js` (Sunila), `merch.js` (Nino), `gin.js` (Karl), `collect.js` (Stirling), `screens.js` (Blake) |
 | `src/site` | Page shell, CSS and the game engine/UI |
 | `src/vendor` | GSAP 3.14.2 (GreenSock standard licence), inlined into the page |
 
