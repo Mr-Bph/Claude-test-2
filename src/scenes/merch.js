@@ -70,10 +70,10 @@ SCENE_BUILDERS.nino = function merchScene(host, person, goal, stations) {
   const stand = {};
   sel.forEach((k, j) => {
     const x = xs[j], g = el("g", {}, world), lab = `${stations[j].l}`, w = Math.max(84, lab.length * 8 + 30);
-    g.insertAdjacentHTML("beforeend", `<path d="M${x - 40} -10 V${G - 238} M${x + 40} -10 V${G - 238}" stroke="#8aa2bf" stroke-width="2"/>
-      <rect x="${x - w / 2}" y="${G - 240}" width="${w}" height="30" rx="15" fill="url(#mc-brand)" stroke="#fff" stroke-width="3"/>
-      <text class="mc-sign" x="${x}" y="${G - 225}" text-anchor="middle" dominant-baseline="central">${esc(lab)}</text>
-      <g class="mc-tick" opacity="0"><circle cx="${x + w / 2}" cy="${G - 240}" r="11" fill="#2fbf71" stroke="#fff" stroke-width="2.5"/><path d="M${x - 5 + w / 2} ${G - 240} l4 4 l7 -8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></g>`);
+    g.insertAdjacentHTML("beforeend", `<path d="M${x - 40} -10 V${G - 226} M${x + 40} -10 V${G - 226}" stroke="#8aa2bf" stroke-width="2"/>
+      <rect x="${x - w / 2}" y="${G - 228}" width="${w}" height="28" rx="14" fill="url(#mc-brand)" stroke="#fff" stroke-width="3"/>
+      <text class="mc-sign" x="${x}" y="${G - 214}" text-anchor="middle" dominant-baseline="central">${esc(lab)}</text>
+      <g class="mc-tick" opacity="0"><circle cx="${x + w / 2}" cy="${G - 228}" r="11" fill="#2fbf71" stroke="#fff" stroke-width="2.5"/><path d="M${x - 5 + w / 2} ${G - 228} l4 4 l7 -8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></g>`);
     if (k === "checkout") {
       g.insertAdjacentHTML("beforeend", `<rect x="${x + 150}" y="${G - 78}" width="150" height="80" rx="8" fill="#fff" stroke="#bcd3ea" stroke-width="3"/><rect x="${x + 150}" y="${G - 78}" width="150" height="14" rx="6" fill="url(#mc-brand)"/>
         <g class="mc-reg"><rect x="${x + 196}" y="${G - 122}" width="64" height="44" rx="6" fill="#2a2840"/><rect class="mc-screen" x="${x + 204}" y="${G - 116}" width="48" height="18" rx="3" fill="#3bceac"/><text class="mc-screen-t" x="${x + 228}" y="${G - 107}" text-anchor="middle" dominant-baseline="central">$0.00</text></g>
@@ -122,7 +122,7 @@ SCENE_BUILDERS.nino = function merchScene(host, person, goal, stations) {
       .to(hero.pos, { x, duration: dur, ease: "sine.inOut" }, 0).to(cart, { wob: 1.5, duration: .12, yoyo: true, repeat: Math.round(dur / .24) }, 0)
       .add(hero.pup.walking(false), dur - .15).add(() => { follow = null; }).add(S.camTo(S.frame(x + 60), .45, "sine.out"));
   };
-  const tick = (j) => { const t = world.querySelectorAll(".mc-tick")[j]; if (t) gsap.fromTo(t, { opacity: 0, scale: .2, svgOrigin: `${xs[j]} ${G - 225}` }, { opacity: 1, scale: 1, duration: .5, ease: "back.out(3)" }); };
+  const tick = (j) => { const t = world.querySelectorAll(".mc-tick")[j]; if (t) gsap.fromTo(t, { opacity: 0, scale: .2, svgOrigin: `${xs[j]} ${G - 214}` }, { opacity: 1, scale: 1, duration: .5, ease: "back.out(3)" }); };
   // where the next item sits in the trolley (stacking up and over the rim)
   const slot = (n) => ({ x: 46 + (n % 3) * 30, y: -50 - Math.floor(n / 3) * 24 });
   const putCapOn = () => {
