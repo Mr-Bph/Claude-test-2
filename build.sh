@@ -5,13 +5,19 @@
 #   src/characters teammate configs for the rigged characters
 #   src/rig        rig (draws a character) + puppet (animates it with GSAP)
 #   src/scenes     Team Streak worlds (stage.js = shared scene kit + default scene)
-#   src/vendor     GSAP (inlined: the site's CSP only allows inline scripts)
+#   src/vendor     GSAP and the Fredoka display font (inlined: the site's CSP only allows inline scripts and data: fonts)
 # Photo data needs tools/celebs/celeb_out and tools/zoom/zoom_out (see their READMEs).
 set -euo pipefail
 cd "$(dirname "$0")"
 out=public/index.html
 {
-  cat src/site/head.html
+  # head.html carries a placeholder for the embedded display font (the CSP blocks font requests)
+  python3 - <<'PYF'
+import base64
+css = open("src/site/head.html").read()
+font = base64.b64encode(open("src/vendor/fonts/fredoka-latin.woff2", "rb").read()).decode()
+print(css.replace("/*@FREDOKA@*/", font), end="")
+PYF
   printf '<script>\n'; cat src/vendor/gsap-3.14.2.min.js; printf '\n</script>\n'
   printf '<script>\n"use strict";\n'
   cat src/content/games.js src/content/decks-drawings.js src/content/christmas.js src/content/team-streak.js \

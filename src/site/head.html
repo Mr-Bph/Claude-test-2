@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; media-src data: blob:">
 <title>Team Connect Games</title>
 <meta name="description" content="Quick-fire, screen-share friendly icebreaker games for the start of a team meeting: Zoom Out, Emoji Decoder, Higher or Lower, Odd One Out and Draw It Back.">
 <meta name="theme-color" content="#6c2bd9">
@@ -14,6 +14,8 @@
 <!-- Icon is inline so the page makes no extra requests, online or offline -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%236c2bd9'/%3E%3Ctext x='50' y='70' font-size='60' text-anchor='middle'%3E%F0%9F%8E%89%3C/text%3E%3C/svg%3E">
 <style>
+/* Fredoka (SIL Open Font License 1.1, see src/vendor/fonts/OFL-Fredoka.txt): headings, buttons, scene signs */
+@font-face{font-family:"Fredoka";font-weight:300 700;font-display:swap;src:url(data:font/woff2;base64,/*@FREDOKA@*/) format("woff2")}
 /* =====================================================================
    TEAM CONNECT GAMES: styles
    Everything is sized in rem; the root size scales with the window so
@@ -26,7 +28,7 @@
   --tile1:#ffd84d; --tile2:#7fe0d4; --tile3:#ffa3c4; --tile4:#b9a4ff;
   --emoji:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji","Twemoji Mozilla",sans-serif;
   --font:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
-  --display:"Arial Rounded MT Bold","Segoe UI Black","Segoe UI",system-ui,Arial,sans-serif;
+  --display:"Fredoka","Arial Rounded MT Bold","Segoe UI Black","Segoe UI",system-ui,Arial,sans-serif;
   font-size:min(1.25vw,2.22vh);
 }
 html[data-theme="dark"]{
@@ -49,8 +51,11 @@ html[data-xmas="1"] .btn.pink{background:var(--accent)}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden}
 body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:1.6rem;line-height:1.25;
-  background-image:radial-gradient(circle at 10% 15%,var(--bg2) 0 12rem,transparent 12.1rem),
-  radial-gradient(circle at 92% 90%,var(--bg2) 0 16rem,transparent 16.1rem);transition:background-color .3s,color .3s}
+  background-image:radial-gradient(circle at 6% 10%,var(--bg2) 0 13rem,transparent 13.1rem),
+  radial-gradient(circle at 96% 96%,var(--bg2) 0 18rem,transparent 18.1rem),
+  radial-gradient(color-mix(in srgb,var(--ink) 9%,transparent) .11rem,transparent .14rem);background-size:auto,auto,2.2rem 2.2rem;transition:background-color .3s,color .3s}
+h1,h2,h3,.btn{font-family:var(--display)}
+.btn{font-weight:600;letter-spacing:.01rem}
 button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
 .emoji{font-family:var(--emoji);font-style:normal;line-height:1}
 .hidden{display:none!important}
@@ -86,18 +91,23 @@ button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
 body.ingame #utilbar{top:50%;right:1rem;flex-direction:column;transform:translateY(-50%)}
 
 /* ---------- home ---------- */
-.title{font-family:var(--display);font-weight:900;font-size:4.3rem;margin:0;letter-spacing:-.05rem;text-align:center;line-height:1}
-.title .t1{color:var(--accent)} .title .t2{color:var(--accent2)}
-.subtitle{font-size:1.7rem;color:var(--ink2);margin:.5rem 0 1.4rem;font-weight:600;text-align:center}
+.title{font-family:var(--display);font-weight:700;font-size:4.2rem;margin:0;letter-spacing:-.02rem;text-align:center;line-height:1}
+.title .t1,.title .t2,.title .t3{-webkit-text-stroke:.16rem var(--line);paint-order:stroke fill;text-shadow:.12rem .3rem 0 var(--line)}
+.title .t1{color:var(--accent)} .title .t2{color:var(--accent2)} .title .t3{color:var(--sun)}
+.title .emoji{display:inline-block;transform:rotate(-12deg);animation:wiggle 2.6s ease-in-out infinite}
+.subtitle{font-size:1.6rem;color:var(--ink2);margin:.4rem 0 1rem;font-weight:600;text-align:center}
 .cards{display:grid;grid-template-columns:repeat(6,1fr);gap:1.1rem;width:100%;max-width:92rem}
-.card{border:.25rem solid var(--line);border-radius:1.6rem;padding:1.4rem 1.2rem 1.2rem;background:var(--panel);box-shadow:0 .5rem 0 var(--line);
-  text-align:center;cursor:pointer;transition:transform .15s;display:flex;flex-direction:column;align-items:center;gap:.5rem;position:relative}
-.card:hover{transform:translateY(-.4rem) rotate(-1deg)}
-.card .ic{font-size:4.4rem;height:5.2rem;display:flex;align-items:center;justify-content:center}
+.card{border:.25rem solid var(--line);border-radius:1.6rem;padding:1rem .9rem .9rem;background:var(--panel);box-shadow:0 .45rem 0 var(--line);
+  text-align:center;cursor:pointer;transition:transform .15s,box-shadow .15s;display:flex;flex-direction:column;align-items:center;gap:.35rem;position:relative}
+.card:hover,.card:focus-visible{transform:translateY(-.35rem) rotate(-1deg);box-shadow:0 .8rem 0 var(--line);outline:none}
+.card .ic{width:4.6rem;height:4.6rem;border-radius:50%;background:color-mix(in srgb,var(--c) 26%,var(--panel));border:.22rem solid var(--line);display:flex;align-items:center;justify-content:center;font-size:2.2rem;
+  box-shadow:inset 0 -.4rem 0 color-mix(in srgb,var(--c) 45%,transparent)}
 .card:hover .ic{animation:wiggle .5s ease infinite}
-.card h3{margin:0;font-size:1.8rem;font-family:var(--display)}
-.card p{margin:0;font-size:1.2rem;color:var(--ink2);font-weight:600}
-.card .band{position:absolute;left:0;right:0;top:0;height:.9rem;border-radius:1.3rem 1.3rem 0 0}
+.card h3{margin:0;font-size:1.5rem;font-weight:700;line-height:1.05}
+.card p{margin:0;font-size:1.15rem;color:var(--ink2);font-weight:600;line-height:1.25}
+.card kbd{position:absolute;top:.7rem;left:.7rem}
+.card::after{content:"";position:absolute;left:1.2rem;right:1.2rem;bottom:-.25rem;height:.5rem;border-radius:999px;background:var(--c);opacity:0;transition:opacity .2s}
+.card:hover::after{opacity:1}
 .homebtns{display:flex;gap:1.2rem;margin-top:1.6rem;flex-wrap:wrap;justify-content:center}
 
 /* ---------- modal ---------- */
@@ -274,30 +284,32 @@ html[data-theme="dark"] .zoomframe{background:#f3efff}
 .creditlist .src{color:var(--ink2);word-break:break-all;font-size:.9rem}
 .zside .answer{font-size:2.6rem}
 /* ---------- home: sections ---------- */
-#app.home .screen{justify-content:flex-start;padding-top:4.2rem}
-#app.home .title{font-size:3.8rem}
-#app.home .subtitle{font-size:1.5rem;margin:.3rem 0 .6rem}
-#app.home .card kbd{position:absolute;top:1.3rem;left:.6rem}
-.sectionhead{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:92rem;margin:.2rem 0 .6rem}
-.sectionhead h2,.streakbanner h2{margin:0;font-family:var(--display);font-size:2.2rem}
-.streakbanner h2{white-space:nowrap}
-.minibtns{display:flex;gap:.7rem}
-.minibtns .btn{font-size:1.25rem;padding:.4rem .9rem}
-#app.home .card{padding:1.1rem .7rem .7rem;gap:.2rem}
-#app.home .card .ic{font-size:2.9rem;height:3.4rem}
-#app.home .card h3{font-size:1.5rem;line-height:1.1}
-#app.home .card p{font-size:1rem;line-height:1.2}
-.streakbanner{display:flex;align-items:center;gap:1.2rem;width:100%;max-width:92rem;margin-top:1.1rem;padding:.7rem 1.3rem;border:.28rem solid var(--line);border-radius:1.6rem;
-  background:linear-gradient(110deg,var(--sun),#ffd96b 40%,var(--accent2));box-shadow:0 .5rem 0 var(--line);color:#1d1640}
-.sbText{flex:1.1}
-.sbText p{margin:.3rem 0 0;font-weight:700;font-size:1.25rem}
-.sbHeads{flex:2;display:flex;justify-content:center;gap:.2rem}
-.tsHeadMini{display:flex;flex-direction:column;align-items:center;width:5.6rem}
-.tsHeadMini svg{height:5.6rem;width:auto;animation:miiIdle 2.4s ease-in-out infinite}
+#app.home .screen{justify-content:flex-start;padding-top:1.1rem;padding-bottom:3.6rem;gap:0;overflow-y:auto}
+#app.home .screen > *{flex-shrink:0}
+.hero{box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;gap:.3rem;width:100%;max-width:92rem;min-height:4.4rem;padding-right:29rem;margin-bottom:1.3rem}
+.hero .title{font-size:3.3rem;text-align:left;white-space:nowrap}
+.hero .subtitle{margin:0;text-align:left;font-size:1.4rem;line-height:1.25;padding-left:5.2rem}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:92rem;margin:1rem 0 .6rem;gap:1rem;flex-wrap:wrap}
+.sectionhead h2,.streakbanner h2{margin:0;font-family:var(--display);font-weight:700;font-size:2.3rem}
+.minibtns{display:flex;gap:.7rem;flex-wrap:wrap}
+.minibtns .btn{font-size:1.3rem;padding:.4rem .9rem}
+/* the featured Team Streak banner: text and buttons on the left, the cast on a little stage */
+.streakbanner{position:relative;display:flex;align-items:stretch;gap:1.4rem;width:100%;max-width:92rem;padding:.9rem 1.2rem .9rem 1.6rem;border:.28rem solid var(--line);border-radius:1.8rem;
+  background:linear-gradient(115deg,var(--sun) 0%,#ffd36b 38%,#ff9d7a 70%,var(--accent2) 100%);box-shadow:0 .55rem 0 var(--line);color:#1d1640;overflow:hidden}
+.streakbanner::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(-55deg,rgba(255,255,255,.16) 0 1.4rem,transparent 1.4rem 2.8rem);pointer-events:none}
+.sbText{position:relative;flex:0 0 26rem;display:flex;flex-direction:column;justify-content:center;gap:.35rem}
+.sbKicker{align-self:flex-start;font-family:var(--display);font-weight:600;font-size:1.1rem;letter-spacing:.08rem;text-transform:uppercase;background:#1d1640;color:#fff;border-radius:999px;padding:.15rem .8rem}
+.streakbanner h2{font-size:2.8rem;white-space:nowrap;line-height:1.05}
+.sbText p{margin:0;font-weight:700;font-size:1.2rem;line-height:1.3}
+.sbBtns{display:flex;gap:.7rem;margin-top:.7rem}
+.sbBtns .btn.big{font-size:1.65rem;padding:.45rem 1.2rem}
+.sbStage{position:relative;flex:1;display:flex;align-items:flex-end;justify-content:center;min-width:0;border-radius:1.2rem;background:rgba(255,255,255,.28);border:.2rem solid rgba(29,22,64,.25);padding:.6rem .6rem 0}
+.sbStage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2.6rem;background:rgba(29,22,64,.16);border-radius:0 0 1rem 1rem}
+.sbHeads{position:relative;z-index:1;display:flex;justify-content:space-around;align-items:flex-end;width:100%;gap:.2rem}
+.tsHeadMini{display:flex;flex-direction:column;align-items:center;min-width:0;flex:1}
+.tsHeadMini svg{height:8.6rem;width:auto;max-width:100%;animation:miiIdle 2.4s ease-in-out infinite;transform-origin:50% 100%}
 .tsHeadMini:nth-child(2n) svg{animation-delay:-.8s} .tsHeadMini:nth-child(3n) svg{animation-delay:-1.6s}
-.tsHeadMini small{font-weight:900;font-size:1rem;margin-top:-.2rem}
-.sbBtns{display:flex;flex-direction:column;gap:.6rem}
-.sbBtns .btn.big{font-size:1.6rem;padding:.5rem 1.2rem}
+.tsHeadMini small{font-family:var(--display);font-weight:600;font-size:1.05rem;margin:-.4rem 0 .6rem;background:#fff;border:.15rem solid #1d1640;border-radius:999px;padding:0 .6rem;white-space:nowrap}
 /* ---------- avatars ---------- */
 @keyframes miiIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-4%)}}
 @keyframes miiCheer{0%,100%{transform:translateY(0) scale(1)}30%{transform:translateY(-14%) scale(1.04)}60%{transform:translateY(0)}80%{transform:translateY(-6%)}}
@@ -325,7 +337,7 @@ html[data-theme="dark"] .zoomframe{background:#f3efff}
 .tsOpt.dim{opacity:.45}
 .tsOpt.gone{visibility:hidden}
 .tsTimeRow{display:flex;align-items:center;gap:.8rem}
-.tsTimeRow b{font-size:1.5rem;min-width:7rem;text-align:right}
+.tsTimeRow b{font-size:1.5rem;min-width:7rem;text-align:right;white-space:nowrap}
 .tsFact{min-height:5.2rem}
 .tsFact .msg{font-size:1.9rem;text-align:left;margin:0}
 .tsFactText{font-size:1.4rem;font-weight:700;color:var(--ink2)}
@@ -390,11 +402,64 @@ html[data-theme="dark"] .zoomframe{background:#f3efff}
 .tsEndText .homebtns{justify-content:flex-start;margin-top:0}
 .tsPick{display:flex;gap:.6rem;flex-wrap:wrap}
 .tsPickOne{display:flex;flex-direction:column;align-items:center;width:7.4rem;padding:.3rem;border:.2rem solid var(--line);border-radius:1rem;background:var(--bg);font-weight:800}
-.tsPickOne svg{height:6rem;width:auto}
+.tsPickOne{overflow:hidden;position:relative}
+.tsPickOne svg{height:6rem;width:auto;margin-bottom:-.2rem}
+.tsPickOne small{position:relative;z-index:1;font-family:var(--display);font-weight:600;font-size:1.05rem;background:var(--panel);color:var(--ink);border:.15rem solid var(--line);border-radius:999px;padding:0 .5rem;white-space:nowrap;margin-top:-1.1rem}
 .tsPickOne.on{background:var(--sun);color:#1d1640}
 .tsPickIc{font-size:3.6rem;height:6rem;display:flex;align-items:center}
 /* ---------- responsive tweaks ---------- */
 @media (max-aspect-ratio: 4/3){ .cards{grid-template-columns:repeat(3,1fr)} :root{font-size:min(1.6vw,2.2vh)} }
+/* phones and narrow windows: bigger base size, stacked banner, two-column cards, no keyboard legend */
+@media (max-width: 760px){
+  :root{font-size:clamp(8px,2.45vw,11px)}
+  #legend{display:none!important}
+  #utilbar{top:.6rem;right:.6rem;gap:.4rem}
+  #utilbar .btn.icon{width:3.8rem;height:3.8rem;font-size:1.7rem;padding:0}
+  #utilbar [data-u="keys"]{display:none}
+  body.ingame #utilbar{top:.6rem;right:.6rem;flex-direction:row;transform:none}
+  #app.home .screen{padding:5.4rem 1.2rem 2rem}
+  .hero{align-items:center;padding-right:0;gap:.6rem}
+  .hero .title{font-size:3.6rem;white-space:normal;text-align:center}
+  .hero .subtitle{font-size:1.6rem;text-align:center;padding-left:0}
+  .streakbanner{flex-direction:column;padding:1.2rem}
+  .sbText{flex:none}
+  .streakbanner h2{font-size:3.2rem}
+  .sbText p{font-size:1.5rem}
+  .sbBtns .btn.big{flex:1;font-size:2rem}
+  .sbHeads{flex-wrap:wrap;justify-content:center;row-gap:.4rem}
+  .sbStage::after{display:none}
+  .tsHeadMini{flex:0 0 24%}
+  .tsHeadMini svg{height:8.5rem}
+  .tsHeadMini small{font-size:1.25rem}
+  .cards{grid-template-columns:repeat(2,1fr);gap:.9rem}
+  .card h3{font-size:1.8rem} .card p{font-size:1.3rem}
+  .card kbd{display:none}
+  .sectionhead .minibtns .btn{font-size:1.4rem}
+  /* in-game: HUD sits under the utility buttons, stage scrolls, controls hug the bottom */
+  #hud{top:4.8rem;height:auto;padding:0 .8rem;gap:.5rem;flex-wrap:wrap}
+  #hudgame{font-size:1.7rem;padding:.25rem .6rem}
+  #hudgame .hgname,#hudgame .note{display:none}
+  #hudmid{font-size:1.35rem;gap:.4rem}
+  #hudmid .pill{padding:.2rem .6rem}
+  #timer{font-size:2.2rem;min-width:6rem}
+  #timerbox [data-t="minus"],#timerbox [data-t="plus"]{display:none}
+  #stage,#app.streakmode #stage{top:10.4rem;bottom:6.6rem;padding:0 1rem;justify-content:flex-start;overflow-y:auto}
+  #controls{bottom:1rem;flex-wrap:wrap;gap:.6rem}
+  .tsWrap{flex-direction:column;gap:.8rem;height:auto}
+  .tsQ{flex:none;padding-top:0}
+  .tsQText{font-size:2.1rem}
+  .tsOpt{font-size:1.6rem;min-height:4.4rem}
+  .tsScene{flex:none}
+  .tsScene .tsWorld{height:24rem}
+  .tsIntro,.tsEnd{flex-direction:column;gap:1rem;text-align:center}
+  .tsIntroMii svg,.tsEndMii svg{height:15rem}
+  .tsIntroText h1,.tsEndText h1{font-size:2.8rem}
+  .tsIntroText .rules{font-size:1.6rem;text-align:center}
+  .tsEndText .stats,.tsEndText .homebtns{justify-content:center}
+  .tsPickOne{width:calc(25% - .5rem)}
+  .modal{max-height:calc(100vh - 2rem);overflow-y:auto}
+}
+@media (pointer: coarse){ #legend,#utilbar [data-u="keys"]{display:none!important} .card kbd,.btn kbd{display:none} }
 </style>
 </head>
 <body>

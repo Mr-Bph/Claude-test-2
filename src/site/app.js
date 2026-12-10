@@ -189,6 +189,7 @@ function judgeButtonsHTML(step, attr) {
 GAME_DEFS.zoom = {
   id: "zoom", name: "Zoom Out", icon: "🔍", color: "#ff4f8b",
   desc: "Extreme close-up. Guess it in as few zoom steps as you can!",
+  tag: "Guess the close-up.",
   rules: ["We start <b>super zoomed in</b>, then zoom out <b>one step at a time</b>.",
           "Call out or type your guess in chat. Fewer steps = more points (5 → 1)."],
   keys: [["Space", "Next step"], ["Y", "Got it"], ["N", "Nobody"], ["R", "Reveal"], ["H", "Hint"]],
@@ -340,6 +341,7 @@ const CAT_LABEL = { movie: "🎬 Movie", tv: "📺 TV show", song: "🎵 Song", 
 GAME_DEFS.decoder = {
   id: "decoder", name: "Emoji Decoder", icon: "🎬", color: "#6c2bd9",
   desc: "Movies, songs, shows and Aussie icons in emoji.",
+  tag: "Decode the emoji.",
   rules: ["Decode the emoji into a <b>movie, TV show, song, saying or Aussie icon</b>.",
           "First to call it out wins the round. Hints cost a point!"],
   keys: [["Space", "Reveal / Next"], ["Y", "They got it!"], ["H", "Hint"]],
@@ -427,6 +429,7 @@ GAME_DEFS.decoder = {
 GAME_DEFS.hl = {
   id: "hl", name: "Higher or Lower", icon: "⬆️⬇️", color: "#00a39a",
   desc: "Is the next one higher or lower? Build a streak!",
+  tag: "Higher or lower?",
   rules: ["Is the hidden value <b>higher ⬆️ or lower ⬇️</b> than the one on the left?",
           "The group votes. Every correct call adds to the streak. One wrong call and the chain starts again."],
   keys: [["↑", "Higher"], ["↓", "Lower"], ["Space", "Next"]],
@@ -523,6 +526,7 @@ GAME_DEFS.hl = {
 GAME_DEFS.odd = {
   id: "odd", name: "Odd One Out", icon: "🤔", color: "#ffb400",
   desc: "Four tiles. One doesn't belong. Debate!",
+  tag: "Spot the odd one.",
   rules: ["Three of these tiles have something in common. <b>Which one is the odd one out?</b>",
           "Debate as a group, then lock in your pick before the reveal."],
   keys: [["1–4", "Pick a tile"], ["Space", "Reveal / Next"], ["H", "Rule one out"]],
@@ -589,6 +593,7 @@ GAME_DEFS.odd = {
 GAME_DEFS.draw = {
   id: "draw", name: "Draw It Back", icon: "✏️", color: "#3b82f6",
   desc: "Drawn a few lines at a time. Guess it before it's finished!",
+  tag: "Guess the drawing.",
   rules: ["I'm drawing something <b>a few lines at a time</b>, Pictionary style.",
           "Call out or type your guess in chat. Fewer steps = more points (5 → 1)."],
   keys: [["Space", "Draw more"], ["Y", "Got it"], ["N", "Nobody"], ["R", "Reveal"], ["H", "Hint"]],
@@ -733,6 +738,7 @@ const FF_STAGE_HINTS = [2, 1, 1]; // hints revealed during each feature's stage
 GAME_DEFS.celeb = {
   id: "celeb", name: "Famous Features", icon: "🕵️", color: "#e8590c",
   desc: "Forehead, then smile, then eyes. Name the celebrity as early as you can!",
+  tag: "Name the celebrity.",
   rules: ["Name the famous face! We start with just the <b>forehead</b>, then add hints, the <b>smile</b> and finally the <b>eyes</b>.",
           "Guess early for up to <b>10 points</b>. Each new feature costs more than a hint, so the sooner the better."],
   keys: [["Space", "Next clue / next"], ["Y", "Got it"], ["N", "Nobody"], ["R", "Reveal"]],
@@ -1227,21 +1233,21 @@ const App = {
     this.session = null; this.closeModal();
     Host.set({ game: "", answer: "Pick a game. Each answer will appear here." });
     const cards = GAME_ORDER.map((id, i) => { const g = GAME_DEFS[id];
-      return `<div class="card" data-g="${id}" tabindex="0"><div class="band" style="background:${g.color}"></div><div class="ic emoji">${g.icon}</div><h3>${g.name}</h3><p>${g.desc}</p><kbd>${i + 1}</kbd></div>`; }).join("");
-    const heads = TEAM.map(t => `<div class="tsHeadMini" title="${esc(t.name)}">${drawTeammate(t, "idle", S.xmas, true)}<small>${esc(t.name)}</small></div>`).join("");
+      return `<div class="card" data-g="${id}" tabindex="0" title="${g.desc}" style="--c:${g.color}"><kbd>${i + 1}</kbd><div class="ic"><span class="emoji">${g.icon}</span></div><h3>${g.name}</h3><p>${g.tag || g.desc}</p></div>`; }).join("");
+    const heads = TEAM.map(t => `<div class="tsHeadMini" title="${esc(t.name)}">${drawTeammate(t, "idle", S.xmas)}<small>${esc(t.name)}</small></div>`).join("");
     this.setScreen("home", `<div class="screen">
-      <h1 class="title"><span class="emoji">${S.xmas ? "🎄" : "🎉"}</span> <span class="t1">Team</span> <span class="t2">Connect</span> Games</h1>
-      <div class="subtitle">${S.xmas ? "🎅 Christmas Edition: festive games to kick off the meeting!" : "Quick games to kick off the meeting. Pick one and go!"}</div>
-      <div class="sectionhead"><h2>⚡ Mini games</h2><div class="minibtns">
+      <header class="hero"><h1 class="title"><span class="emoji">${S.xmas ? "🎄" : "🎉"}</span> <span class="t1">Team</span> <span class="t2">Connect</span> <span class="t3">Games</span></h1>
+      <div class="subtitle">${S.xmas ? "🎅 Christmas Edition: festive games to kick off the meeting!" : "Quick games to kick off the meeting. Pick one and go!"}</div></header>
+      <section class="streakbanner">
+        <div class="sbText"><div class="sbKicker">★ Team game</div><h2><span class="emoji">🏆</span> Team Streak</h2><p>Trivia together. Get the run going to help a teammate reach their goal. One wrong answer ends it!</p>
+          <div class="sbBtns"><button class="btn primary big" data-ts="3"><span class="emoji">⏱️</span> 3 min <kbd>T</kbd></button><button class="btn sun big" data-ts="5"><span class="emoji">⏱️</span> 5 min</button></div></div>
+        <div class="sbStage"><div class="sbHeads">${heads}</div></div>
+      </section>
+      <div class="sectionhead"><h2><span class="emoji">⚡</span> Mini games</h2><div class="minibtns">
         <button class="btn pink" data-h="surprise"><span class="emoji">🎲</span> Surprise me <kbd>S</kbd></button>
         <button class="btn teal" data-h="mix"><span class="emoji">🔀</span> Mix it up <kbd>X</kbd></button>
         <button class="btn ${S.xmas ? "on" : ""}" data-h="xmas"><span class="emoji">🎄</span> Christmas ${S.xmas ? "on" : "off"} <kbd>C</kbd></button></div></div>
-      <div class="cards">${cards}</div>
-      <div class="streakbanner">
-        <div class="sbText"><h2>🏆 Team Streak</h2><p>Trivia as a team. Help a teammate reach their goal!</p></div>
-        <div class="sbHeads">${heads}</div>
-        <div class="sbBtns"><button class="btn primary big" data-ts="3">⏱️ 3 min <kbd>T</kbd></button><button class="btn sun big" data-ts="5">⏱️ 5 min</button></div>
-      </div></div>`);
+      <div class="cards">${cards}</div></div>`);
     $$("[data-ts]").forEach(b => b.onclick = () => this.streakSetup(+b.dataset.ts));
     $$(".card").forEach(c => c.onclick = () => this.setup({ mode: "single", game: c.dataset.g }));
     $$("[data-h]").forEach(b => b.onclick = () => b.dataset.h === "surprise" ? this.surprise() : b.dataset.h === "xmas" ? this.toggleXmas() : this.setup({ mode: "mix" }));
@@ -1467,7 +1473,7 @@ const App = {
     const g = GAME_DEFS[gid], s = this.session;
     this.gameDef = g;
     this.setScreen("game", `<div id="hud">
-        <div id="hudgame"><span class="emoji">${g.icon}</span> ${g.name}${s.games.length > 1 ? ` <span class="note" style="font-size:1.2rem">(${s.segIdx + 1}/${s.games.length})</span>` : ""}</div>
+        <div id="hudgame"><span class="emoji">${g.icon}</span> <span class="hgname">${g.name}</span>${s.games.length > 1 ? ` <span class="note" style="font-size:1.2rem">(${s.segIdx + 1}/${s.games.length})</span>` : ""}</div>
         <div id="hudmid"><span id="status"></span><span id="lastpill"></span></div>
         <div id="timerbox">
           <div><div id="timer">${s.untimed ? "∞" : fmtTime(this.remaining())}</div><div id="timersub"></div></div>
