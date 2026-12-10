@@ -126,8 +126,9 @@ function makeRig(P, finish, uid, opts = {}) {
   };
   // Props (a golf club, a lead…) ride on the right hand so they follow every arm pose.
   const prop = opts.prop && PROPS[opts.prop] ? PROPS[opts.prop](X) : "";
-  const armR = arm("r").replace('<g class="ch-arm ch-arm-r"', `<g class="ch-arm ch-arm-r"`).replace(/<path d="M\d+ 204/, m => `<g class="ch-prop">${prop}</g>` + m);
-  o.push(`<g class="ch-arms">${arm("l")}${armR}</g>`);
+  const armR = arm("r").replace(/<path d="M\d+ 204/, m => `<g class="ch-prop">${prop}</g>` + m);
+  const armL = arm("l").replace(/<path d="M\d+ 204/, m => `<g class="ch-prop-l"></g>` + m);
+  o.push(`<g class="ch-arms">${armL}${armR}</g>`);
 
   const h = [];
   h.push(`<g class="ch-ears"><ellipse cx="55" cy="122" rx="11" ry="15" fill="${fill("earL", skin)}" ${OUT}/><ellipse cx="185" cy="122" rx="11" ry="15" fill="${fill("earR", skin)}" ${OUT}/></g>`);
@@ -199,9 +200,16 @@ function setExpression(svg, P, expr) {
   svg.querySelector(".ch-mouth").innerHTML = f.mouth;
 }
 
+// Things a character can pick up mid-scene (puppet.hold). Drawn around the hand centre (hx, hy).
+const HELD = {
+  kettlebell: (hx, hy) => `<path d="M${hx - 9} ${hy + 4} Q${hx - 9} ${hy - 12} ${hx} ${hy - 12} Q${hx + 9} ${hy - 12} ${hx + 9} ${hy + 4}" fill="none" stroke="#7d7f8c" stroke-width="5"/><circle cx="${hx}" cy="${hy + 20}" r="16" fill="#6a6c78" stroke="#2a2a30" stroke-width="2.5"/><circle cx="${hx - 5}" cy="${hy + 14}" r="5" fill="#fff" opacity=".3"/>`,
+  ball: (hx, hy) => `<circle cx="${hx}" cy="${hy - 6}" r="20" fill="#3a3a44"/><path d="M${hx - 20} ${hy - 6} h40 M${hx} ${hy - 26} v40" stroke="#f5c400" stroke-width="3"/><circle cx="${hx - 7}" cy="${hy - 14}" r="5" fill="#fff" opacity=".2"/>`,
+  medal: () => "",
+};
+
 // A still picture of a teammate (intro/end screens, pickers). mood: idle | happy | sad | focused | surprised…
 let figN = 0;
 const figure = (P, mood = "idle", { hat = false, bust = false } = {}) => makeRig(P, "toy", "fig" + (++figN), { expr: mood, hat, bust });
 
-return { makeRig, setExpression, figure, EXPRESSIONS, mix, light, dark };
+return { makeRig, setExpression, figure, HELD, EXPRESSIONS, mix, light, dark };
 })();

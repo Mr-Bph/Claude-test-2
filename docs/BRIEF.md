@@ -121,4 +121,5 @@ answer, the **transition** to the next question, and the **finale**.
 | Teammate | Setting | Key action per correct answer | Win | Fail | Status |
 |---|---|---|---|---|---|
 | Adam | Parkland par 5: tee, trees, fairway, bunker, pond, green | A shot per station (drive, lofted, iron, sand, carry, chip, putts), camera follows the ball, Adam walks after it | Putt drops, flag pops, a birdie flies out of the cup, confetti | Station-specific: trees, splash, stuck in sand, duff, lip-out | ✅ Built (Step 3) |
+| Michelle | Indoor race hall: lights, crowd, LED boards, station mats and kit | A burst of that station's exercise (SkiErg, sled push/pull, burpee broad jumps, rowing, farmers carry…), then she runs on | Sprint through the tape, confetti, medal, crowd erupts | Out of gas mid-exercise: hands on knees, slumps | ✅ Built (Step 4) |
 | Others | Stepping-stone path in their colours (placeholder) | Hop to the next stone | Cheer + confetti | Slump | ⏳ Step 4 |

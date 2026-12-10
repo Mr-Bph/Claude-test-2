@@ -23,7 +23,7 @@ const SceneKit = {
 
   // Base: svg + camera + parallax layers + actor + bubble + effects + a single "director" timeline.
   base(host, person) {
-    const K = SceneKit, root = K.el("svg", { viewBox: `0 0 ${K.W} ${K.H}`, preserveAspectRatio: "xMidYMid slice", class: "scn" });
+    const K = SceneKit, root = K.el("svg", { viewBox: `0 0 ${K.W} ${K.H}`, preserveAspectRatio: "xMidYMax slice", class: "scn" });
     host.appendChild(root);
     const defs = K.el("defs", {}, root);
     const sky = K.el("g", { class: "scn-sky" }, root);

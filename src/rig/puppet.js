@@ -16,7 +16,7 @@ function Puppet(svg, P) {
   const per = 2.9 + Math.random() * .7;   // each character breathes at their own pace
   // Pose state: GSAP tweens these numbers; render() turns them into transforms.
   const st = { t: Math.random() * 10, tilt: 0, hairRot: 0, hairVel: 0, blink: 0,
-    jumpY: 0, sx: 1, sy: 1, lean: 0, armL: 0, armR: 0, legL: 0, legR: 0, headTilt: 0, headY: 0, look: 0, idle: 1, walk: 0, walkPh: 0, sweat: 0 };
+    jumpY: 0, sx: 1, sy: 1, lean: 0, armL: 0, armR: 0, legL: 0, legR: 0, headTilt: 0, headY: 0, look: 0, idle: 1, walk: 0, walkPh: 0, hz: 2.1, sweat: 0 };
   const T = (el, tf) => el && el.setAttribute("transform", tf);
   const rot = (el, a) => { if (!el) return; const [x, y] = el.dataset.pivot.split(","); T(el, `rotate(${a.toFixed(2)} ${x} ${y})`); };
   let expr = "idle", dead = false;
@@ -30,7 +30,7 @@ function Puppet(svg, P) {
     const tilt = st.tilt * idle + st.headTilt;
     st.hairVel += ((tilt - st.hairRot) * 90 - st.hairVel * 9) * dt; st.hairRot += st.hairVel * dt;
     // walk cycle
-    if (st.walk > .001) st.walkPh += dt * 2 * Math.PI * 2.1;
+    if (st.walk > .001) st.walkPh += dt * 2 * Math.PI * st.hz;
     const w = Math.sin(st.walkPh) * st.walk, wb = Math.abs(Math.cos(st.walkPh)) * st.walk;
     const breath = Math.sin(st.t * 2 * Math.PI / per) * idle, bob = Math.sin(st.t * 2 * Math.PI / per - .6) * idle;
     T(parts.root, `translate(0 ${(st.jumpY - wb * 7).toFixed(2)}) rotate(${(st.lean + w * 2).toFixed(2)} 120 320) translate(120 320) scale(${st.sx.toFixed(3)} ${st.sy.toFixed(3)}) translate(-120 -320)`);
@@ -99,7 +99,14 @@ function Puppet(svg, P) {
         .add(api.pose("slump", .6, "power2.out"), "<");
     },
     unslump() { return gsap.timeline().to(st, { sy: 1, sx: 1, headY: 0, duration: .4, ease: "back.out(2)" }).add(api.pose("rest", .4), "<"); },
-    walking(on) { return gsap.to(st, { walk: on ? 1 : 0, duration: on ? .18 : .25, ease: "sine.out" }); },
+    walking(on) { return gsap.to(st, { walk: on ? 1 : 0, hz: 2.1, duration: on ? .18 : .25, ease: "sine.out" }); },
+    running(on) { return gsap.to(st, { walk: on ? 1.35 : 0, hz: 3.3, duration: on ? .2 : .3, ease: "sine.out" }); },
+    // Put something in a hand ("l" or "r"), or empty it with null.
+    hold(side, what) {
+      const slot = svg.querySelector(side === "l" ? ".ch-prop-l" : ".ch-prop");
+      if (slot) slot.innerHTML = what ? Rig.HELD[what](side === "l" ? 75 : 165, 254) : "";
+      return api;
+    },
     // Full golf swing. Calls onImpact at contact so the scene can launch the ball.
     swing(onImpact, putt = false) {
       const tl = gsap.timeline().add(() => api.face("determined"));
