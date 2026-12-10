@@ -115,6 +115,7 @@ answer, the **transition** to the next question, and the **finale**.
 - Nino's scene: a **stylised nod to Telstra** (colours and a generic badge, not the real logo).
 - Blake and Stirling: **no headphones/headset**.
 - Animation tech: **SVG + GSAP** (GSAP 3.14.2, inlined; the CSP stays inline-only).
+- Each game spreads its stations across the full list of 10 (always ending on the goal).
 - Code now lives in `src/` (characters, rig, scenes, site) and `./build.sh` builds `public/index.html`.
 
 ## Scene list
@@ -122,4 +123,5 @@ answer, the **transition** to the next question, and the **finale**.
 |---|---|---|---|---|---|
 | Adam | Parkland par 5: tee, trees, fairway, bunker, pond, green | A shot per station (drive, lofted, iron, sand, carry, chip, putts), camera follows the ball, Adam walks after it | Putt drops, flag pops, a birdie flies out of the cup, confetti | Station-specific: trees, splash, stuck in sand, duff, lip-out | ✅ Built (Step 3) |
 | Michelle | Indoor race hall: lights, crowd, LED boards, station mats and kit | A burst of that station's exercise (SkiErg, sled push/pull, burpee broad jumps, rowing, farmers carry…), then she runs on | Sprint through the tape, confetti, medal, crowd erupts | Out of gas mid-exercise: hands on knees, slumps | ✅ Built (Step 4) |
+| Sunila | Outdoor dog-show ring: picket fence, bunting, marquees, agility kit, podium | Sunila cues, her (original) poodle does the trick: sit, shake, fetch, hurdle, roll over, tunnel, hoop, weave poles, grooming, bow | Bow on the podium, Best in Show rosette, trophy, confetti | Knocks the bar, refuses the tunnel/hoop, ignores the ball, or chases a butterfly | ✅ Built (Step 4) |
 | Others | Stepping-stone path in their colours (placeholder) | Hop to the next stone | Cheer + confetti | Slump | ⏳ Step 4 |
