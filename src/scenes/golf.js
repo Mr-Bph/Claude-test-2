@@ -138,11 +138,13 @@ SCENE_BUILDERS.adam = function golfScene(host, person, goal, stations) {
 
   /* ---------- building blocks ---------- */
   const stopRoutine = () => { if (routine) { routine.kill(); routine = null; } if (sweat) { sweat.kill(); sweat = null; } if (drop) { drop.remove(); drop = null; } };
-  const walkTo = (x) => {
+  // hold: after a shot the camera stays on the ball and Adam walks up into the shot (no panning back to fetch him)
+  const walkTo = (x, hold = false) => {
     const d = Math.abs(x - hero.pos.x), dur = Math.min(1.7, Math.max(.5, d / 300));
-    return gsap.timeline().add(() => { follow = () => hero.pos.x; hero.pup.pose("rest", .25); }).add(hero.pup.walking(true))
+    const tl = gsap.timeline().add(() => { follow = hold ? null : () => hero.pos.x; hero.pup.pose("rest", .25); }).add(hero.pup.walking(true))
       .to(hero.pos, { x, duration: dur, ease: "sine.inOut" }, 0).add(hero.pup.walking(false), dur - .15)
-      .add(() => { follow = null; }).add(S.camTo(S.frame(x), .5, "sine.out"));
+      .add(() => { follow = null; });
+    return hold ? tl : tl.add(S.camTo(S.frame(x), .5, "sine.out"));
   };
   // A ball flight: arc to (x), then two bounces and a roll. Trail fades afterwards.
   const flight = (x, apex, dur, { bounces = 2, roll = 26, onLand } = {}) => {
@@ -221,12 +223,12 @@ SCENE_BUILDERS.adam = function golfScene(host, person, goal, stations) {
           .to(bird, { x: CUP - 110, y: G - 150, duration: 1.1, ease: "sine.inOut" })
           .to(bird, { x: CUP + 260, y: G - 260, duration: 1.3, ease: "sine.in" })
           .add(() => { S.say(hero, "Birdie!! 🐦", 4); S.confetti(CUP - 40, G - 150, 60); }, "-=2.3")
-          .add(walkTo(CUP - 70), "-=2.6")
+          .add(walkTo(CUP - 70, true), "-=2.6")
           .add(hero.pup.cheer(2), "-=1.4")
           .to(S.cam, { zoom: 1.24, duration: 1.2, ease: "power2.inOut" }, "<");
       } else {
         tl.add(() => { hero.pup.face("happy"); S.say(hero, stations[j].l + " ✓"); }).add(hero.pup.jump(22))
-          .add(walkTo(nx), "-=.2").add(hero.pup.pose("address", .4)).add(() => { at = j + 1; });
+          .add(walkTo(nx, true), "-=.2").add(hero.pup.pose("address", .4)).add(() => { at = j + 1; });
       }
       return S.run(tl);
     },

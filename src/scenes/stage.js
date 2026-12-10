@@ -105,6 +105,21 @@ const SceneKit = {
         return S.idle;
       },
       idle: Promise.resolve(),
+      // Quick answers: if the last action is still playing, run it to the end fast (about a third of a second)
+      // and resolve when it's done, so the next action is built from where the teammate really ended up.
+      catchUp() {
+        if (dead || !busy || busy.progress() >= 1) return null;
+        const left = busy.duration() - busy.time();
+        if (REDUCED_MOTION || left <= .08) { busy.progress(1); return null; }
+        const tl = busy;
+        return new Promise(res => {
+          tl.timeScale(Math.max(3, left / .35));
+          const done = () => { if (tl.progress() < 1) tl.progress(1); res(); };
+          tl.eventCallback("onComplete", (() => { const prev = tl.eventCallback("onComplete"); return () => { if (prev) prev(); done(); }; })());
+          setTimeout(done, 700); // safety net: never wait longer than this
+        });
+      },
+      get dead() { return dead; },
       // Swing helper: adds a puppet swing at the end of tl and returns the moment of impact.
       swingInto(tl, pup, putt) { const t0 = tl.duration(), sw = pup.swing(() => {}, putt); tl.add(sw, t0); return t0 + sw.labels.impact; },
       destroy() { dead = true; gsap.ticker.remove(render); if (busy) busy.kill(); actors.forEach(a => a.pup.destroy()); gsap.killTweensOf(cam); root.remove(); },
@@ -120,6 +135,7 @@ const SceneKit = {
       S.ui.querySelectorAll(".scn-bubble").forEach(b => { const a = b._follow; if (a) b.setAttribute("transform", `translate(${(a.pos.x + 10).toFixed(1)} ${(a.pos.y - 172 * a.k / K.K).toFixed(1)})`); });
     }
     gsap.ticker.add(render);
+    SceneKit.last = S;
     return S;
   },
 };
@@ -173,6 +189,13 @@ const Scenes = {
   has: (id) => !!SCENE_BUILDERS[id],
   create(host, person, goal, stations) {
     if (typeof gsap === "undefined" || typeof Rig === "undefined") return null;
-    return (SCENE_BUILDERS[person.id] || pathScene)(host, person, goal, stations);
+    const sc = (SCENE_BUILDERS[person.id] || pathScene)(host, person, goal, stations), S = SceneKit.last;
+    // Every scene builds its next action from the teammate's current spot. When answers come quickly the previous
+    // action may still be playing, so finish it first; otherwise the camera aims at the old station and whips forward.
+    if (sc && S) ["advance", "fail"].forEach(k => {
+      const f = sc[k]; if (!f) return;
+      sc[k] = function (...a) { const w = S.catchUp(); return w ? w.then(() => S.dead ? undefined : f.apply(sc, a)) : f.apply(sc, a); };
+    });
+    return sc;
   },
 };
