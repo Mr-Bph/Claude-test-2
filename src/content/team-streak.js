@@ -202,8 +202,9 @@ const XMAS_TRIVIA = [
 /* TEAM: the teammates who star in Team Streak.
    look: how their cartoon avatar is drawn (see drawMii below for the options)
    goal: shown as "Help {name} {goal}!"; win: the celebration line
-   stations: steps along the way, in order. The LAST one is the goal itself: a 3-minute game
-             uses the first 5 plus the last; a 5-minute game uses all 10 */
+   stations: 10 steps along the way, in order. The LAST one is the goal itself. A game picks a
+             spread of them (5 for 3 minutes, 8 for 5 minutes), always ending on the goal.
+   The animated world for each teammate lives in src/scenes/ (look is only the fallback avatar). */
 const TEAM = [
   { id:"blake", name:"Blake", look:{skin:"#f1c6a6", hair:"short", hairColor:"#9a5530", beard:"short", beardColor:"#a35b33", glasses:"dark", shirt:"#222222"},
     goal:"binge every screen in the house", win:"Blake is a certified screen-time legend! 📺", scene:"#2b3a67", sceneTo:"#5b3a8c", finish:"🏆",

@@ -997,7 +997,7 @@ const pickTeammate = (fixedId) => {
   const pool = TEAM.filter(t => t.id !== S.lastStreakPerson);
   const p = rand(pool.length ? pool : TEAM); S.lastStreakPerson = p.id; saveSettings(); return p;
 };
-const streakStations = (p, goal) => p.stations.slice(0, goal - 1).concat(p.stations.slice(-1)); // always end on the goal
+const streakStations = (p, goal) => stationIndexes(p.stations.length, goal).map(i => p.stations[i]); // spread out, always ending on the goal
 const streakTrack = (p, goal, step, justDone) => {
   const st = streakStations(p, goal), cols = goal > 6 ? 5 : 3;
   return `<div class="tsTrack" style="grid-template-columns:repeat(${cols},1fr)">${st.map((s, i) => {

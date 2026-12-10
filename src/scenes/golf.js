@@ -31,8 +31,8 @@ SCENE_BUILDERS.adam = function golfScene(host, person, goal, stations) {
     { feat: "green",    shot: "putt",  dist: 120 },
     { feat: "cup",      shot: "holeout", dist: 140 },
   ];
-  // Same selection rule as the game: the first goal-1 stations, then the final one.
-  const sel = HOLE.slice(0, goal - 1).map((h, i) => ({ ...h, i })).concat([{ ...HOLE[9], i: 9 }]);
+  // Same selection rule as the game (stationIndexes in stage.js).
+  const sel = stationIndexes(HOLE.length, goal).map(i => ({ ...HOLE[i], i }));
   const X0 = 170, xs = [X0];
   sel.forEach((s, j) => { if (j < sel.length - 1) xs.push(xs[j] + s.dist); });
   const CUP = xs[xs.length - 1] + sel[sel.length - 1].dist;

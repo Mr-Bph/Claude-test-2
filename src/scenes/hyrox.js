@@ -9,8 +9,7 @@
    Characters  Michelle (long curls, glasses). A spotlight follows her. The crowd bobs and goes
                wild at the finish.
    Stations    Run · SkiErg · Sled push · Sled pull · Burpee broad jumps · Rowing · Farmers carry ·
-               Sandbag lunges · Wall balls · Final sprint (a 5-in-a-row game uses the first four
-               plus the final sprint). A correct answer plays a short burst of that exercise,
+               Sandbag lunges · Wall balls · Final sprint (shorter games use a spread of them). A correct answer plays a short burst of that exercise,
                then she runs to the next station.
    Win         Sprint through the finish arch, the tape snaps, confetti, a medal, the crowd erupts.
    Fail        Mid-exercise she runs out of gas: hands on knees, sweating, slumps.
@@ -20,7 +19,7 @@ SCENE_BUILDERS.michelle = function hyroxScene(host, person, goal, stations) {
   const K = SceneKit, S = K.base(host, person), el = K.el, G = K.GROUND;
   const P = PEOPLE.michelle, GAP = 380, X0 = 170;
   const KIT = ["run", "ski", "push", "pull", "burpee", "row", "carry", "lunge", "wallball", "sprint"];
-  const sel = KIT.slice(0, goal - 1).concat(["sprint"]);
+  const sel = stationIndexes(KIT.length, goal).map(i => KIT[i]);
   const xs = sel.map((_, i) => X0 + i * GAP), FIN = xs[xs.length - 1] + 300;
   S.worldWidth = FIN + 320;
   const W = S.worldWidth, esc = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");

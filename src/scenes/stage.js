@@ -14,6 +14,9 @@
    the stepping-stone path scene below (until their own scene is built).
    ===================================================================== */
 const SCENE_BUILDERS = {};
+// Which of a teammate's n stations a game of `goal` steps uses: spread evenly across the list,
+// always starting with the first and ending on the last (the goal). 10 stations: 5 → 0,2,5,7,9 · 8 → 0,1,3,4,5,6,8,9
+const stationIndexes = (n, goal) => goal >= n ? [...Array(n).keys()] : Array.from({ length: goal }, (_, i) => Math.round(i * (n - 1) / (goal - 1)));
 const SVGNS = "http://www.w3.org/2000/svg";
 
 const SceneKit = {

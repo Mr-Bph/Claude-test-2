@@ -1502,8 +1502,9 @@ const XMAS_TRIVIA = [
 /* TEAM: the teammates who star in Team Streak.
    look: how their cartoon avatar is drawn (see drawMii below for the options)
    goal: shown as "Help {name} {goal}!"; win: the celebration line
-   stations: steps along the way, in order. The LAST one is the goal itself: a 3-minute game
-             uses the first 5 plus the last; a 5-minute game uses all 10 */
+   stations: 10 steps along the way, in order. The LAST one is the goal itself. A game picks a
+             spread of them (5 for 3 minutes, 8 for 5 minutes), always ending on the goal.
+   The animated world for each teammate lives in src/scenes/ (look is only the fallback avatar). */
 const TEAM = [
   { id:"blake", name:"Blake", look:{skin:"#f1c6a6", hair:"short", hairColor:"#9a5530", beard:"short", beardColor:"#a35b33", glasses:"dark", shirt:"#222222"},
     goal:"binge every screen in the house", win:"Blake is a certified screen-time legend! 📺", scene:"#2b3a67", sceneTo:"#5b3a8c", finish:"🏆",
@@ -1927,6 +1928,9 @@ function Puppet(svg, P) {
    the stepping-stone path scene below (until their own scene is built).
    ===================================================================== */
 const SCENE_BUILDERS = {};
+// Which of a teammate's n stations a game of `goal` steps uses: spread evenly across the list,
+// always starting with the first and ending on the last (the goal). 10 stations: 5 → 0,2,5,7,9 · 8 → 0,1,3,4,5,6,8,9
+const stationIndexes = (n, goal) => goal >= n ? [...Array(n).keys()] : Array.from({ length: goal }, (_, i) => Math.round(i * (n - 1) / (goal - 1)));
 const SVGNS = "http://www.w3.org/2000/svg";
 
 const SceneKit = {
@@ -2119,8 +2123,8 @@ SCENE_BUILDERS.adam = function golfScene(host, person, goal, stations) {
     { feat: "green",    shot: "putt",  dist: 120 },
     { feat: "cup",      shot: "holeout", dist: 140 },
   ];
-  // Same selection rule as the game: the first goal-1 stations, then the final one.
-  const sel = HOLE.slice(0, goal - 1).map((h, i) => ({ ...h, i })).concat([{ ...HOLE[9], i: 9 }]);
+  // Same selection rule as the game (stationIndexes in stage.js).
+  const sel = stationIndexes(HOLE.length, goal).map(i => ({ ...HOLE[i], i }));
   const X0 = 170, xs = [X0];
   sel.forEach((s, j) => { if (j < sel.length - 1) xs.push(xs[j] + s.dist); });
   const CUP = xs[xs.length - 1] + sel[sel.length - 1].dist;
@@ -2366,8 +2370,7 @@ SCENE_BUILDERS.adam = function golfScene(host, person, goal, stations) {
    Characters  Michelle (long curls, glasses). A spotlight follows her. The crowd bobs and goes
                wild at the finish.
    Stations    Run · SkiErg · Sled push · Sled pull · Burpee broad jumps · Rowing · Farmers carry ·
-               Sandbag lunges · Wall balls · Final sprint (a 5-in-a-row game uses the first four
-               plus the final sprint). A correct answer plays a short burst of that exercise,
+               Sandbag lunges · Wall balls · Final sprint (shorter games use a spread of them). A correct answer plays a short burst of that exercise,
                then she runs to the next station.
    Win         Sprint through the finish arch, the tape snaps, confetti, a medal, the crowd erupts.
    Fail        Mid-exercise she runs out of gas: hands on knees, sweating, slumps.
@@ -2377,7 +2380,7 @@ SCENE_BUILDERS.michelle = function hyroxScene(host, person, goal, stations) {
   const K = SceneKit, S = K.base(host, person), el = K.el, G = K.GROUND;
   const P = PEOPLE.michelle, GAP = 380, X0 = 170;
   const KIT = ["run", "ski", "push", "pull", "burpee", "row", "carry", "lunge", "wallball", "sprint"];
-  const sel = KIT.slice(0, goal - 1).concat(["sprint"]);
+  const sel = stationIndexes(KIT.length, goal).map(i => KIT[i]);
   const xs = sel.map((_, i) => X0 + i * GAP), FIN = xs[xs.length - 1] + 300;
   S.worldWidth = FIN + 320;
   const W = S.worldWidth, esc = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
@@ -3832,7 +3835,7 @@ const pickTeammate = (fixedId) => {
   const pool = TEAM.filter(t => t.id !== S.lastStreakPerson);
   const p = rand(pool.length ? pool : TEAM); S.lastStreakPerson = p.id; saveSettings(); return p;
 };
-const streakStations = (p, goal) => p.stations.slice(0, goal - 1).concat(p.stations.slice(-1)); // always end on the goal
+const streakStations = (p, goal) => stationIndexes(p.stations.length, goal).map(i => p.stations[i]); // spread out, always ending on the goal
 const streakTrack = (p, goal, step, justDone) => {
   const st = streakStations(p, goal), cols = goal > 6 ? 5 : 3;
   return `<div class="tsTrack" style="grid-template-columns:repeat(${cols},1fr)">${st.map((s, i) => {
