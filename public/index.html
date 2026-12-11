@@ -531,7 +531,88 @@ html[data-theme="dark"] .zoomframe{background:#f3efff}
   .tsPickOne{width:calc(25% - .5rem)}
   .modal{max-height:calc(100vh - 2rem);overflow-y:auto}
 }
+
+/* ---------- new-game tag on home cards ---------- */
+.card .newtag{position:absolute;top:.6rem;right:.6rem;background:var(--sun);color:#1d1640;font-weight:900;font-size:1rem;padding:.1rem .6rem;border-radius:999px;border:.15rem solid var(--line);text-transform:uppercase;letter-spacing:.05em}
+
+/* ---------- Name Five ---------- */
+.fq{display:flex;flex-direction:column;align-items:center;gap:.4rem;animation:pop .4s;text-align:center}
+.fhead{font-family:var(--display);font-size:2.2rem;font-weight:700;color:var(--ink2);display:flex;align-items:center;gap:.6rem}
+.fletter{display:inline-flex;width:4.4rem;height:4.4rem;align-items:center;justify-content:center;background:var(--sun);color:#1d1640;border:.25rem solid var(--line);border-radius:1rem;font-size:3rem;box-shadow:var(--shadow)}
+.ftopic{font-family:var(--display);font-size:3.6rem;font-weight:700;line-height:1.1;max-width:64rem}
+.fslots{display:flex;gap:.9rem;margin:1.4rem 0 .6rem;flex-wrap:wrap;justify-content:center}
+.fslot{width:5.8rem;height:5.8rem;border:.25rem dashed var(--ink2);border-radius:1.2rem;display:flex;align-items:center;justify-content:center;font-size:2.2rem;font-weight:800;color:var(--ink2);opacity:.55;background:var(--panel)}
+.fslot.on{border-style:solid;border-color:var(--line);background:var(--good);color:#fff;opacity:1;animation:pop .35s;box-shadow:var(--shadow)}
+.fslots.eight .fslot{width:4.8rem;height:4.8rem}
+.fmsg{min-height:3.4rem}
+.fmsg .msg{font-size:2.2rem}
+.fans{display:flex;flex-direction:column;align-items:center;gap:.3rem;min-height:5rem}
+.fsome{font-size:1.4rem}
+.fchips{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;max-width:72rem}
+.fchip{background:var(--panel);border:.2rem solid var(--line);border-radius:999px;padding:.2rem 1rem;font-weight:800;font-size:1.5rem;animation:pop .35s both}
+
+/* ---------- Guess the Year ---------- */
+.yclues{display:flex;flex-direction:column;gap:.6rem;width:min(70rem,100%)}
+.yclue{display:flex;align-items:center;gap:1rem;background:var(--panel);border:.22rem solid var(--line);border-radius:1.2rem;padding:.55rem 1.2rem;font-size:2rem;font-weight:800;box-shadow:var(--shadow);line-height:1.2}
+.yclue.locked{opacity:.45;border-style:dashed;box-shadow:none;font-weight:700}
+.yn{flex:none;width:2.8rem;height:2.8rem;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.4rem}
+.yclue.locked .yn{background:var(--ink2)}
+.yrow{display:flex;align-items:center;gap:1.2rem;margin-top:1.1rem;flex-wrap:wrap;justify-content:center}
+.ylbl{font-weight:800;color:var(--ink2);font-size:1.5rem}
+.yguess{display:flex;gap:.4rem}
+.ydig{width:4rem;height:5rem;border:.22rem dashed var(--ink2);border-radius:.9rem;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:3.2rem;font-weight:700;background:var(--panel)}
+.ydig.on{border-style:solid;border-color:var(--line)}
+.yguess.ready .ydig{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--panel))}
+.ynext{font-weight:700;color:var(--ink2);font-size:1.4rem;min-width:24rem}
+.ynext.soon{color:var(--bad)}
+.yres{width:min(70rem,100%)}
+.yreveal{display:flex;flex-direction:column;align-items:center;gap:.2rem}
+.yreveal .answer{font-size:3.4rem;padding:.1rem 1.6rem}
+.yreveal .msg{font-size:2rem;margin:.2rem 0}
+.yreveal .why{font-size:1.5rem}
+.ytl{width:100%;padding:2.6rem 2rem 2.6rem}
+.ytrack{position:relative;height:.6rem;background:var(--bg2);border:.15rem solid var(--line);border-radius:999px}
+.ytick{position:absolute;top:2.2rem;transform:translateX(-50%);font-size:1.1rem;color:var(--ink2);font-weight:700}
+.ymark{position:absolute;transform:translateX(-50%);display:flex;align-items:center;font-weight:900;line-height:1;font-size:1.3rem}
+.ymark b{font-size:1.4rem}
+.ymark.real{bottom:.5rem;flex-direction:column-reverse;color:var(--good)}
+.ymark.guess{top:.5rem;flex-direction:column;color:var(--accent)}
+#app.game .yrevealed .yrow{display:none}
+#app.game .yrevealed .yclue{font-size:1.5rem;padding:.2rem 1rem}
+#app.game .yrevealed .yclues{gap:.35rem}
+#app.game .yrevealed .yn{width:2.2rem;height:2.2rem;font-size:1.1rem}
+#app.game .yrevealed > .cat{display:none}
+.yhead{display:flex;align-items:center;gap:1.4rem;justify-content:center;flex-wrap:wrap;margin-top:.4rem}
+.yrevealed .ytl{padding:2.2rem 2rem 2.2rem}
+
+/* ---------- Spot the Difference ---------- */
+.spotWrap{display:flex;gap:1.6rem;width:100%;justify-content:center;align-items:center}
+.spotPanel{width:min(calc(50% - .8rem), calc((100vh - 21rem) * 4 / 3));aspect-ratio:4/3;border:.28rem solid var(--line);border-radius:1.2rem;overflow:hidden;box-shadow:var(--shadow);background:#fff;cursor:crosshair;touch-action:manipulation}
+.spotsvg{width:100%;height:100%;display:block;user-select:none}
+.smark{animation:pop .35s;transform-box:fill-box;transform-origin:center}
+.smark .sm-under{fill:none;stroke:#fff;stroke-width:8}
+.smark .sm-over{fill:none;stroke-width:4.5}
+.smark.found .sm-over{stroke:#11a650}
+.smark.missed .sm-over{stroke:#ff7a1a;stroke-dasharray:9 5}
+.smiss{font-size:24px;font-weight:900;fill:#e23b3b;stroke:#fff;stroke-width:1.5;paint-order:stroke}
+.shintc{fill:rgba(255,210,63,.22);stroke:#ffb400;stroke-width:3;stroke-dasharray:7 6;animation:spotGlow 1.1s ease-in-out infinite}
+@keyframes spotGlow{50%{opacity:.35}}
+.spotBar{display:flex;gap:2rem;align-items:center;justify-content:center;margin-top:.9rem;flex-wrap:wrap;min-height:3.4rem}
+.sdots{display:flex;align-items:center;gap:.5rem;font-weight:800;font-size:1.5rem}
+.sdot{width:2.4rem;height:2.4rem;border-radius:50%;border:.2rem dashed var(--ink2);display:inline-flex;align-items:center;justify-content:center;font-size:1.3rem;background:var(--panel)}
+.sdot.on{background:var(--good);border:.2rem solid var(--line);color:#fff}
+.smsg .msg{font-size:1.9rem;margin:0}
+.shint{font-size:1.3rem;margin-right:.4rem}
+@media (prefers-reduced-motion: reduce){ .shintc{animation:none} .smark{animation:none} }
+
 @media (pointer: coarse){ #legend,#utilbar [data-u="keys"]{display:none!important} .card kbd,.btn kbd{display:none} }
+@media (max-width: 760px){
+  .spotWrap{flex-direction:column;gap:.8rem}
+  .spotPanel{width:min(100%, calc((100dvh - 27rem) / 2 * 4 / 3))} .shint{display:none}
+  .smsg .msg{font-size:1.4rem}
+  .ftopic{font-size:2.8rem} .fslot{width:4.6rem;height:4.6rem}
+  .yclue{font-size:1.6rem} .ynext{min-width:0}
+}
 </style>
 </head>
 <body>
@@ -1680,6 +1761,307 @@ const TEAM = [
   { id:"adam", name:"Adam", look:{skin:"#edc09c", hair:"capback", hairColor:"#2a1f18", capColor:"#6e6e6e", beard:"mo", beardColor:"#2a1f18", shirt:"#1e1e1e"},
     goal:"sink a birdie", win:"Birdie! Adam sinks it! ⛳🐦", scene:"#1f6b2e", sceneTo:"#7ac36a", finish:"⛳",
     stations:[{e:"🏌️",l:"Tee shot"},{e:"🌳",l:"Clear the trees"},{e:"🟩",l:"Fairway"},{e:"🏖️",l:"Bunker escape"},{e:"🌊",l:"Carry the water"},{e:"🎯",l:"Approach shot"},{e:"🟢",l:"Hit the green"},{e:"📐",l:"Read the break"},{e:"⛳",l:"Line up the putt"},{e:"🐦",l:"Birdie putt"}] },
+];
+
+/* =====================================================================
+   🔎 SPOT THE DIFFERENCE: scene parts
+   Every round builds a fresh scene: the backdrop and its drawn parts (sun, fence,
+   clock, umbrella…) live in src/games/spot.js; the emoji props placed on top live here.
+   Each scene lists its zones (where things can go: sky, sea, sand…) and what can
+   appear there:  [emoji, name, size, flags]
+     size  = rough size in the 400×300 scene (22 small … 50 big)
+     flags = "f" if it clearly faces one way (so flipping it is a fair difference)
+   Only emoji from 2019 or earlier are used so they show on older Windows laptops.
+   ===================================================================== */
+const SPOT_SCENES = [
+  { id: "beach", name: "🏖️ Day at the beach", zones: {
+    sky:  [["🐦","bird",24,"f"],["🎈","balloon",28],["✈️","plane",28,"f"],["🦅","eagle",28,"f"],["🪁","kite",32,"f"]],
+    sea:  [["⛵","sailboat",34,"f"],["🚤","speedboat",30,"f"],["🏄","surfer",32,"f"],["🐬","dolphin",30,"f"],["🐳","whale",34,"f"],["🛶","canoe",30,"f"]],
+    sand: [["🏐","volleyball",26],["🦀","crab",26],["🐚","shell",24,"f"],["🍉","watermelon",28,"f"],["🍦","ice cream",28],["🕶️","sunglasses",26],
+           ["🧴","sunscreen",26],["🐕","dog",32,"f"],["🥥","coconut",24],["🌴","palm tree",50,"f"],["🏰","sandcastle",38],["🎾","tennis ball",22],
+           ["🥤","drink",26],["📻","radio",28],["🧺","basket",28],["🐢","turtle",28,"f"],["👒","sun hat",28],["⚽","soccer ball",26],["🍹","cocktail",26,"f"]],
+  }},
+  { id: "backyard", name: "🌭 Backyard barbie", zones: {
+    sky:   [["🐦","bird",22,"f"],["🦋","butterfly",22],["🎈","balloon",26],["🐝","bee",22,"f"],["✈️","plane",24,"f"]],
+    grass: [["🐕","dog",34,"f"],["🐈","cat",30,"f"],["⚽","soccer ball",26],["🌻","sunflower",34],["🌳","tree",48],["🍔","burger",28],["🌭","hot dog",28,"f"],
+            ["🥩","steak",26,"f"],["🍉","watermelon",28,"f"],["🧢","cap",26,"f"],["🎾","tennis ball",22],["🧺","basket",28],["🪑","chair",32,"f"],
+            ["🍺","beer",26,"f"],["🥤","drink",26],["🦆","duck",28,"f"],["🐌","snail",22,"f"],["🌷","tulip",26],["🎸","guitar",32,"f"],["🛴","scooter",30,"f"]],
+  }},
+  { id: "kitchen", name: "🍳 Busy kitchen", zones: {
+    shelf: [["🍯","honey",26],["🥫","tin",26],["🧂","salt",24],["🍶","bottle",26],["🥛","milk",26],["🍪","biscuit",24],["🌵","cactus",28],["☕","mug",26,"f"],["📚","books",30,"f"],["⏳","timer",26]],
+    bench: [["🍎","apple",26],["🍌","banana",28,"f"],["🥖","bread",34,"f"],["🧀","cheese",28,"f"],["🍳","frying pan",32,"f"],["🥕","carrot",28,"f"],["🍅","tomato",26],
+            ["🍋","lemon",24,"f"],["🥚","egg",22],["🧁","cupcake",26],["🍩","doughnut",26],["🍕","pizza",30,"f"],["🥑","avocado",26],["🍇","grapes",28],
+            ["🍐","pear",26],["🍊","orange",26],["🎂","cake",32],["🥐","croissant",28,"f"],["🍞","bread loaf",28],["🥗","salad",28]],
+  }},
+  { id: "park", name: "🧺 Picnic in the park", zones: {
+    sky:   [["🐦","bird",22,"f"],["🪁","kite",30,"f"],["🎈","balloon",26],["🦋","butterfly",22],["🐝","bee",22,"f"]],
+    pond:  [["🦆","duck",28,"f"],["🦢","swan",30,"f"],["🐸","frog",24],["🐟","fish",24,"f"]],
+    grass: [["🐕","dog",32,"f"],["🧺","basket",30],["🍓","strawberry",24],["🍉","watermelon",28,"f"],["🥪","sandwich",28],["🧃","juice box",24],["🌼","flower",24],
+            ["🌷","tulip",26],["🍄","mushroom",24],["⚽","soccer ball",26],["🚲","bike",36,"f"],["🛹","skateboard",30,"f"],["🐿️","squirrel",26,"f"],["🐇","rabbit",28,"f"],
+            ["🍎","apple",24],["🎾","tennis ball",22],["🧢","cap",24,"f"],["📖","book",26],["🍰","cake",26,"f"],["🐌","snail",22,"f"]],
+  }},
+  { id: "reef", name: "🐠 Under the sea", zones: {
+    water: [["🐠","tropical fish",28,"f"],["🐟","fish",26,"f"],["🐡","pufferfish",28,"f"],["🐙","octopus",34],["🦑","squid",32],["🐢","turtle",34,"f"],["🐬","dolphin",36,"f"],
+            ["🐳","whale",42,"f"],["🦈","shark",40,"f"],["🦐","prawn",24,"f"],["🤿","snorkel mask",28,"f"],["🧜","mermaid",36,"f"]],
+    floor: [["🦀","crab",26],["🐚","shell",24,"f"],["🦞","lobster",30,"f"],["⚓","anchor",30],["💎","gem",22],["🗝️","key",24,"f"],["🏺","vase",28],["🦪","oyster",24]],
+  }},
+  { id: "camp", name: "⛺ Camping under the stars", zones: {
+    sky:    [["🦇","bat",24,"f"],["🦉","owl",26],["✈️","plane",22,"f"],["🛸","UFO",28],["☄️","comet",26,"f"]],
+    ground: [["🔥","campfire",34],["🎒","backpack",30],["🔦","torch",26,"f"],["🎸","guitar",32,"f"],["🌲","pine tree",48],["🦘","kangaroo",36,"f"],["🐨","koala",30],
+             ["🦊","fox",28,"f"],["🍢","skewer",26,"f"],["🌭","hot dog",26,"f"],["🥾","boot",26,"f"],["🧭","compass",24],["🗺️","map",28],["🪓","axe",28,"f"],["🛶","canoe",34,"f"],
+             ["🍄","mushroom",22],["🐍","snake",28,"f"],["🦔","hedgehog",26,"f"],["☕","mug",22,"f"]],
+  }},
+];
+
+/* XMAS_SPOT_SCENES: used when Christmas mode is on. */
+const XMAS_SPOT_SCENES = [
+  { id: "lounge", name: "🎄 Christmas morning", zones: {
+    wall:  [["🔔","bell",26],["🎀","bow",26],["⭐","star",24],["🕯️","candle",26],["🎵","music note",22,"f"]],
+    floor: [["🎁","present",32],["🧸","teddy",32],["🐈","cat",30,"f"],["🐕","dog",32,"f"],["🚂","toy train",34,"f"],["🍪","biscuit",22],["🥛","milk",24],["🎅","Santa",34],
+            ["⛄","snowman",32],["🦌","reindeer",34,"f"],["🍬","lolly",22,"f"],["🧦","sock",26,"f"],["🛷","sled",32,"f"],["🎮","game controller",28],["🍒","cherries",24,"f"],
+            ["🥧","pie",26],["🪀","yo-yo",24],["⚽","soccer ball",24],["🎺","trumpet",28,"f"]],
+  }},
+  { id: "xbeach", name: "🎅 Aussie Christmas at the beach", zones: {
+    sky:  [["🐦","bird",22,"f"],["🦌","flying reindeer",28,"f"],["🎈","balloon",26],["🛷","Santa's sleigh",32,"f"],["⭐","star",22]],
+    sea:  [["🏄","surfing Santa",32,"f"],["⛵","sailboat",32,"f"],["🐬","dolphin",30,"f"],["🚤","speedboat",28,"f"]],
+    sand: [["🎅","Santa",34],["🎁","present",30],["🦐","prawn",24,"f"],["🍉","watermelon",28,"f"],["🦀","crab",26],["🏏","cricket bat",30,"f"],["🍒","cherries",24,"f"],
+           ["🥭","mango",26,"f"],["🎄","Christmas tree",40],["🕶️","sunglasses",24],["🍦","ice cream",26],["🧢","cap",24,"f"],["⛄","sandman",32],["🥤","drink",24],["🦩","flamingo",32,"f"]],
+  }},
+];
+
+/* =====================================================================
+   ✋ NAME FIVE
+   The team shouts out five things in a category before the clock runs out.
+   c = the category (finishes the sentence "Name five…"), e = an emoji for the card,
+   a = example answers, shown at the reveal ("Some we thought of").
+   Letter rounds ("…starting with B") only pick a letter that at least 3 of the
+   examples start with, so add plenty of examples (12+) to get more letter options.
+   Keep categories everyday: anyone should be able to get two or three.
+   ===================================================================== */
+const NAME_FIVE = [
+  // ---- Food & drink ----
+  {c:"things you'd buy at a servo", e:"⛽", a:["Petrol","Pie","Chips","Ice","Milk","Coffee","Sausage roll","Chocolate","Energy drink","Gas bottle","Bread","Lollies","Newspaper","Car wash","Phone charger","Water"]},
+  {c:"pizza toppings", e:"🍕", a:["Pepperoni","Ham","Pineapple","Mushroom","Olives","Cheese","Onion","Capsicum","Anchovies","Bacon","Chicken","Prawns","Salami","Spinach","Basil","Jalapeño","Tomato","Egg"]},
+  {c:"things at a Sunday barbie", e:"🍖", a:["Sausages","Snags","Bread","Onions","Tomato sauce","Steak","Salad","Coleslaw","Corn","Prawns","Burgers","Beer","Tongs","Esky","Chops","Potato salad","Halloumi","Chicken skewers"]},
+  {c:"breakfast foods", e:"🥞", a:["Toast","Cereal","Eggs","Bacon","Pancakes","Porridge","Yoghurt","Muesli","Croissant","Waffles","Avocado","Vegemite","Hash brown","Smoothie","Fruit","Crumpets","Weet-Bix","Baked beans"]},
+  {c:"fruits", e:"🍓", a:["Apple","Banana","Mango","Orange","Pear","Peach","Plum","Grape","Kiwi","Lemon","Lime","Cherry","Watermelon","Pineapple","Strawberry","Blueberry","Papaya","Passionfruit","Apricot","Fig"]},
+  {c:"vegetables", e:"🥕", a:["Carrot","Potato","Pumpkin","Broccoli","Cabbage","Cauliflower","Peas","Corn","Onion","Lettuce","Spinach","Beans","Celery","Capsicum","Zucchini","Eggplant","Beetroot","Sweet potato","Kale","Leek"]},
+  {c:"ice-cream flavours", e:"🍦", a:["Vanilla","Chocolate","Strawberry","Mint choc chip","Cookies and cream","Rum and raisin","Caramel","Mango","Pistachio","Coconut","Coffee","Hokey pokey","Banana","Lemon","Neapolitan","Bubblegum","Salted caramel","Rocky road"]},
+  {c:"things in a lunchbox", e:"🍱", a:["Sandwich","Apple","Muesli bar","Yoghurt","Cheese","Crackers","Juice","Carrot sticks","Banana","Biscuits","Popcorn","Wrap","Sushi","Water bottle","Grapes","Leftovers","Chips","Fruit cup"]},
+  {c:"things you'd order at a café", e:"☕", a:["Flat white","Latte","Cappuccino","Long black","Chai","Hot chocolate","Smashed avo","Banana bread","Croissant","Muffin","Toastie","Eggs Benedict","Smoothie","Babycino","Iced coffee","Scone","Big breakfast","Mocha"]},
+  {c:"cheeses", e:"🧀", a:["Cheddar","Brie","Camembert","Feta","Mozzarella","Parmesan","Swiss","Gouda","Blue cheese","Ricotta","Halloumi","Edam","Colby","Cream cheese","Mascarpone","Goat's cheese","Bocconcini","Jarlsberg"]},
+  {c:"things you can put on toast", e:"🍞", a:["Butter","Vegemite","Jam","Peanut butter","Honey","Avocado","Cheese","Eggs","Nutella","Tomato","Baked beans","Marmalade","Mushrooms","Spaghetti","Banana","Hummus","Ricotta","Salmon"]},
+  {c:"chocolate bars", e:"🍫", a:["Mars","Snickers","Twix","Kit Kat","Crunchie","Cherry Ripe","Picnic","Boost","Bounty","Caramello Koala","Freddo","Violet Crumble","Milky Way","Toblerone","Aero","Time Out","Turkish Delight","Polly Waffle"]},
+  {c:"Aussie lollies and snacks", e:"🍬", a:["Tim Tams","Fantales","Minties","Freddo","Caramello Koala","Snakes","Redskins","Milkos","Jaffas","Shapes","Twisties","Cheezels","Arnott's Assorted","Clinkers","Chicos","Smith's chips","Fairy bread","Mint Slice"]},
+  {c:"herbs or spices", e:"🌿", a:["Basil","Parsley","Coriander","Mint","Rosemary","Thyme","Oregano","Cinnamon","Pepper","Paprika","Cumin","Turmeric","Ginger","Chilli","Garlic","Nutmeg","Dill","Sage","Saffron","Bay leaf"]},
+  {c:"pasta shapes", e:"🍝", a:["Spaghetti","Penne","Fusilli","Linguine","Fettuccine","Lasagne","Macaroni","Ravioli","Tortellini","Farfalle","Rigatoni","Gnocchi","Orzo","Pappardelle","Shells","Angel hair","Cannelloni","Spirals"]},
+  {c:"cocktails or mocktails", e:"🍹", a:["Mojito","Margarita","Piña colada","Cosmopolitan","Espresso martini","Martini","Daiquiri","Spritz","Negroni","Bloody Mary","Long Island iced tea","Sangria","Shirley Temple","Pimm's","Gin and tonic","Mai tai","Old fashioned","Caipirinha"]},
+  {c:"takeaway foods", e:"🥡", a:["Pizza","Burger","Fish and chips","Sushi","Kebab","Dumplings","Fried rice","Pad thai","Curry","Fried chicken","Tacos","Noodles","Pho","Souvlaki","Burrito","Hot chips","Laksa","Ramen"]},
+  {c:"things in a fridge", e:"🧊", a:["Milk","Butter","Eggs","Cheese","Yoghurt","Juice","Ham","Tomato sauce","Mayonnaise","Lettuce","Leftovers","Water","Jam","Beer","Carrots","Mustard","Pickles","Cream"]},
+  {c:"desserts", e:"🍰", a:["Pavlova","Cheesecake","Tiramisu","Brownie","Ice cream","Apple pie","Sticky date pudding","Crème brûlée","Pancakes","Trifle","Lamington","Mousse","Pudding","Gelato","Banoffee pie","Churros","Tart","Sundae"]},
+
+  // ---- Animals & nature ----
+  {c:"Australian animals", e:"🦘", a:["Kangaroo","Koala","Wombat","Emu","Platypus","Echidna","Kookaburra","Quokka","Dingo","Wallaby","Possum","Cassowary","Tasmanian devil","Galah","Cockatoo","Goanna","Crocodile","Bilby","Numbat","Magpie"]},
+  {c:"animals at the zoo", e:"🦁", a:["Lion","Tiger","Elephant","Giraffe","Zebra","Monkey","Gorilla","Penguin","Hippo","Rhino","Bear","Meerkat","Flamingo","Kangaroo","Koala","Seal","Cheetah","Orangutan","Snake","Red panda"]},
+  {c:"sea creatures", e:"🐠", a:["Shark","Whale","Dolphin","Octopus","Jellyfish","Crab","Starfish","Seahorse","Turtle","Stingray","Squid","Lobster","Clownfish","Seal","Eel","Prawn","Sea urchin","Manta ray","Oyster","Orca"]},
+  {c:"birds", e:"🐦", a:["Magpie","Kookaburra","Cockatoo","Galah","Emu","Pelican","Penguin","Seagull","Owl","Eagle","Parrot","Pigeon","Crow","Duck","Swan","Lorikeet","Flamingo","Peacock","Ibis","Robin"]},
+  {c:"dog breeds", e:"🐕", a:["Labrador","Poodle","Golden retriever","Beagle","Kelpie","Border collie","Dachshund","Pug","Bulldog","Chihuahua","German shepherd","Husky","Cavoodle","Staffy","Corgi","Greyhound","Boxer","Jack Russell","Rottweiler","Spoodle"]},
+  {c:"insects or creepy-crawlies", e:"🐞", a:["Ant","Bee","Butterfly","Spider","Fly","Mosquito","Cockroach","Ladybird","Beetle","Grasshopper","Dragonfly","Moth","Cicada","Wasp","Caterpillar","Cricket","Snail","Worm","Centipede","Firefly"]},
+  {c:"things you'd see in a garden", e:"🌻", a:["Flowers","Grass","Trees","Hose","Shed","Gnome","Birdbath","Lawnmower","Roses","Snail","Wheelbarrow","Vegetable patch","Fence","Sprinkler","Bees","Compost bin","Clothesline","Hammock"]},
+  {c:"flowers", e:"🌸", a:["Rose","Tulip","Daisy","Sunflower","Lily","Orchid","Lavender","Waratah","Wattle","Daffodil","Carnation","Hibiscus","Jasmine","Frangipani","Poppy","Gerbera","Peony","Magnolia","Iris","Bird of paradise"]},
+  {c:"things that are green", e:"🟢", a:["Grass","Frog","Lime","Broccoli","Leaf","Cucumber","Kiwi fruit","Avocado","Peas","Lettuce","Emerald","Traffic light","Shrek","Crocodile","Money","Grasshopper","Pickle","Mint"]},
+  {c:"things that are yellow", e:"🟡", a:["Banana","Sun","Lemon","Corn","Taxi","Bee","Duck","Cheese","Butter","Sunflower","School bus","Mustard","Pineapple","Egg yolk","Wattle","Minion","Highlighter","Tennis ball"]},
+  {c:"things that are red", e:"🔴", a:["Strawberry","Tomato","Fire truck","Stop sign","Apple","Heart","Rose","Cherry","Ladybird","Lipstick","Chilli","Blood","Postbox","Lobster","Watermelon","Ruby","Brick","Santa suit"]},
+  {c:"things that are round", e:"⚪", a:["Ball","Wheel","Coin","Plate","Orange","Clock","Pizza","Moon","Sun","Ring","Button","Doughnut","Bubble","Globe","Cookie","Frisbee","Pancake","Bagel"]},
+  {c:"weather words", e:"🌦️", a:["Sunny","Rain","Storm","Wind","Snow","Hail","Fog","Thunder","Lightning","Cloudy","Drizzle","Humid","Frost","Heatwave","Cyclone","Showers","Breezy","Mist"]},
+
+  // ---- Places & travel ----
+  {c:"Australian beaches", e:"🏖️", a:["Bondi","Manly","Coogee","Byron Bay","Surfers Paradise","Noosa","Cottesloe","Bells Beach","Whitehaven","Cable Beach","St Kilda","Glenelg","Burleigh","Mooloolaba","Bronte","Wineglass Bay","Torquay","Mission Beach"]},
+  {c:"countries in Europe", e:"🇪🇺", a:["France","Germany","Italy","Spain","Portugal","Greece","Ireland","England","Netherlands","Belgium","Switzerland","Austria","Poland","Sweden","Norway","Denmark","Finland","Croatia","Hungary","Iceland"]},
+  {c:"countries in Asia", e:"🌏", a:["Japan","China","India","Thailand","Vietnam","Indonesia","Malaysia","Singapore","Korea","Philippines","Cambodia","Nepal","Sri Lanka","Mongolia","Laos","Bangladesh","Pakistan","Myanmar","Bhutan","Taiwan"]},
+  {c:"capital cities", e:"🏛️", a:["Canberra","London","Paris","Rome","Tokyo","Beijing","Washington","Ottawa","Wellington","Berlin","Madrid","Dublin","Athens","Bangkok","Cairo","Moscow","Lisbon","Oslo","Seoul","Jakarta"]},
+  {c:"Aussie towns or cities", e:"🗺️", a:["Sydney","Melbourne","Brisbane","Perth","Adelaide","Hobart","Darwin","Canberra","Cairns","Townsville","Geelong","Newcastle","Wollongong","Ballarat","Bendigo","Toowoomba","Launceston","Alice Springs","Broome","Wagga Wagga"]},
+  {c:"things you pack for a holiday", e:"🧳", a:["Passport","Sunscreen","Swimmers","Toothbrush","Phone charger","Sunglasses","Hat","Thongs","Book","Camera","Clothes","Wallet","Headphones","Towel","Pyjamas","Shoes","Toiletries","Adapter"]},
+  {c:"things at the beach", e:"🌊", a:["Sand","Waves","Towel","Umbrella","Surfboard","Sunscreen","Seagulls","Lifeguard","Flags","Shells","Bucket","Spade","Esky","Boogie board","Thongs","Rock pool","Sandcastle","Ice cream"]},
+  {c:"things at an airport", e:"✈️", a:["Plane","Suitcase","Passport","Boarding pass","Security","Gate","Pilot","Duty free","Runway","Baggage carousel","Trolley","Café","Departure board","Lounge","Customs","Control tower","Check-in","Travelator"]},
+  {c:"famous landmarks", e:"🗼", a:["Eiffel Tower","Opera House","Uluru","Big Ben","Colosseum","Statue of Liberty","Great Wall","Taj Mahal","Pyramids","Harbour Bridge","Golden Gate Bridge","Machu Picchu","Stonehenge","Leaning Tower of Pisa","Christ the Redeemer","Burj Khalifa","Petra","Mount Fuji"]},
+  {c:"things you'd see on a road trip", e:"🚗", a:["Servo","Big Banana","Cows","Kangaroos","Road signs","Trucks","Caravans","Roadhouse","Speed camera","Bridge","Toll","Rest stop","Sheep","Motel","Roadworks","Wind farm","Gum trees","Big Pineapple"]},
+  {c:"things you'd see camping", e:"⛺", a:["Tent","Campfire","Marshmallows","Sleeping bag","Torch","Esky","Stars","Possums","Mozzies","Camp chair","Billy","Swag","Lantern","Trees","Kookaburra","River","Fishing rod","Toilet block"]},
+  {c:"things in a kitchen", e:"🍳", a:["Fridge","Oven","Kettle","Toaster","Sink","Microwave","Pan","Spatula","Knife","Fork","Spoon","Plate","Bowl","Cutting board","Dishwasher","Tea towel","Blender","Fruit bowl"]},
+  {c:"things in a bathroom", e:"🛁", a:["Toothbrush","Toothpaste","Soap","Shampoo","Towel","Mirror","Shower","Bath","Toilet paper","Razor","Hairdryer","Bath mat","Sink","Conditioner","Floss","Scales","Comb","Plunger"]},
+  {c:"things in a backyard", e:"🏡", a:["Hills Hoist","Trampoline","Barbecue","Shed","Pool","Grass","Fence","Dog","Swing set","Tree","Garden bed","Outdoor setting","Hose","Cubby house","Compost","Sandpit","Lemon tree","Lawnmower"]},
+  {c:"things at a supermarket", e:"🛒", a:["Trolley","Basket","Checkout","Bread","Milk","Fruit","Deli","Bakery","Freezer","Self-serve","Catalogue","Shopping bags","Scanner","Specials","Aisles","Cereal","Eggs","Flowers"]},
+
+  // ---- Sport & games ----
+  {c:"sports played with a ball", e:"⚽", a:["Football","Soccer","Rugby","AFL","Cricket","Tennis","Basketball","Netball","Golf","Volleyball","Baseball","Hockey","Squash","Table tennis","Bowls","Water polo","Handball","Softball","Lacrosse","Dodgeball"]},
+  {c:"Olympic sports", e:"🏅", a:["Swimming","Athletics","Gymnastics","Cycling","Rowing","Diving","Boxing","Fencing","Archery","Sailing","Surfing","Skateboarding","Tennis","Hockey","Judo","Weightlifting","Triathlon","Canoeing","Equestrian","Breakdancing"]},
+  {c:"board games or card games", e:"🎲", a:["Monopoly","Scrabble","Chess","Cluedo","Uno","Snap","Poker","Jenga","Twister","Trivial Pursuit","Checkers","Snakes and Ladders","Battleship","Connect Four","Go Fish","Pictionary","Catan","Solitaire","Rummy","Guess Who"]},
+  {c:"things you'd see at the footy", e:"🏉", a:["Goalposts","Umpire","Pies","Scoreboard","Siren","Mascot","Scarves","Fans","Cheer squad","Banner","Ball","Boots","Coach","Hot chips","Beer","Stretcher","Trainers","Seats"]},
+  {c:"things at a gym", e:"🏋️", a:["Treadmill","Dumbbells","Barbell","Rowing machine","Bike","Mirror","Yoga mat","Kettlebell","Bench","Personal trainer","Water fountain","Lockers","Towel","Skipping rope","Medicine ball","Squat rack","Headphones","Protein shake"]},
+  {c:"things you need to play cricket", e:"🏏", a:["Bat","Ball","Stumps","Bails","Pads","Gloves","Helmet","Wicketkeeper","Umpire","Pitch","Bowler","Boundary","Whites","Box","Scoreboard","Sunscreen","Esky","Fielders"]},
+  {c:"famous Aussie sportspeople", e:"🇦🇺", a:["Cathy Freeman","Ian Thorpe","Ash Barty","Don Bradman","Sam Kerr","Shane Warne","Ellyse Perry","Ariarne Titmus","Emma McKeon","Patty Mills","Ben Simmons","Adam Goodes","Steve Waugh","Pat Cummins","Lleyton Hewitt","Mark Webber","Daniel Ricciardo","Layne Beachley","Stephanie Gilmore","Kieren Perkins"]},
+  {c:"games kids play", e:"🧒", a:["Tiggy","Hide and seek","Hopscotch","Marbles","Elastics","Red rover","Duck duck goose","Simon says","Musical chairs","Handball","Skipping","Statues","Marco Polo","Stuck in the mud","Leapfrog","Hangman","Noughts and crosses","Pass the parcel"]},
+
+  // ---- Screen & music ----
+  {c:"Disney or Pixar films", e:"🎬", a:["Frozen","Toy Story","The Lion King","Moana","Finding Nemo","Up","Coco","Encanto","Aladdin","Cars","Ratatouille","Inside Out","Tangled","Monsters, Inc.","Bambi","Cinderella","Zootopia","WALL-E","Mulan","Brave"]},
+  {c:"superheroes", e:"🦸", a:["Superman","Batman","Spider-Man","Wonder Woman","Iron Man","Captain America","Thor","Hulk","Black Widow","The Flash","Aquaman","Black Panther","Wolverine","Deadpool","Captain Marvel","Ant-Man","Green Lantern","Hawkeye","Doctor Strange","Robin"]},
+  {c:"Aussie TV shows", e:"📺", a:["Neighbours","Home and Away","Bluey","Kath & Kim","MasterChef","The Block","Married at First Sight","Utopia","Offspring","Rake","Wentworth","Play School","Hey Hey It's Saturday","Gruen","Q+A","Australian Survivor","Packed to the Rafters","Summer Heights High","Round the Twist","The Wiggles"]},
+  {c:"musical instruments", e:"🎸", a:["Guitar","Piano","Drums","Violin","Trumpet","Flute","Saxophone","Cello","Clarinet","Harp","Ukulele","Bass","Didgeridoo","Banjo","Harmonica","Trombone","Tambourine","Xylophone","Recorder","Keyboard"]},
+  {c:"Aussie bands or singers", e:"🎤", a:["AC/DC","INXS","Kylie Minogue","Sia","Midnight Oil","Crowded House","Cold Chisel","Jimmy Barnes","John Farnham","Tame Impala","Keith Urban","Delta Goodrem","5 Seconds of Summer","The Wiggles","Men at Work","Silverchair","Missy Higgins","Paul Kelly","Vance Joy","Troye Sivan"]},
+  {c:"cartoon characters", e:"🐭", a:["Mickey Mouse","Bugs Bunny","Homer Simpson","Bluey","SpongeBob","Scooby-Doo","Garfield","Snoopy","Popeye","Tom and Jerry","Peppa Pig","Shrek","Pikachu","Donald Duck","Daffy Duck","Fred Flintstone","Bart Simpson","Patrick Star","Bingo","Winnie the Pooh"]},
+  {c:"things you'd see at the movies", e:"🍿", a:["Popcorn","Screen","Tickets","Seats","Trailers","Choc-tops","3D glasses","Soft drink","Ads","Usher","Candy bar","Nachos","Previews","Credits","Exit sign","Cup holder","Ice cream","Slushie"]},
+  {c:"famous wizards or witches", e:"🧙", a:["Harry Potter","Hermione","Gandalf","Dumbledore","Merlin","Voldemort","Ron Weasley","Elphaba","Glinda","Sabrina","Snape","Hagrid","Doctor Strange","Mickey (Sorcerer's Apprentice)","Rincewind","Saruman","The Wicked Witch","Maleficent"]},
+  {c:"Harry Potter characters", e:"⚡", a:["Harry","Hermione","Ron","Dumbledore","Hagrid","Snape","Voldemort","Draco","Dobby","Sirius","Neville","Luna","Ginny","McGonagall","Lupin","Bellatrix","Fred","George","Hedwig","Cedric"]},
+
+  // ---- Everyday life ----
+  {c:"things in a handbag or backpack", e:"👜", a:["Wallet","Phone","Keys","Sunglasses","Lip balm","Tissues","Hand sanitiser","Water bottle","Headphones","Charger","Umbrella","Snacks","Pen","Hairbrush","Book","Mints","Receipts","Hair tie"]},
+  {c:"jobs that wear a uniform", e:"👮", a:["Police officer","Nurse","Firefighter","Pilot","Chef","Paramedic","Soldier","Doctor","Flight attendant","Mail carrier","Lifeguard","Referee","Security guard","Tradie","Judge","Scout","Bus driver","Sports player"]},
+  {c:"things with wheels", e:"🛞", a:["Car","Bike","Bus","Truck","Train","Skateboard","Scooter","Pram","Trolley","Wheelchair","Wheelbarrow","Tractor","Motorbike","Suitcase","Office chair","Rollerskates","Caravan","Tram"]},
+  {c:"things that fly", e:"🪁", a:["Plane","Bird","Helicopter","Kite","Drone","Bee","Butterfly","Rocket","Balloon","Bat","Mosquito","Frisbee","Paper plane","Hot air balloon","Superman","Dragonfly","Glider","Blimp"]},
+  {c:"things that are cold", e:"🧊", a:["Ice","Snow","Fridge","Freezer","Ice cream","Iceberg","Antarctica","Igloo","Penguin","Ice block","Slushie","Winter","Frost","Glacier","Cold drink","Ice skating rink","Snowman","Polar bear"]},
+  {c:"things that are hot", e:"🔥", a:["Sun","Fire","Oven","Chilli","Coffee","Lava","Kettle","Iron","Sauna","Desert","Stove","Barbecue","Volcano","Hot water bottle","Soup","Candle","Heater","Summer"]},
+  {c:"things that are sticky", e:"🍯", a:["Honey","Glue","Tape","Syrup","Toffee","Gum","Jam","Sap","Sticky notes","Band-Aid","Velcro","Peanut butter","Fairy floss","Caramel","Slime","Stickers","Blu Tack","Sticky date pudding"]},
+  {c:"things that come in pairs", e:"🧦", a:["Socks","Shoes","Gloves","Earrings","Eyes","Ears","Chopsticks","Thongs","Glasses","Headphones","Twins","Dice","Scissors","Skis","Pants","Wings","Speakers","Contact lenses"]},
+  {c:"things you can open", e:"🚪", a:["Door","Window","Book","Box","Jar","Present","Bottle","Fridge","Can","Envelope","Umbrella","Laptop","Gate","Eyes","Mouth","Drawer","Curtains","Bank account"]},
+  {c:"things with buttons", e:"🔘", a:["Shirt","Remote","Phone","Lift","Keyboard","Calculator","Microwave","Coat","Doorbell","Game controller","Washing machine","Jacket","Mouse","Car radio","Vending machine","Pedestrian crossing","Camera","Blender"]},
+  {c:"things that make a noise", e:"🔔", a:["Alarm clock","Doorbell","Dog","Car horn","Phone","Baby","Thunder","Kettle","Siren","Drum","Rooster","Fireworks","Vacuum","Lawnmower","Smoke alarm","Kookaburra","Microwave","Whistle"]},
+  {c:"hobbies", e:"🎨", a:["Reading","Gardening","Painting","Cooking","Fishing","Knitting","Hiking","Photography","Gaming","Running","Surfing","Baking","Dancing","Yoga","Camping","Pottery","Cycling","Puzzles","Singing","Bird watching"]},
+  {c:"school subjects", e:"📚", a:["Maths","English","Science","History","Geography","Art","Music","PE","Drama","French","Japanese","Biology","Chemistry","Physics","Economics","Woodwork","Home Ec","Legal Studies","Computing","Health"]},
+  {c:"things you'd find in a toolbox", e:"🧰", a:["Hammer","Screwdriver","Spanner","Pliers","Tape measure","Nails","Screws","Drill","Level","Saw","Allen key","Stanley knife","Sandpaper","Glue","Torch","Pencil","Clamp","Duct tape"]},
+  {c:"things people collect", e:"🗃️", a:["Stamps","Coins","Shells","Cards","Records","Sneakers","Comics","Magnets","Postcards","Mugs","Lego","Dolls","Stickers","Rocks","Teaspoons","Snow globes","Books","Watches"]},
+  {c:"things you do on a weekend", e:"🛋️", a:["Sleep in","Brunch","Netflix","Sport","Gardening","Shopping","Beach","Barbecue","Washing","Hiking","Markets","Movies","Visit family","Cleaning","Gym","Walk the dog","Read","Cook"]},
+  {c:"famous Aussies", e:"⭐", a:["Hugh Jackman","Kylie Minogue","Nicole Kidman","Steve Irwin","Chris Hemsworth","Margot Robbie","Cate Blanchett","Cathy Freeman","Russell Crowe","Bindi Irwin","Rebel Wilson","Heath Ledger","Keith Urban","Sia","Ian Thorpe","Don Bradman","John Farnham","Delta Goodrem","Ash Barty","Olivia Newton-John"]},
+  {c:"words that rhyme with 'cat'", e:"🐱", a:["Hat","Bat","Mat","Rat","Sat","Fat","Pat","Flat","Chat","Spat","That","Brat","Splat","Vat","Gnat","Format","Combat","Doormat","Acrobat","Habitat"]},
+  {c:"words that rhyme with 'day'", e:"☀️", a:["Say","Play","Way","May","Hay","Pay","Ray","Stay","Grey","Tray","Clay","Pray","Bay","Spray","Sway","Okay","Hooray","Display","Away","Holiday"]},
+  {c:"things that are tall", e:"🦒", a:["Giraffe","Skyscraper","Tree","Mountain","Ladder","Lighthouse","Tower","Basketball player","Crane","Volcano","Eiffel Tower","Flagpole","Waterfall","Rocket","Sunflower","Totem pole","Burj Khalifa","Stilts"]},
+];
+
+/* XMAS_NAME_FIVE: used when Christmas mode is on. */
+const XMAS_NAME_FIVE = [
+  {c:"things on a Christmas tree", e:"🎄", a:["Star","Angel","Tinsel","Baubles","Lights","Candy canes","Ornaments","Bells","Ribbon","Pine cones","Snowflakes","Garland","Stockings","Popcorn string","Fairy lights","Robins","Beads","Bows"]},
+  {c:"Christmas songs", e:"🎶", a:["Jingle Bells","Silent Night","White Christmas","Last Christmas","All I Want for Christmas Is You","Deck the Halls","Feliz Navidad","Frosty the Snowman","Rudolph the Red-Nosed Reindeer","Little Drummer Boy","Six White Boomers","Away in a Manger","Joy to the World","O Holy Night","Mistletoe","Santa Baby","Let It Snow","Jingle Bell Rock"]},
+  {c:"Christmas movies", e:"🎬", a:["Home Alone","Elf","Love Actually","The Grinch","The Polar Express","The Holiday","Die Hard","Miracle on 34th Street","Arthur Christmas","Jingle All the Way","The Santa Clause","Frosty the Snowman","Klaus","Bad Santa","It's a Wonderful Life","The Muppet Christmas Carol","Scrooged","Fred Claus"]},
+  {c:"things at an Aussie Christmas lunch", e:"🦐", a:["Prawns","Ham","Turkey","Pavlova","Christmas pudding","Bon bons","Paper hats","Cherries","Mangoes","Salads","Trifle","Roast","Oysters","Beer","Custard","Seafood","Stuffing","Cranberry sauce"]},
+  {c:"things at the North Pole", e:"🦌", a:["Rudolph","Dasher","Dancer","Prancer","Vixen","Comet","Cupid","Donner","Blitzen","Elves","Mrs Claus","Workshop","Sleigh","Snow","Polar bears","Toys","Presents","Santa"]},
+  {c:"popular Christmas presents", e:"🎁", a:["Socks","Chocolate","Books","Perfume","Lego","Board games","Gift cards","Candles","Jewellery","Wine","Headphones","Pyjamas","Phone","Toys","Bike","Video game","Mug","Undies"]},
+  {c:"things that are red and white", e:"🍬", a:["Candy cane","Santa suit","Christmas stocking","Mushroom","Peppermint","Barber pole","Lighthouse","Strawberry and cream","Coca-Cola can","Bon bon","Polka dots","Lifeguard flag","Elf hat","Canada flag","Swiss flag","Japan flag","Where's Wally","Target logo"]},
+  {c:"things you do on Christmas Day", e:"🎅", a:["Open presents","Eat lunch","Pull bon bons","Swim","Watch movies","Call family","Play cricket","Nap","Church","Go to the beach","Take photos","Wear a paper hat","Play games","Sing carols","Wash up","Barbecue","Read the cards","Eat leftovers"]},
+  {c:"things that are sparkly", e:"✨", a:["Tinsel","Glitter","Diamond","Fairy lights","Sequins","Stars","Fireworks","Snow","Disco ball","Crown","Jewellery","Baubles","Tiara","Sparklers","Wrapping paper","Ice","Champagne","Christmas cards"]},
+  {c:"Christmas characters", e:"⛄", a:["Santa","Rudolph","Frosty","The Grinch","Elves","Mrs Claus","Scrooge","Tiny Tim","Buddy the Elf","Jack Skellington","Kevin McCallister","The Nutcracker","Jesus","Mary","Joseph","Three Wise Men","Angel","Shepherds"]},
+  {c:"things in a Christmas stocking", e:"🧦", a:["Lollies","Chocolate","Candy cane","Socks","Toothbrush","Toy","Yo-yo","Stickers","Lip balm","Orange","Coins","Puzzle","Hair clips","Notebook","Pens","Bubble mix","Bouncy ball","Keyring"]},
+  {c:"wintry things (that we don't get at an Aussie Christmas)", e:"❄️", a:["Snow","Sleds","Snowman","Fireplace","Mittens","Scarves","Ice skating","Hot chocolate","Beanies","Icicles","Frost","Snowball fight","Puffer jacket","Skiing","Woolly jumper","Boots","Blizzard","Igloo"]},
+  {c:"things inside a bon bon", e:"🎉", a:["Paper hat","Joke","Toy","Snap","Puzzle","Keyring","Mini comb","Ring","Whistle","Spinning top","Dice","Fortune fish","Tape measure","Nail clippers"]},
+  {c:"Christmas desserts", e:"🍰", a:["Pavlova","Christmas pudding","Trifle","Fruit mince pies","Gingerbread","Yule log","Christmas cake","Ice cream pudding","Rum balls","Shortbread","Panettone","Candy canes","White Christmas slice","Cherries"]},
+  {c:"things you do on Boxing Day", e:"🏏", a:["Watch the cricket","Eat leftovers","Go to the sales","Swim","Nap","Go to the beach","Return presents","Watch the Sydney to Hobart","Play new games","Have a barbie","Visit family","Clean up","Go camping","Read a new book"]},
+  {c:"things at Carols by Candlelight", e:"🕯️", a:["Candles","Singers","Picnic rugs","Choir","Orchestra","Santa","Kids","Glow sticks","Fireworks","Crowds","Songbooks","Stage","Big screens","Christmas songs"]},
+  {c:"things you need to wrap a present", e:"🎀", a:["Wrapping paper","Sticky tape","Scissors","Ribbon","Bow","Gift tag","Pen","Box","Tissue paper","String","Gift bag","Patience","A flat surface","The present"]},
+  {c:"Christmas words starting with S", e:"🛷", a:["Santa","Sleigh","Snow","Stocking","Star","Snowman","Sprouts","Sherry","Shortbread","Sparkle","Silent Night","Scrooge","Sack","Sing"]},
+  {c:"things that light up at Christmas", e:"💡", a:["Fairy lights","Christmas tree","Candles","Rudolph's nose","Star","Houses","Shop windows","Fireworks","Glow sticks","Reindeer decorations","Lanterns","Inflatable Santas","Street displays","Sparklers"]},
+  {c:"Christmas jobs (real or North Pole)", e:"🧝", a:["Santa","Elf","Reindeer","Shop Santa","Postie","Chef","Toy maker","Carol singer","Shop assistant","Delivery driver","Wrapper","Choir leader","Christmas tree farmer","Lifeguard"]},
+  {c:"things at an Aussie beach on Christmas Day", e:"🏖️", a:["Santa hats","Sunscreen","Swimmers","Esky","Cricket bat","Prawns","Umbrella","Towels","Thongs","Inflatable flamingo","Lifesavers","Seagulls","Zinc","Cold drinks"]},
+  {c:"things you'd put in a Christmas card", e:"✉️", a:["Merry Christmas","Love from","Names","Family photo","Kisses","Hugs","A newsletter","Glitter","Money","Gift card","Happy New Year","Stickers","Drawings","Season's greetings"]},
+  {c:"Christmas smells", e:"👃", a:["Pine tree","Gingerbread","Roast","Cinnamon","Candles","Ham","Pudding","Sunscreen","Mince pies","Mulled wine","Oranges","Chocolate","Cloves","Barbecue"]},
+];
+
+/* =====================================================================
+   📅 GUESS THE YEAR
+   Three clues appear one at a time (hardest first). The team calls out a year.
+   y = the year, c = three clues (hardest → easiest; start each with an emoji),
+   f = a short fact shown at the reveal.
+   Keep clues to settled, dated events: films, songs, gadgets, sport, crazes.
+   Avoid sad events and politics. A year can appear more than once with different clues.
+   ===================================================================== */
+const GUESS_YEAR = [
+  {y:1983, c:["⛵ Australia II wins the America's Cup","🎬 Return of the Jedi hits cinemas","🎤 Men at Work's 'Down Under' tops the US charts"], f:"Australia II ended the New York Yacht Club's 132-year hold on the America's Cup."},
+  {y:1985, c:["🎸 Live Aid concerts are held in London and Philadelphia","📺 Neighbours first airs on Australian TV","🎬 Back to the Future hits cinemas"], f:"Neighbours started on Channel Seven, was dropped, then picked up by Channel Ten."},
+  {y:1986, c:["☄️ Halley's Comet makes its once-in-76-years visit","🎤 John Farnham releases 'You're the Voice'","🐊 Crocodile Dundee is released"], f:"Halley's Comet is next due back in 2061."},
+  {y:1987, c:["🏏 Australia wins its first Cricket World Cup, in India","🎤 Kylie Minogue releases 'Locomotion'","💒 Scott and Charlene get married on Neighbours"], f:"Kylie's cover was called 'Locomotion' in Australia and 'The Loco-Motion' overseas."},
+  {y:1988, c:["🏛️ New Parliament House opens in Canberra","🎉 Australia's Bicentenary celebrations","🏙️ World Expo is held in Brisbane"], f:"Expo 88 drew over 15 million visits to South Bank."},
+  {y:1989, c:["🎮 Nintendo's Game Boy launches","🧱 The Berlin Wall falls","📺 The Simpsons begins as a half-hour series"], f:"The Game Boy came bundled with Tetris in most countries."},
+  {y:1990, c:["🌐 Tim Berners-Lee writes the first web browser","🏉 The VFL renames itself the AFL","📺 The Fresh Prince of Bel-Air premieres"], f:"The VFL became the AFL to reflect clubs outside Victoria."},
+  {y:1990, c:["🎮 The Super Nintendo launches in Japan","🎤 Vanilla Ice releases 'Ice Ice Baby'","🎬 Home Alone is released"], f:"Home Alone was filmed mostly in and around Chicago."},
+  {y:1991, c:["🎬 Terminator 2: Judgment Day hits cinemas","🎸 Nirvana releases 'Smells Like Teen Spirit'","🏉 The Wallabies win their first Rugby World Cup"], f:"Australia beat England 12–6 in the final at Twickenham."},
+  {y:1992, c:["🏅 Barcelona hosts the Summer Olympics","💃 Strictly Ballroom is released","🎤 Whitney Houston releases 'I Will Always Love You'"], f:"Dolly Parton wrote 'I Will Always Love You' and first recorded it in 1973."},
+  {y:1993, c:["🎮 The video game Doom is released","👽 The X-Files premieres","🦖 Jurassic Park roars into cinemas"], f:"Jurassic Park became the highest-grossing film ever at the time."},
+  {y:1993, c:["📺 Frasier premieres","🏅 Sydney wins the bid for the 2000 Olympics","🦖 Jurassic Park is released"], f:"IOC president Juan Antonio Samaranch famously announced: 'The winner is… Sydney.'"},
+  {y:1994, c:["👗 Muriel's Wedding and Priscilla, Queen of the Desert are released","🦁 The Lion King is released","☕ Friends premieres in the US"], f:"Friends ran for ten seasons, until 2004."},
+  {y:1995, c:["🐷 Babe is released","💻 Windows 95 launches","🤠 Toy Story, the first fully computer-animated feature, is released"], f:"Babe was shot in Robertson, in the NSW Southern Highlands."},
+  {y:1996, c:["🐑 Dolly the sheep, the first cloned mammal, is born","🎮 Pokémon Red and Green are released in Japan","🎤 The Spice Girls release 'Wannabe'"], f:"Dolly was named after Dolly Parton."},
+  {y:1997, c:["🐣 The Tamagotchi digital pet craze goes worldwide","📚 The first Harry Potter book is published","🚢 Titanic is released"], f:"Only 500 copies of the first Harry Potter hardback were printed at first."},
+  {y:1997, c:["🎮 GoldenEye 007 comes out on the Nintendo 64","🕶️ Men in Black is released","💃 Aqua releases 'Barbie Girl'"], f:"'Barbie Girl' reached number one in Australia and the UK."},
+  {y:1998, c:["🔍 Google is founded","🚢 Titanic wins 11 Oscars","🎤 Britney Spears releases '…Baby One More Time'"], f:"Titanic's 11 Oscars equalled the record set by Ben-Hur."},
+  {y:1998, c:["💻 Apple launches the colourful iMac G3","📺 The Truman Show is released","🎤 Cher releases 'Believe'"], f:"'Believe' made Auto-Tune famous as a vocal effect."},
+  {y:1999, c:["📱 The Nokia 3210 is released","💊 The Matrix is released","🐛 Y2K bug panic peaks"], f:"The Nokia 3210 came with the game Snake."},
+  {y:1999, c:["🏏 Australia wins the Cricket World Cup in England","🎬 Star Wars: The Phantom Menace is released","🃏 Pokémon trading cards take over Aussie playgrounds"], f:"Steve Waugh captained Australia to the 1999 title."},
+  {y:2000, c:["🎮 The PlayStation 2 launches","🧾 The GST is introduced in Australia","🔥 Cathy Freeman wins gold at the Sydney Olympics"], f:"The PlayStation 2 went on to sell over 150 million consoles."},
+  {y:2001, c:["📺 Big Brother Australia airs its first series","🎧 Apple releases the first iPod","⚡ The first Harry Potter film is released"], f:"The first iPod held about 1,000 songs."},
+  {y:2001, c:["💃 Moulin Rouge! is released","🎤 Kylie releases 'Can't Get You Out of My Head'","🟢 Shrek is released"], f:"Shrek won the first-ever Oscar for Best Animated Feature."},
+  {y:2002, c:["⛸️ Steven Bradbury wins Winter Olympics gold after everyone else falls","🎤 Delta Goodrem releases 'Born to Try'","🕷️ Spider-Man (Tobey Maguire) is released"], f:"Bradbury's win was Australia's first Winter Olympics gold medal."},
+  {y:2002, c:["💶 Euro notes and coins go into circulation","🎤 Avril Lavigne releases 'Complicated'","🎤 Kelly Clarkson wins the first American Idol"], f:"Twelve countries switched to euro cash on 1 January."},
+  {y:2003, c:["🏉 England wins the Rugby World Cup in Sydney","🐠 Finding Nemo is released","🎤 Guy Sebastian wins the first Australian Idol"], f:"Jonny Wilkinson's extra-time drop goal beat the Wallabies."},
+  {y:2004, c:["🏅 Athens hosts the Summer Olympics","🟢 Shrek 2 is released","📘 Facebook is launched by Harvard students"], f:"Facebook started as 'TheFacebook', for Harvard students only."},
+  {y:2004, c:["🎮 The Nintendo DS launches","🏝️ Lost premieres","💅 Mean Girls is released"], f:"'On Wednesdays we wear pink.'"},
+  {y:2005, c:["🎮 The Xbox 360 launches","🍫 Charlie and the Chocolate Factory (Johnny Depp) is released","▶️ YouTube launches"], f:"The first YouTube video was 'Me at the zoo'."},
+  {y:2006, c:["🪐 Pluto is reclassified as a dwarf planet","🏅 Melbourne hosts the Commonwealth Games","🎮 The Nintendo Wii launches"], f:"Wii Sports turned bowling and tennis into living-room sports."},
+  {y:2006, c:["⚽ Italy wins the FIFA World Cup in Germany","🍸 Casino Royale (Daniel Craig's first Bond) is released","🐧 Happy Feet is released"], f:"Happy Feet was directed by Australian George Miller, of Mad Max fame."},
+  {y:2007, c:["☔ Rihanna releases 'Umbrella'","📚 The final Harry Potter book is published","📱 The first iPhone goes on sale"], f:"The first iPhone went on sale in the US on 29 June."},
+  {y:2008, c:["🧪 Breaking Bad premieres","🐼 Kung Fu Panda is released","💃 The Mamma Mia! film is released"], f:"Mamma Mia! became the UK's highest-grossing film at the time."},
+  {y:2008, c:["📲 Apple's App Store opens","🦇 The Dark Knight is released","🏅 Beijing hosts the Summer Olympics"], f:"The App Store opened with about 500 apps."},
+  {y:2009, c:["🏃 Usain Bolt runs 100 m in 9.58 seconds","👨‍🍳 MasterChef Australia's first season airs","🌿 Avatar is released"], f:"Julie Goodwin won the first MasterChef Australia."},
+  {y:2009, c:["💬 WhatsApp is founded","🎶 Glee premieres","🎉 The Black Eyed Peas release 'I Gotta Feeling'"], f:"WhatsApp was bought by Facebook five years later."},
+  {y:2010, c:["📸 Instagram launches","⚽ The World Cup in South Africa is full of vuvuzelas","📱 The first iPad goes on sale"], f:"Instagram reached a million users in about two months."},
+  {y:2010, c:["🏉 Collingwood wins the AFL flag in a Grand Final replay","🤠 Toy Story 3 is released","🎤 Justin Bieber releases 'Baby'"], f:"The first 2010 Grand Final was a draw, so it was replayed a week later."},
+  {y:2011, c:["🎮 Minecraft gets its full release","💍 Prince William marries Catherine Middleton","⚡ The final Harry Potter film is released"], f:"Minecraft went on to become the best-selling video game of all time."},
+  {y:2011, c:["🎾 Sam Stosur wins the US Open","🐉 Game of Thrones premieres","🎤 Adele releases her album '21'"], f:"Stosur beat Serena Williams in the final."},
+  {y:2012, c:["🪂 Felix Baumgartner skydives from the edge of space","🏅 London hosts the Summer Olympics","🐴 'Gangnam Style' goes viral"], f:"'Gangnam Style' was the first YouTube video to reach a billion views."},
+  {y:2012, c:["🎤 The Voice Australia airs its first season","🏹 The Hunger Games film is released","🎵 Gotye's 'Somebody That I Used to Know' tops the US charts"], f:"Gotye (Wally De Backer) grew up in Melbourne."},
+  {y:2013, c:["🤖 Daft Punk releases 'Get Lucky'","👶 Prince George is born","⛄ Frozen is released"], f:"'Let It Go' won the Oscar for Best Original Song."},
+  {y:2014, c:["⚽ Germany wins the World Cup in Brazil","🎤 Taylor Swift releases 'Shake It Off'","🧊 The Ice Bucket Challenge goes viral"], f:"The Ice Bucket Challenge raised over US$100 million for ALS research."},
+  {y:2015, c:["🏏 Australia wins the Cricket World Cup at the MCG","🌌 Star Wars: The Force Awakens is released","👗 'The Dress' (blue and black, or white and gold?) breaks the internet"], f:"It was blue and black."},
+  {y:2015, c:["😊 Inside Out is released","🦖 Jurassic World is released","📞 Adele releases 'Hello'"], f:"'Hello' was the first song to sell a million US downloads in a week."},
+  {y:2016, c:["🏉 The Western Bulldogs win their first AFL flag in 62 years","🏅 Rio hosts the Summer Olympics","📱 Pokémon Go has everyone walking around staring at phones"], f:"The Bulldogs' previous premiership was in 1954."},
+  {y:2016, c:["⚽ Leicester City wins the Premier League at 5000-to-1","🚲 Stranger Things premieres","🌊 Moana is released"], f:"Leicester had nearly been relegated the season before."},
+  {y:2017, c:["🐯 Richmond wins its first AFL flag since 1980","🦸‍♀️ Wonder Woman (Gal Gadot) is released","🎤 Ed Sheeran releases 'Shape of You'"], f:"Richmond's 37-year premiership drought ended against Adelaide."},
+  {y:2017, c:["🎮 The Nintendo Switch launches","🎶 'Despacito' becomes the song of the year","🌀 Fidget spinners take over every classroom"], f:"'Despacito' was the first YouTube video to hit 3 billion views."},
+  {y:2018, c:["🐾 Black Panther is released","💍 Prince Harry marries Meghan Markle","🏅 The Gold Coast hosts the Commonwealth Games"], f:"The Gold Coast Games mascot was a koala called Borobi."},
+  {y:2019, c:["🎾 Ash Barty wins the French Open","🐉 Game of Thrones airs its final season","🦸 Avengers: Endgame is released"], f:"Barty's French Open was her first Grand Slam singles title."},
+  {y:2019, c:["👶 'Baby Yoda' appears in The Mandalorian","🎤 Billie Eilish releases 'Bad Guy'","❄️ Frozen 2 is released"], f:"Frozen 2 became the highest-grossing animated film at the time."},
+  {y:2021, c:["🎾 Ash Barty wins Wimbledon","🏅 The Tokyo Olympics are held, a year late","🦑 Squid Game becomes a worldwide hit"], f:"Barty was the first Aussie woman to win Wimbledon since Evonne Goolagong Cawley in 1980."},
+  {y:2022, c:["✈️ Top Gun: Maverick is released","🟩 Wordle becomes everyone's morning ritual","⚽ Messi's Argentina wins the World Cup in Qatar"], f:"Top Gun: Maverick came out 36 years after the original."},
+  {y:2023, c:["🎤 Taylor Swift's Eras Tour begins","🩷 'Barbenheimer': Barbie and Oppenheimer open on the same day","⚽ The Matildas reach the Women's World Cup semi-finals at home"], f:"The Matildas' penalty shoot-out win over France had the whole country watching."},
+  {y:2024, c:["😟 Inside Out 2 is released","🎤 Taylor Swift brings the Eras Tour to Australia","🏅 Paris hosts the Summer Olympics"], f:"Australia won 18 gold medals in Paris, its best Olympic gold tally."},
+  // ---- more sets (added Dec 2026) ----
+  {y:1984, c:["🎤 Wham! releases 'Wake Me Up Before You Go-Go'","🏅 Los Angeles hosts the Summer Olympics","👻 Ghostbusters is released"], f:"Ray Parker Jr.'s Ghostbusters theme went to number one in the US."},
+  {y:1988, c:["🎮 Super Mario Bros. 3 is released in Japan","🐰 Who Framed Roger Rabbit is released","🏢 Die Hard is released"], f:"Die Hard came out in July, even though it's set at Christmas."},
+  {y:1994, c:["🎸 Oasis releases 'Definitely Maybe'","⚽ The USA hosts the FIFA World Cup","🍫 Forrest Gump is released"], f:"Forrest Gump won six Oscars, including Best Picture."},
+  {y:1995, c:["🎮 The original PlayStation launches in Australia","🍸 GoldenEye (Pierce Brosnan's first Bond) is released","🎤 Coolio releases 'Gangsta's Paradise'"], f:"'Gangsta's Paradise' was the top single of 1995 in the US."},
+  {y:1996, c:["🏅 Atlanta hosts the Summer Olympics","💃 The 'Macarena' dance craze sweeps the world","🛸 Independence Day is released"], f:"Independence Day was the highest-grossing film of 1996."},
+  {y:2003, c:["🎤 Beyoncé releases 'Crazy in Love'","🏴‍☠️ Pirates of the Caribbean: The Curse of the Black Pearl is released","💍 The Lord of the Rings: The Return of the King is released"], f:"Return of the King won all 11 Oscars it was nominated for."},
+  {y:2005, c:["🦇 Batman Begins is released","🦁 The Lion, the Witch and the Wardrobe film is released","⚽ The Socceroos qualify for the World Cup for the first time since 1974"], f:"John Aloisi scored the winning penalty against Uruguay in Sydney."},
+  {y:2007, c:["🐀 Ratatouille is released","🍩 The Simpsons Movie is released","🏉 Geelong wins its first AFL flag in 44 years"], f:"Geelong beat Port Adelaide by a record 119 points."},
+  {y:2013, c:["🧪 Breaking Bad airs its final episode","🎮 The PlayStation 4 and Xbox One launch","🎤 Lorde's 'Royals' tops the US charts"], f:"Lorde was just 16 when 'Royals' hit number one in the US."},
+  {y:2014, c:["🐦 Flappy Bird is pulled from app stores","🚀 Guardians of the Galaxy is released","🧱 The LEGO Movie is released"], f:"'Everything Is Awesome' from The LEGO Movie was nominated for an Oscar."},
+  {y:2018, c:["💎 Crazy Rich Asians is released","⚽ France wins the World Cup in Russia","🎤 Lady Gaga and Bradley Cooper star in A Star Is Born"], f:"'Shallow' from A Star Is Born won the Oscar for Best Original Song."},
+  {y:2022, c:["🏉 Geelong wins the AFL flag","🎤 Harry Styles releases 'As It Was'","🖤 Netflix's Wednesday premieres, and everyone learns the dance"], f:"Wednesday's dance went viral on TikTok to Lady Gaga's 'Bloody Mary'."},
+  {y:2023, c:["🏉 Collingwood wins the AFL flag","🍄 The Super Mario Bros. Movie is released","🌸 Miley Cyrus releases 'Flowers'"], f:"'Flowers' broke Spotify's record for the most streams in a single week."},
+  {y:2024, c:["🏉 The Brisbane Lions win the AFL flag","💚 Wicked is released","⚔️ Deadpool & Wolverine is released"], f:"Deadpool & Wolverine became the highest-grossing R-rated film ever."},
+];
+
+/* XMAS_GUESS_YEAR: used when Christmas mode is on. */
+const XMAS_GUESS_YEAR = [
+  {y:1984, c:["👾 Gremlins (set at Christmas) is released","🎄 Wham! releases 'Last Christmas'","🎵 Band Aid releases 'Do They Know It's Christmas?'"], f:"'Last Christmas' finally reached UK number one in 2021, 37 years later."},
+  {y:1992, c:["🐸 The Muppet Christmas Carol is released","🎤 Whitney Houston releases 'I Will Always Love You'","🗽 Home Alone 2: Lost in New York is released"], f:"Michael Caine played Scrooge alongside the Muppets."},
+  {y:1993, c:["🎃 The Nightmare Before Christmas is released","🏅 Sydney wins the bid for the 2000 Olympics","🦖 Jurassic Park is released"], f:"Nightmare took about three years to animate, one frame at a time."},
+  {y:1994, c:["🎅 Miracle on 34th Street (remake) is released","🎅 The Santa Clause (Tim Allen) is released","🎄 Mariah Carey releases 'All I Want for Christmas Is You'"], f:"Mariah's song hit US number one for the first time in 2019."},
+  {y:1996, c:["🧸 The Tickle Me Elmo toy craze","🎁 Jingle All the Way (Arnold Schwarzenegger) is released","🎤 The Spice Girls release 'Wannabe'"], f:"Jingle All the Way is about the hunt for a sold-out Christmas toy."},
+  {y:2000, c:["🎮 The PlayStation 2 is the must-have Christmas present","🔥 The Sydney Olympics were held that September","💚 The Grinch (Jim Carrey) is released"], f:"Jim Carrey spent hours in make-up every day to become the Grinch."},
+  {y:2003, c:["🎅 Bad Santa is released","💘 Love Actually is released","🧝 Elf is released"], f:"Elf and Love Actually both came out in November 2003."},
+  {y:2004, c:["🎄 Christmas with the Kranks is released","📘 Facebook launched that February","🚂 The Polar Express is released"], f:"Tom Hanks played several roles in The Polar Express, including the Conductor and Santa."},
+  {y:2006, c:["🎄 Deck the Halls (Danny DeVito) is released","🎮 The Nintendo Wii launches just in time for Christmas","🏡 The Holiday is released"], f:"The Holiday's house swap was between LA and an English village."},
+  {y:2007, c:["👸 Enchanted is released","📚 The final Harry Potter book came out that July","🎅 Fred Claus (Vince Vaughn) is released"], f:"Paul Giamatti played Santa in Fred Claus."},
+  {y:2011, c:["💍 Prince William and Catherine married that April","🎄 Michael Bublé releases his album 'Christmas'","🎁 Arthur Christmas is released"], f:"Bublé's 'Christmas' returns to the charts every December."},
+  {y:2018, c:["🛷 The Christmas Chronicles (Kurt Russell) is released","☂️ Mary Poppins Returns is released","💚 The animated Grinch is released"], f:"Benedict Cumberbatch voiced the animated Grinch."},
+  {y:2019, c:["✉️ Klaus is released on Netflix","🎄 The film Last Christmas is released","❄️ Frozen 2 is released"], f:"Klaus imagines how the Santa Claus legend began."},
 ];
 
 /* =====================================================================
@@ -5648,7 +6030,8 @@ GAME_DEFS.streak = {
   },
 };
 
-const GAME_ORDER = ["zoom", "decoder", "hl", "odd", "draw", "celeb"];
+// Home-screen order (also the 1–9 number keys). New games go first; their code lives in src/games/.
+const GAME_ORDER = ["spot", "five", "year", "zoom", "decoder", "hl", "odd", "draw", "celeb"];
 
 /* =====================================================================
    APP SHELL: screens, session timer, scoreboard, keyboard
@@ -5740,7 +6123,7 @@ const App = {
       rows = [...this.gameDef.keys, ["→", "Skip"], ["P", "Pause"]];
       if (this.session && this.session.teams) rows.push(["1–" + this.session.teams.length, this.gameDef.id === "odd" ? "Pick / points" : "Points"]);
       rows.push(["A", "Answers"], ["Esc", "Menu"], ["K", "Keys"]);
-    } else if (this.screen === "home") rows = [["1–6", "Choose game"], ["S", "Surprise me"], ["X", "Mix mode"], ["C", "Christmas"], ["T", "Team Streak"], ["A", "Answers"], ["F", "Fullscreen"], ["M", "Mute"], ["K", "Hide keys"]];
+    } else if (this.screen === "home") rows = [["1–" + GAME_ORDER.length, "Choose game"], ["S", "Surprise me"], ["X", "Mix mode"], ["C", "Christmas"], ["T", "Team Streak"], ["A", "Answers"], ["F", "Fullscreen"], ["M", "Mute"], ["K", "Hide keys"]];
     else if (this.screen === "rules") rows = [["Space", "Start"], ["Esc", "Menu"], ["F", "Fullscreen"], ["M", "Mute"], ["K", "Hide keys"]];
     else if (this.screen === "wrap") rows = [["Space", "Play again"], ["Esc", "Menu"]];
     else rows = [["Esc", "Menu"]];
@@ -5761,7 +6144,7 @@ const App = {
     this.session = null; this.closeModal();
     Host.set({ game: "", answer: "Pick a game. Each answer will appear here." });
     const cards = GAME_ORDER.map((id, i) => { const g = GAME_DEFS[id];
-      return `<div class="card" data-g="${id}" tabindex="0" title="${g.desc}" style="--c:${g.color}"><kbd>${i + 1}</kbd><div class="ic"><span class="emoji">${g.icon}</span></div><h3>${g.name}</h3><p>${g.tag || g.desc}</p></div>`; }).join("");
+      return `<div class="card" data-g="${id}" tabindex="0" title="${g.desc}" style="--c:${g.color}"><kbd>${i + 1}</kbd>${g.isNew ? `<span class="newtag">New</span>` : ""}<div class="ic"><span class="emoji">${g.icon}</span></div><h3>${g.name}</h3><p>${g.tag || g.desc}</p></div>`; }).join("");
     const heads = TEAM.map(t => `<div class="tsHeadMini" title="${esc(t.name)}">${drawTeammate(t, "idle", S.xmas)}<small>${esc(t.name)}</small></div>`).join("");
     this.setScreen("home", `<div class="screen">
       <header class="hero"><h1 class="title"><span class="emoji">${S.xmas ? "🎄" : "🎉"}</span> <span class="t1">Team</span> <span class="t2">Connect</span> <span class="t3">Games</span></h1>
@@ -5946,7 +6329,7 @@ const App = {
         <div class="lbl">No-repeat history</div>
         <div class="note" style="margin:.2rem 0 .4rem">Seen in this browser so far: ${this.historyStats()}</div>
         <div class="row"><button class="btn bad small" data-r="hist">🗑️ Reset history</button><span class="note" id="histnote">The app avoids items you've seen in recent sessions${this.storageOK() ? "." : " (browser storage is unavailable, so history only lasts this session)."}</span></div>
-        <div class="foot"><span class="note">Content counts: ${ZOOM_PHOTOS.length} zoom photos + ${ZOOM_ITEMS.length} emoji · ${EMOJI_PUZZLES.length} emoji puzzles · ${HIGHER_LOWER_DECKS.reduce((a, d) => a + d.items.length, 0)} higher/lower items · ${ODD_ONE_OUT.length} odd-one-outs · ${DRAWINGS.length} drawings · ${CELEBRITIES.length} famous faces</span><button class="btn primary" data-x="close">Done</button></div>`;
+        <div class="foot"><span class="note">Content counts: ${SPOT_SCENES.length} spot-the-difference scenes (new every time) · ${NAME_FIVE.length} Name Five categories · ${GUESS_YEAR.length} Guess the Year sets · ${ZOOM_PHOTOS.length} zoom photos + ${ZOOM_ITEMS.length} emoji · ${EMOJI_PUZZLES.length} emoji puzzles · ${HIGHER_LOWER_DECKS.reduce((a, d) => a + d.items.length, 0)} higher/lower items · ${ODD_ONE_OUT.length} odd-one-outs · ${DRAWINGS.length} drawings · ${CELEBRITIES.length} famous faces</span><button class="btn primary" data-x="close">Done</button></div>`;
       const m = w.querySelector(".modal");
       $$("[data-k]", m).forEach(b => b.onclick = () => { const v = b.dataset.v; S[b.dataset.k] = isNaN(+v) ? v : +v; saveSettings(); draw(); });
       $$("[data-t]", m).forEach(b => b.onclick = () => { const k = b.dataset.t; S[k] = k === "snow" ? S.snow === false : !S[k]; saveSettings();
@@ -5969,9 +6352,11 @@ const App = {
     const hlKeys = decks.reduce((a, d) => a + History.seen("hl-" + d.id, d.items.map(x => x.n)), 0);
     const hlAll = decks.reduce((a, d) => a + d.items.length, 0);
     const em = xmasPick(EMOJI_PUZZLES, XMAS_EMOJI_PUZZLES), od = xmasPick(ODD_ONE_OUT, XMAS_ODD_ONE_OUT), dr = xmasPick(DRAWINGS, XMAS_DRAWINGS), ce = celebPool();
+    const nf = xmasPick(NAME_FIVE, XMAS_NAME_FIVE), gy = xmasPick(GUESS_YEAR, XMAS_GUESS_YEAR);
     return (S.xmas ? "🎄 " : "") + [["🔍", History.seen("zoom", zoomKeys), zoomKeys.length], ["🎬", History.seen("decoder", em.map(x => x.a)), em.length],
       ["⬆️", hlKeys, hlAll], ["🤔", History.seen("odd", od.map(x => x.t.join())), od.length],
-      ["✏️", History.seen("draw", dr.map(x => x.a)), dr.length], ["🕵️", History.seen("celeb", ce.map(x => x.n)), ce.length]]
+      ["✏️", History.seen("draw", dr.map(x => x.a)), dr.length], ["🕵️", History.seen("celeb", ce.map(x => x.n)), ce.length],
+      ["✋", History.seen("five", nf.map(x => x.c)), nf.length], ["📅", History.seen("year", gy.map(x => x.y + x.c[0])), gy.length]]
       .map(([i, a, b]) => `<span class="emoji">${i}</span> ${a}/${b}`).join(" · ");
   },
   storageOK() { try { localStorage.setItem("tcg._t", "1"); localStorage.removeItem("tcg._t"); return true; } catch (e) { return false; } },
@@ -6179,7 +6564,7 @@ const App = {
     if (k === "k") { this.util("keys"); return handled(); }
     if (k === "a") { Host.open(); return handled(); }
     if (this.screen === "home") {
-      if (/^[1-6]$/.test(k)) { this.setup({ mode: "single", game: GAME_ORDER[+k - 1] }); return handled(); }
+      if (/^[1-9]$/.test(k) && GAME_ORDER[+k - 1]) { this.setup({ mode: "single", game: GAME_ORDER[+k - 1] }); return handled(); }
       if (k === "s" || k === " ") { this.surprise(); return handled(); }
       if (k === "x") { this.setup({ mode: "mix" }); return handled(); }
       if (k === "c") { this.toggleXmas(); return handled(); }
@@ -6206,6 +6591,678 @@ const App = {
     if (k === "arrowright") { this.game.onSkip(); return handled(); }
     if (k === "h") { this.game.onHint(); return handled(); }
     if (this.game.onKey(k)) return handled();
+  },
+};
+
+/* =====================================================================
+   🔎 SPOT THE DIFFERENCE
+   Two cartoon scenes side by side, built fresh every round: a drawn backdrop with
+   a few "fixtures" (sun, fence, clock, umbrella…) plus emoji props from
+   src/content/spot-the-difference.js. The right-hand scene has 5–6 changes.
+   The team calls them out; the host clicks where they are (either side).
+   ===================================================================== */
+const SPOT_SECS = 75;          // seconds per scene before everything is revealed
+const SPOT_VW = 400, SPOT_VH = 300;
+
+const SpotKit = (() => {
+  const rnd = (a, b) => a + Math.random() * (b - a), rint = (a, b) => Math.floor(rnd(a, b + 1));
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const COLS = ["#e23b3b", "#ffb400", "#1f8fe0", "#11a650", "#9b4bdb", "#ff6fae", "#ff7a1a"];
+  const otherCol = c => rand(COLS.filter(x => x !== c));
+  const f1 = v => Math.round(v * 10) / 10;
+
+  /* ---------- fixtures: drawn parts with their own possible changes ----------
+     make(...) -> params p; draw(p) -> svg; hit(p) -> {x,y,r}; changes: [{hard, desc, ok?(p), apply(p) -> hit}] */
+  const cloudPath = (x, y, s) => `<g transform="translate(${f1(x)} ${f1(y)}) scale(${s})"><ellipse cx="0" cy="6" rx="30" ry="11" fill="#fff"/><circle cx="-12" cy="0" r="12" fill="#fff"/><circle cx="6" cy="-5" r="15" fill="#fff"/><circle cx="20" cy="3" r="10" fill="#fff"/></g>`;
+  const FIX = {
+    sun: {
+      draw: p => { let r = ""; for (let i = 0; i < p.rays; i++) { const a = i / p.rays * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
+          r += `<line x1="${f1(p.x + c * (p.r + 5))}" y1="${f1(p.y + s * (p.r + 5))}" x2="${f1(p.x + c * (p.r + 15))}" y2="${f1(p.y + s * (p.r + 15))}" stroke="#ffb400" stroke-width="4" stroke-linecap="round"/>`; }
+        return r + `<circle cx="${p.x}" cy="${p.y}" r="${p.r}" fill="#ffd23f" stroke="#f0a500" stroke-width="3"/>`; },
+      hit: p => ({ x: p.x, y: p.y, r: p.r + 16 }),
+      changes: [{ hard: 1, desc: "The sun has fewer rays", apply: p => { p.rays -= 3; } }],
+    },
+    clouds: {
+      draw: p => p.list.map((c, i) => i === p.gone ? "" : cloudPath(c.x, c.y, c.s)).join(""),
+      hit: p => null,
+      changes: [{ hard: 0, desc: "A cloud is missing", ok: p => p.list.length > 1, apply: p => { p.gone = rint(0, p.list.length - 1); const c = p.list[p.gone]; return { x: c.x + 4, y: c.y, r: 30 * c.s + 6 }; } }],
+      obstacles: p => p.list.map(c => ({ x: c.x + 4, y: c.y, r: 30 * c.s })),
+    },
+    umbrella: {
+      draw: p => { const { x, y, r } = p; let s = `<g transform="rotate(${p.tilt} ${x} ${y + 50})"><line x1="${x}" y1="${y}" x2="${x}" y2="${y + 58}" stroke="#7a5230" stroke-width="4"/>`;
+        const n = p.cols.length;
+        for (let i = 0; i < n; i++) { const a0 = Math.PI + i / n * Math.PI, a1 = Math.PI + (i + 1) / n * Math.PI;
+          s += `<path d="M${x} ${y} L${f1(x + Math.cos(a0) * r)} ${f1(y + Math.sin(a0) * r * .62)} A${r} ${f1(r * .62)} 0 0 1 ${f1(x + Math.cos(a1) * r)} ${f1(y + Math.sin(a1) * r * .62)} Z" fill="${p.cols[i]}" stroke="#1d1640" stroke-width="1.5"/>`; }
+        return s + `<circle cx="${x}" cy="${f1(y - r * .62)}" r="3.5" fill="#1d1640"/></g>`; },
+      hit: p => ({ x: p.x, y: p.y - 8, r: p.r * .8 }),
+      changes: [
+        { hard: 1, colour: true, desc: "An umbrella panel changed colour", apply: p => { const i = rint(0, p.cols.length - 1); p.cols[i] = otherCol(p.cols[i]); } },
+        { hard: 1, desc: "The umbrella is tilted", apply: p => { p.tilt = rand([-14, 14]); } }],
+      obstacles: p => [{ x: p.x, y: p.y, r: p.r }, { x: p.x, y: p.y + 40, r: 14 }],
+    },
+    bunting: {
+      draw: p => { const n = p.cols.length, dx = (p.x1 - p.x0) / n; let s = `<path d="M${p.x0} ${p.y} Q${(p.x0 + p.x1) / 2} ${p.y + 22} ${p.x1} ${p.y}" stroke="#1d1640" stroke-width="2" fill="none"/>`;
+        for (let i = 0; i < n; i++) { if (i === p.gone) continue; const cx = p.x0 + dx * (i + .5), t = (i + .5) / n, cy = p.y + 22 * 2 * t * (1 - t) + 1, up = i === p.flip;
+          s += `<path d="M${f1(cx - 9)} ${f1(up ? cy + 18 : cy)} L${f1(cx + 9)} ${f1(up ? cy + 18 : cy)} L${f1(cx)} ${f1(up ? cy : cy + 18)} Z" fill="${p.cols[i]}" stroke="#1d1640" stroke-width="1.5"/>`; }
+        return s; },
+      hit: p => null,
+      pos: (p, i) => { const n = p.cols.length, t = (i + .5) / n; return { x: p.x0 + (p.x1 - p.x0) / n * (i + .5), y: p.y + 22 * 2 * t * (1 - t) + 10, r: 18 }; },
+      changes: [
+        { hard: 2, desc: "One bunting flag is upside down", apply: p => { p.flip = rint(1, p.cols.length - 2); return FIX.bunting.pos(p, p.flip); } },
+        { hard: 1, desc: "A bunting flag is missing", apply: p => { p.gone = rint(1, p.cols.length - 2); return FIX.bunting.pos(p, p.gone); } }],
+      obstacles: p => p.cols.map((_, i) => FIX.bunting.pos(p, i)),
+    },
+    fence: {
+      draw: p => { const n = p.n, w = (p.x1 - p.x0) / n; let s = `<rect x="${p.x0}" y="${p.y - p.h * .75}" width="${p.x1 - p.x0}" height="5" fill="${p.col}" stroke="#7a5230"/><rect x="${p.x0}" y="${p.y - p.h * .3}" width="${p.x1 - p.x0}" height="5" fill="${p.col}" stroke="#7a5230"/>`;
+        for (let i = 0; i < n; i++) { if (i === p.gone) continue; const x = p.x0 + i * w + 2;
+          s += `<path d="M${f1(x)} ${p.y} V${p.y - p.h} L${f1(x + (w - 4) / 2)} ${p.y - p.h - 8} L${f1(x + w - 4)} ${p.y - p.h} V${p.y} Z" fill="${p.col}" stroke="#7a5230" stroke-width="1.5"/>`; }
+        return s; },
+      hit: p => null,
+      changes: [{ hard: 1, desc: "A fence paling is missing", apply: p => { p.gone = rint(1, p.n - 2); const w = (p.x1 - p.x0) / p.n; return { x: p.x0 + (p.gone + .5) * w, y: p.y - p.h / 2, r: 22 }; } }],
+    },
+    tree: {
+      draw: p => `<rect x="${p.x - 7}" y="${p.y}" width="14" height="${p.h}" fill="#8a5a3b"/><circle cx="${p.x - 18}" cy="${p.y}" r="24" fill="${p.leaf}"/><circle cx="${p.x + 16}" cy="${p.y - 4}" r="26" fill="${p.leaf}"/><circle cx="${p.x}" cy="${p.y - 22}" r="26" fill="${p.leaf}"/>`
+        + p.fruit.map((f, i) => i === p.gone ? "" : `<circle cx="${p.x + f[0]}" cy="${p.y + f[1]}" r="5" fill="#e23b3b" stroke="#8a1c1c" stroke-width="1"/>`).join(""),
+      hit: p => null,
+      changes: [{ hard: 2, desc: "One apple is missing from the tree", apply: p => { p.gone = rint(0, p.fruit.length - 1); const f = p.fruit[p.gone]; return { x: p.x + f[0], y: p.y + f[1], r: 20 }; } }],
+      obstacles: p => [{ x: p.x, y: p.y - 8, r: 42 }, { x: p.x, y: p.y + p.h / 2, r: 12 }],
+    },
+    towel: {
+      draw: p => { let s = `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="3" fill="${p.c0}" stroke="#1d1640" stroke-width="1.5"/>`;
+        const sw = p.w / (p.stripes * 2 + 1);
+        for (let i = 0; i < p.stripes; i++) s += `<rect x="${f1(p.x + sw * (i * 2 + 1))}" y="${p.y}" width="${f1(sw)}" height="${p.h}" fill="${p.c1}"/>`;
+        return s; },
+      hit: p => ({ x: p.x + p.w / 2, y: p.y + p.h / 2, r: Math.max(p.w, p.h) / 2 }),
+      changes: [{ hard: 2, desc: "The towel/rug has a different number of stripes", apply: p => { p.stripes += rand([-1, 1]); if (p.stripes < 2) p.stripes = 4; } }],
+      obstacles: p => [{ x: p.x + p.w / 2, y: p.y + p.h / 2, r: Math.min(p.w, p.h) / 2 }],
+    },
+    window: {
+      draw: p => { const { x, y, w, h } = p; let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${p.view}" stroke="#7a5230" stroke-width="5"/><line x1="${x + w / 2}" y1="${y}" x2="${x + w / 2}" y2="${y + h}" stroke="#7a5230" stroke-width="3"/><line x1="${x}" y1="${y + h / 2}" x2="${x + w}" y2="${y + h / 2}" stroke="#7a5230" stroke-width="3"/>`;
+        s += `<path d="M${x - 6} ${y - 6} H${x + (p.shut === 0 ? w / 2 : 12)} Q${x + (p.shut === 0 ? w / 2 - 6 : 6)} ${y + h / 2} ${x + (p.shut === 0 ? w / 2 : 14)} ${y + h + 6} H${x - 6} Z" fill="${p.cur}" stroke="#1d1640" stroke-width="1.5"/>`;
+        s += `<path d="M${x + w + 6} ${y - 6} H${x + w - 12} Q${x + w - 6} ${y + h / 2} ${x + w - 14} ${y + h + 6} H${x + w + 6} Z" fill="${p.cur}" stroke="#1d1640" stroke-width="1.5"/>`;
+        return s + `<rect x="${x - 10}" y="${y - 10}" width="${w + 20}" height="6" rx="3" fill="#7a5230"/>`; },
+      hit: p => ({ x: p.x + p.w / 4, y: p.y + p.h / 2, r: Math.max(p.w, p.h) / 2.6 }),
+      changes: [{ hard: 0, desc: "A curtain is closed", apply: p => { p.shut = 0; } }],
+      obstacles: p => [{ x: p.x + p.w / 2, y: p.y + p.h / 2, r: Math.max(p.w, p.h) / 1.6 }],
+    },
+    clock: {
+      draw: p => { let s = `<circle cx="${p.x}" cy="${p.y}" r="${p.r}" fill="#fff" stroke="#1d1640" stroke-width="3"/>`;
+        for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; s += `<circle cx="${f1(p.x + Math.cos(a) * p.r * .78)}" cy="${f1(p.y + Math.sin(a) * p.r * .78)}" r="1.6" fill="#1d1640"/>`; }
+        const ha = (p.h % 12 + p.m / 60) / 12 * Math.PI * 2 - Math.PI / 2, ma = p.m / 60 * Math.PI * 2 - Math.PI / 2;
+        return s + `<line x1="${p.x}" y1="${p.y}" x2="${f1(p.x + Math.cos(ha) * p.r * .5)}" y2="${f1(p.y + Math.sin(ha) * p.r * .5)}" stroke="#1d1640" stroke-width="4" stroke-linecap="round"/>`
+          + `<line x1="${p.x}" y1="${p.y}" x2="${f1(p.x + Math.cos(ma) * p.r * .75)}" y2="${f1(p.y + Math.sin(ma) * p.r * .75)}" stroke="#e23b3b" stroke-width="2.5" stroke-linecap="round"/><circle cx="${p.x}" cy="${p.y}" r="2.5" fill="#1d1640"/>`; },
+      hit: p => ({ x: p.x, y: p.y, r: p.r + 8 }),
+      changes: [{ hard: 1, desc: "The clock shows a different time", apply: p => { p.h = (p.h + rint(3, 5)) % 12; } }],
+      obstacles: p => [{ x: p.x, y: p.y, r: p.r + 4 }],
+    },
+    picture: {
+      draw: p => `<rect x="${p.x - p.s / 2 - 6}" y="${p.y - p.s / 2 - 6}" width="${p.s + 12}" height="${p.s + 12}" fill="#c98a5a" stroke="#7a5230" stroke-width="3"/><rect x="${p.x - p.s / 2}" y="${p.y - p.s / 2}" width="${p.s}" height="${p.s}" fill="#dff3ff"/><text x="${p.x}" y="${p.y + 2}" font-size="${p.s * .7}" text-anchor="middle" dominant-baseline="central" style="font-family:var(--emoji)">${p.e}</text>`,
+      hit: p => ({ x: p.x, y: p.y, r: p.s / 2 + 10 }),
+      changes: [{ hard: 0, desc: "The picture on the wall changed", apply: p => { p.e = rand(["🌊", "⛰️", "🌅", "🐎", "🌻", "⛵", "🦘"].filter(e => e !== p.e)); } }],
+      obstacles: p => [{ x: p.x, y: p.y, r: p.s / 2 + 8 }],
+    },
+    stars: {
+      draw: p => p.list.map((s, i) => i === p.gone ? "" : `<text x="${s.x}" y="${s.y}" font-size="${s.s}" fill="#fff6b0" text-anchor="middle" dominant-baseline="central">★</text>`).join(""),
+      hit: p => null,
+      changes: [{ hard: 2, desc: "A star is missing", apply: p => { p.gone = rint(0, p.list.length - 1); const s = p.list[p.gone]; return { x: s.x, y: s.y, r: 18 }; } }],
+      obstacles: p => p.list.map(s => ({ x: s.x, y: s.y, r: 8 })),
+    },
+    moon: {
+      draw: p => `<g transform="translate(${p.x} ${p.y}) scale(${p.flip ? -1 : 1} 1)"><path d="M0 ${-p.r} A${p.r} ${p.r} 0 1 0 0 ${p.r} A${p.r * .72} ${p.r} 0 1 1 0 ${-p.r} Z" fill="#fff3b0"/></g>`,
+      hit: p => ({ x: p.x, y: p.y, r: p.r + 10 }),
+      changes: [{ hard: 1, desc: "The moon faces the other way", apply: p => { p.flip = !p.flip; } }],
+      obstacles: p => [{ x: p.x, y: p.y, r: p.r + 6 }],
+    },
+    tent: {
+      draw: p => { const { x, y, w, h } = p; return `<path d="M${x - w / 2} ${y} L${x} ${y - h} L${x + w / 2} ${y} Z" fill="${p.col}" stroke="#1d1640" stroke-width="2"/>`
+        + (p.open ? `<path d="M${x - w * .16} ${y} L${x} ${y - h * .62} L${x + w * .16} ${y} Z" fill="#1b1830"/>` : `<line x1="${x}" y1="${y - h * .62}" x2="${x}" y2="${y}" stroke="#1d1640" stroke-width="2"/>`)
+        + `<path d="M${x - w / 2} ${y} L${x} ${y - h}" stroke="${p.trim}" stroke-width="5"/>`; },
+      hit: p => ({ x: p.x, y: p.y - p.h * .35, r: p.h * .5 }),
+      changes: [{ hard: 0, desc: "The tent door is closed", apply: p => { p.open = false; } }, { hard: 1, colour: true, desc: "The tent's trim changed colour", apply: p => { p.trim = otherCol(p.trim); } }],
+      obstacles: p => [{ x: p.x, y: p.y - p.h * .4, r: p.w * .5 }],
+    },
+    weed: {
+      draw: p => p.list.map(s => `<path d="M${s.x} ${s.y} q-10 -${s.h / 3} 0 -${s.h * .6} t0 -${s.h * .4}" stroke="#2fa84f" stroke-width="7" fill="none" stroke-linecap="round"/>`).join(""),
+      hit: p => null,
+      changes: [{ hard: 1, desc: "Some seaweed is shorter", apply: p => { const s = rand(p.list); s.h *= .55; return { x: s.x, y: s.y - s.h, r: 26 }; } }],
+      obstacles: p => p.list.map(s => ({ x: s.x, y: s.y - s.h / 2, r: 10 })),
+    },
+    bubbles: {
+      draw: p => p.list.map((b, i) => i === p.gone ? "" : `<circle cx="${b.x}" cy="${b.y}" r="${b.r}" fill="rgba(255,255,255,.25)" stroke="#e6f7ff" stroke-width="1.5"/>`).join(""),
+      hit: p => null,
+      changes: [{ hard: 2, desc: "A bubble is missing", apply: p => { p.gone = rint(0, p.list.length - 1); const b = p.list[p.gone]; return { x: b.x, y: b.y, r: 18 }; } }],
+      obstacles: p => p.list.map(b => ({ x: b.x, y: b.y, r: b.r + 2 })),
+    },
+    xtree: {
+      draw: p => { const { x, y } = p; let s = `<rect x="${x - 7}" y="${y + 60}" width="14" height="16" fill="#8a5a3b"/><path d="M${x} ${y - 70} L${x + 52} ${y + 62} L${x - 52} ${y + 62} Z" fill="#1f8a43" stroke="#145c2c" stroke-width="2"/>`;
+        s += `<path d="M${x - 30} ${y + 10} Q${x} ${y + 26} ${x + 30} ${y + 4} M${x - 42} ${y + 44} Q${x} ${y + 60} ${x + 44} ${y + 38}" stroke="${p.tinsel}" stroke-width="4" fill="none"/>`;
+        s += p.balls.map((b, i) => i === p.gone ? "" : `<circle cx="${x + b[0]}" cy="${y + b[1]}" r="5.5" fill="${b[2]}" stroke="#1d1640" stroke-width="1"/>`).join("");
+        return s + (p.star ? `<text x="${x}" y="${y - 74}" font-size="26" text-anchor="middle" dominant-baseline="central" style="font-family:var(--emoji)">⭐</text>` : ""); },
+      hit: p => null,
+      changes: [
+        { hard: 0, desc: "The star on top of the tree is missing", apply: p => { p.star = false; return { x: p.x, y: p.y - 74, r: 22 }; } },
+        { hard: 2, desc: "A bauble is missing from the tree", apply: p => { p.gone = rint(0, p.balls.length - 1); const b = p.balls[p.gone]; return { x: p.x + b[0], y: p.y + b[1], r: 18 }; } },
+        { hard: 1, colour: true, desc: "The tinsel changed colour", apply: p => { p.tinsel = otherCol(p.tinsel); return { x: p.x, y: p.y + 30, r: 40 }; } }],
+      obstacles: p => [{ x: p.x, y: p.y, r: 58 }, { x: p.x, y: p.y - 50, r: 26 }],
+    },
+  };
+
+  /* ---------- backdrops: the painted scene + its fixtures + where props may go ---------- */
+  const sky = (top, bot, h) => `<defs><linearGradient id="gsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bot}"/></linearGradient></defs><rect width="400" height="${h}" fill="url(#gsky)"/>`;
+  const cloudSet = (n, y0, y1, avoidX) => { const list = []; let tries = 0;
+    while (list.length < n && tries++ < 80) { const c = { x: rint(40, 360), y: rint(y0, y1), s: f1(rnd(.75, 1.05)) };
+      if (list.every(o => Math.abs(o.x - c.x) > 80) && (avoidX == null || Math.abs(c.x - avoidX) > 70)) list.push(c); }
+    return { list, gone: -1 }; };
+  const BG = {
+    beach: () => { const sunX = rint(60, 340), umbX = rint(70, 330);
+      return { svg: sky("#7cc8ff", "#d4efff", 130) + `<rect y="118" width="400" height="56" fill="#2f9fd8"/><path d="M0 128 q20 -6 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" stroke="#bfe8ff" stroke-width="3" fill="none"/><rect y="170" width="400" height="130" fill="#f4d58d"/><path d="M0 172 q25 8 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0" fill="#e8f7ff" opacity=".8"/>`,
+        fix: [["sun", { x: sunX, y: 46, r: 22, rays: 10 }], ["clouds", cloudSet(rint(2, 3), 28, 70, sunX)], ["umbrella", { x: umbX, y: 214, r: 46, cols: ["#e23b3b", "#fff", "#e23b3b", "#fff", "#e23b3b"], tilt: 0 }],
+              ["towel", { x: umbX > 200 ? rint(40, 120) : rint(220, 300), y: rint(246, 262), w: 84, h: 28, c0: "#ffffff", c1: "#1f8fe0", stripes: 3 }]],
+        zones: { sky: { x: [20, 380], y: [20, 100], n: [3, 5] }, sea: { x: [30, 370], y: [128, 160], n: [3, 5] }, sand: { x: [24, 376], y: [192, 284], n: [11, 15] } } }; },
+    backyard: () => { const sunX = rint(60, 340), tx = rint(45, 90);
+      return { svg: sky("#8fd3ff", "#e2f5ff", 200) + `<rect y="196" width="400" height="104" fill="#7cc45a"/><path d="M0 200 h400" stroke="#5aa83c" stroke-width="3"/>`,
+        fix: [["sun", { x: sunX, y: 40, r: 20, rays: 10 }], ["clouds", cloudSet(2, 26, 60, sunX)], ["bunting", { x0: 10, x1: 390, y: 84, cols: shuffle(COLS.slice()).concat(shuffle(COLS.slice())).slice(0, 12), flip: -1, gone: -1 }],
+              ["fence", { x0: 0, x1: 400, y: 200, h: 62, n: 16, gone: -1, col: "#f3e2c3" }], ["tree", { x: tx, y: 150, h: 50, leaf: "#3f9d3a", fruit: [[-22, -4], [14, -18], [24, 6], [-6, -30], [-30, 12]], gone: -1 }]],
+        zones: { sky: { x: [140, 380], y: [100, 128], n: [2, 3] }, grass: { x: [24, 376], y: [214, 284], n: [12, 16] } } }; },
+    kitchen: () => { const wx = rint(30, 90), cx = rint(300, 360);
+      return { svg: `<rect width="400" height="300" fill="#fde6c8"/>` + Array.from({ length: 9 }, (_, i) => `<line x1="0" y1="${i * 24}" x2="400" y2="${i * 24}" stroke="#f3d3ab" stroke-width="2"/>`).join("") + `<rect x="170" y="118" width="215" height="7" rx="2" fill="#8a5a3b"/><rect y="200" width="400" height="12" fill="#8a5a3b"/><rect y="212" width="400" height="88" fill="#c98a5a"/>` + [0, 100, 200, 300].map(x => `<rect x="${x + 8}" y="222" width="84" height="68" rx="4" fill="none" stroke="#a46d42" stroke-width="3"/><circle cx="${x + 80}" cy="256" r="3" fill="#7a5230"/>`).join(""),
+        fix: [["window", { x: wx, y: 36, w: 90, h: 70, view: "#9fdcff", cur: "#ff8fa3", shut: -1 }], ["clock", { x: cx, y: 54, r: 24, h: rint(1, 12), m: rand([0, 15, 30, 45]) }]],
+        zones: { shelf: { x: [184, 372], y: [100, 106], n: [5, 6] }, bench: { x: [20, 380], y: [176, 186], n: [9, 12] } } }; },
+    park: () => { const sunX = rint(60, 340), px = rint(110, 290);
+      return { svg: sky("#8fd3ff", "#e8f7ff", 150) + `<path d="M0 150 Q80 110 170 140 T400 130 V160 H0 Z" fill="#9bd07a"/><rect y="150" width="400" height="150" fill="#86c95e"/><ellipse cx="${px}" cy="236" rx="78" ry="30" fill="#4fb3e8" stroke="#3a9ccf" stroke-width="3"/>`,
+        fix: [["sun", { x: sunX, y: 40, r: 20, rays: 10 }], ["clouds", cloudSet(2, 26, 64, sunX)], ["tree", { x: px > 200 ? 52 : 348, y: 140, h: 46, leaf: "#3a9a3e", fruit: [[-22, -4], [14, -18], [24, 6], [-6, -30], [-30, 12]], gone: -1 }],
+              ["towel", { x: px > 200 ? rint(40, 90) : rint(250, 300), y: 258, w: 92, h: 30, c0: "#fff", c1: "#e23b3b", stripes: 3 }]],
+        zones: { sky: { x: [20, 380], y: [20, 100], n: [3, 4] }, pond: { x: [px - 52, px + 52], y: [226, 244], n: [3, 4] }, grass: { x: [24, 376], y: [170, 286], n: [11, 15] } }, pond: { x: px, y: 236, rx: 78, ry: 30 } }; },
+    reef: () => ({ svg: `<defs><linearGradient id="gsea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fb6ea"/><stop offset="1" stop-color="#0c5a99"/></linearGradient></defs><rect width="400" height="300" fill="url(#gsea)"/><path d="M60 0 L20 260 M180 0 L150 260 M300 0 L280 260" stroke="rgba(255,255,255,.12)" stroke-width="26"/><path d="M0 260 Q100 244 200 258 T400 252 V300 H0 Z" fill="#f2d18a"/><ellipse cx="${rint(60, 340)}" cy="270" rx="34" ry="14" fill="#9a8a7a"/>`,
+        fix: [["weed", { list: Array.from({ length: 4 }, (_, i) => ({ x: 40 + i * 100 + rint(-20, 20), y: 262, h: rint(60, 90) })) }], ["bubbles", { list: Array.from({ length: 6 }, () => ({ x: rint(30, 370), y: rint(20, 200), r: rint(5, 9) })), gone: -1 }]],
+        zones: { water: { x: [30, 370], y: [30, 220], n: [11, 15] }, floor: { x: [30, 370], y: [262, 282], n: [5, 7] } } }),
+    camp: () => { const mx = rint(50, 350);
+      return { svg: sky("#101845", "#3a3f7a", 190) + `<path d="M0 170 L70 110 L130 160 L210 96 L290 158 L350 120 L400 150 V190 H0 Z" fill="#232a5a"/><rect y="176" width="400" height="124" fill="#2e5d3a"/>`,
+        fix: [["moon", { x: mx, y: 46, r: 20, flip: false, sky: "#141d4d" }], ["stars", { list: Array.from({ length: 7 }, () => ({ x: rint(20, 380), y: rint(14, 90), s: rint(10, 14) })).filter(s => Math.abs(s.x - mx) > 34), gone: -1 }],
+              ["tent", { x: mx > 200 ? rint(80, 130) : rint(270, 320), y: 230, w: 110, h: 78, col: "#ff9f1a", trim: "#e23b3b", open: true }]],
+        zones: { sky: { x: [20, 380], y: [60, 120], n: [3, 4] }, ground: { x: [24, 376], y: [196, 286], n: [11, 15] } } }; },
+    lounge: () => { const wx = rint(30, 80);
+      return { svg: `<rect width="400" height="300" fill="#f7e3c6"/>` + Array.from({ length: 14 }, (_, i) => `<rect x="${i * 30}" y="0" width="14" height="206" fill="#f1d6b2"/>`).join("") + `<rect y="206" width="400" height="94" fill="#b77b4a"/>` + Array.from({ length: 5 }, (_, i) => `<line x1="0" y1="${222 + i * 18}" x2="400" y2="${222 + i * 18}" stroke="#9c6339" stroke-width="2"/>`).join("") + `<rect y="202" width="400" height="6" fill="#8a5a3b"/>`,
+        fix: [["window", { x: wx, y: 40, w: 86, h: 72, view: "#9fdcff", cur: "#2f9e5a", shut: -1 }], ["picture", { x: rint(170, 210), y: 70, s: 40, e: rand(["🌊", "⛰️", "🌅", "🐎"]) }],
+              ["xtree", { x: rint(300, 340), y: 130, tinsel: "#ffd23f", star: true, gone: -1, balls: [[-16, -30, "#e23b3b"], [12, -12, "#1f8fe0"], [-26, 14, "#ffd23f"], [22, 22, "#e23b3b"], [-8, 40, "#9b4bdb"], [34, 52, "#1f8fe0"], [-36, 54, "#ffd23f"]] }],
+              ["bunting", { x0: 10, x1: 250, y: 8, cols: ["#e23b3b", "#11a650", "#ffd23f", "#e23b3b", "#11a650", "#ffd23f", "#e23b3b", "#11a650"], flip: -1, gone: -1 }]],
+        zones: { wall: { x: [130, 250], y: [130, 176], n: [2, 3] }, floor: { x: [24, 376], y: [222, 286], n: [12, 16] } } }; },
+    xbeach: () => { const b = BG.beach(); b.fix = b.fix.filter(f => f[0] !== "towel"); b.fix.find(f => f[0] === "umbrella")[1].cols = ["#e23b3b", "#11a650", "#e23b3b", "#11a650", "#e23b3b"]; return b; },
+  };
+
+  /* ---------- building a scene ---------- */
+  const fixObstacles = fx => { const d = FIX[fx.t]; const o = d.obstacles ? d.obstacles(fx.p) : []; const h = d.hit(fx.p); return h ? o.concat([h]) : o; };
+  const free = (x, y, r, items, obstacles) => items.every(o => Math.hypot(o.x - x, o.y - y) > (o.s + r * 2) * .46) && obstacles.every(o => Math.hypot(o.x - x, o.y - y) > o.r + r * .55);
+  const inPond = (bg, x, y) => bg.pond && ((x - bg.pond.x) / bg.pond.rx) ** 2 + ((y - bg.pond.y) / bg.pond.ry) ** 2 < 1.15;
+  const place = (bg, zoneName, z, size, items, obstacles) => {
+    for (let k = 0; k < 60; k++) {
+      const x = rnd(z.x[0], z.x[1]), y = rnd(z.y[0], z.y[1]);
+      if (zoneName !== "pond" && inPond(bg, x, y)) continue;
+      if (x - size / 2 < 4 || x + size / 2 > SPOT_VW - 4) continue;
+      if (free(x, y, size / 2, items, obstacles)) return { x: f1(x), y: f1(y) };
+    }
+    return null;
+  };
+
+  function make(scene, level) {
+    const bg = BG[scene.id](), items = [], fixtures = bg.fix.map(([t, p], i) => ({ t, p, i }));
+    const obstacles = fixtures.flatMap(fixObstacles);
+    const want = (z) => Math.round(z.n[0] + (z.n[1] - z.n[0]) * (level === 0 ? .7 : level === 1 ? .9 : 1));
+    for (const [zn, z] of Object.entries(bg.zones)) {
+      const pool = scene.zones[zn]; if (!pool) continue;
+      const n = want(z); let used = [];
+      for (let k = 0; k < n; k++) {
+        const opts = pool.filter(p => !used.includes(p[0])); const pr = rand(opts.length ? opts : pool);
+        const s = Math.round(pr[2] * rnd(.92, 1.1)), pos = place(bg, zn, z, s, items, obstacles);
+        if (!pos) continue; used.push(pr[0]);
+        items.push({ id: items.length, e: pr[0], name: pr[1], s, flip: !!(pr[3] && pr[3].includes("f") && Math.random() < .5), fl: !!(pr[3] && pr[3].includes("f")), hue: 0, zone: zn, x: pos.x, y: pos.y });
+      }
+    }
+    // ---- choose the changes ----
+    const count = level >= 2 ? 6 : 5, cands = [];
+    const add = (c) => cands.push(c);
+    items.forEach(it => {
+      const big = it.s >= 32, small = it.s <= 25;
+      add({ kind: "remove", it, hard: big ? 0 : small ? 2 : 1 });
+      if (it.fl) add({ kind: "flip", it, hard: small ? 2 : 1 });
+      add({ kind: "size", it, hard: small ? 2 : 1 });
+      add({ kind: "move", it, hard: small ? 2 : 1 });
+      add({ kind: "swap", it, hard: 1 });
+    });
+    Object.keys(bg.zones).filter(zn => scene.zones[zn]).forEach(zn => add({ kind: "add", zone: zn, hard: 0 }));
+    fixtures.forEach(fx => FIX[fx.t].changes.forEach((ch, ci) => { if (!ch.ok || ch.ok(fx.p)) add({ kind: "fix", fx, ci, hard: ch.hard, colour: ch.colour }); }));
+    // weight by difficulty: easier rounds favour bold changes, harder rounds favour subtle ones
+    const pref = level === 0 ? [3, 4, 1.5] : level === 1 ? [1.6, 4, 3] : [1, 2.5, 5];
+    const right = clone(items), rFix = clone(fixtures), diffs = [], usedItems = new Set(), kinds = {};
+    let colours = 0, fixCount = 0;
+    const takeWeighted = () => {
+      const pool = cands.filter(c => !c.taken && !(c.it && usedItems.has(c.it.id)) && !(c.fx && rFix[c.fx.i].changed)
+        && !(c.colour && colours >= 1) && !(c.kind === "fix" && fixCount >= 2) && (kinds[c.kind] || 0) < (c.kind === "fix" ? 2 : c.kind === "remove" ? 2 : 1));
+      if (!pool.length) return null;
+      const w = pool.map(c => pref[c.hard] * (c.kind === "fix" ? 1.6 : 1)); let r = Math.random() * w.reduce((a, b) => a + b, 0);
+      for (let i = 0; i < pool.length; i++) { r -= w[i]; if (r <= 0) return pool[i]; }
+      return pool[pool.length - 1];
+    };
+    const nameOf = it => `${it.e} ${it.name}`;
+    let guard = 0;
+    // plan a change, check it's well apart from the others, and only then apply it
+    while (diffs.length < count && guard++ < 200) {
+      const c = takeWeighted(); if (!c) break; c.taken = true;
+      let d = null, commit = null;
+      if (c.kind === "fix") {
+        const fx = rFix[c.fx.i], ch = FIX[fx.t].changes[c.ci], p2 = clone(fx.p), h = ch.apply(p2) || FIX[fx.t].hit(p2);
+        if (!h) continue;
+        d = { desc: ch.desc, x: h.x, y: h.y, r: Math.max(h.r, 20) };
+        commit = () => { fx.p = p2; fx.changed = true; fixCount++; if (ch.colour) colours++; };
+      } else if (c.kind === "add") {
+        const z = bg.zones[c.zone], pr = rand(scene.zones[c.zone]), s = Math.round(pr[2] * rnd(.95, 1.08));
+        const pos = place(bg, c.zone, z, s, right.filter(x => !x.gone), obstacles); if (!pos) continue;
+        d = { desc: `An extra ${pr[0]} ${pr[1]} on one side`, x: pos.x, y: pos.y, r: Math.max(s * .7, 22) };
+        commit = () => right.push({ id: right.length, e: pr[0], name: pr[1], s, flip: false, hue: 0, zone: c.zone, x: pos.x, y: pos.y, added: true });
+      } else {
+        const it = right[c.it.id], at = { x: it.x, y: it.y, r: Math.max(it.s * .7, 22) };
+        if (c.kind === "remove") { d = { desc: `The ${nameOf(it)} is missing on one side`, ...at }; commit = () => { it.gone = true; }; }
+        if (c.kind === "flip") { d = { desc: `The ${nameOf(it)} faces the other way`, ...at }; commit = () => { it.flip = !it.flip; }; }
+        if (c.kind === "size") { const ns = Math.round(it.s * (level >= 2 ? 1.32 : 1.45)); d = { desc: `The ${nameOf(it)} is bigger`, x: it.x, y: it.y, r: Math.max(ns * .7, 22) }; commit = () => { it.s = ns; }; }
+        if (c.kind === "swap") {
+          const pool = scene.zones[it.zone].filter(p => p[0] !== it.e && Math.abs(p[2] - it.s) <= 10 && !right.some(o => o.e === p[0] && !o.gone));
+          if (!pool.length) continue; const pr = rand(pool);
+          d = { desc: `The ${nameOf(it)} became a ${pr[0]} ${pr[1]}`, ...at };
+          commit = () => { it.e = pr[0]; it.name = pr[1]; it.fl = !!(pr[3] && pr[3].includes("f")); it.flip = false; };
+        }
+        if (c.kind === "move") {
+          for (let k = 0; k < 30 && !d; k++) {
+            const a = Math.random() * Math.PI * 2, dist = level >= 2 ? rnd(26, 34) : rnd(34, 46), nx = it.x + Math.cos(a) * dist, ny = it.y + Math.sin(a) * dist * .5, z = bg.zones[it.zone];
+            if (nx < z.x[0] - 10 || nx > z.x[1] + 10 || ny < z.y[0] - 6 || ny > z.y[1] + 6) continue;
+            if (free(nx, ny, it.s / 2, right.filter(o => o !== it && !o.gone), obstacles)) {
+              d = { desc: `The ${nameOf(it)} has moved`, x: f1((it.x + nx) / 2), y: f1((it.y + ny) / 2), r: Math.max(dist * .7 + it.s * .4, 26) };
+              commit = () => { it.x = f1(nx); it.y = f1(ny); };
+            }
+          }
+          if (!d) continue;
+        }
+        const base = commit; commit = () => { base(); usedItems.add(c.it.id); };
+      }
+      // keep changes apart so one click can't match two of them
+      if (diffs.some(o => Math.hypot(o.x - d.x, o.y - d.y) < Math.max(o.r, d.r) + 6)) continue;
+      commit(); kinds[c.kind] = (kinds[c.kind] || 0) + 1; diffs.push(d);
+    }
+    return { svg: bg.svg, left: { items, fixtures }, right: { items: right, fixtures: rFix }, diffs };
+  }
+
+  function render(sc, side, id) {
+    const half = sc[side];
+    const fx = half.fixtures.map(f => FIX[f.t].draw(f.p)).join("");
+    const props = half.items.filter(it => !it.gone).slice().sort((a, b) => (a.y + a.s / 2) - (b.y + b.s / 2)).map(it =>
+      `<g transform="translate(${it.x} ${it.y})${it.flip ? " scale(-1 1)" : ""}"${it.hue ? ` filter="url(#hue-${id})"` : ""}><text font-size="${it.s}" text-anchor="middle" dominant-baseline="central" style="font-family:var(--emoji)">${it.e}</text></g>`).join("");
+    return `<svg viewBox="0 0 ${SPOT_VW} ${SPOT_VH}" class="spotsvg" id="${id}" role="img" aria-label="Scene ${side === "left" ? "A" : "B"}"><defs><filter id="hue-${id}"><feColorMatrix type="hueRotate" values="150"/></filter></defs>${sc.svg.replace(/id="(g\w+)"/g, `id="$1-${id}"`).replace(/url\(#(g\w+)\)/g, `url(#$1-${id})`)}${fx}${props}<g class="marks"></g></svg>`;
+  }
+  return { make, render };
+})();
+
+GAME_DEFS.spot = {
+  id: "spot", name: "Spot the Difference", icon: "🔎", color: "#1f8fe0", isNew: true,
+  desc: "Two scenes, a handful of sneaky changes. Call them out!",
+  tag: "Find the changes.",
+  rules: ["Two scenes look the same, but <b>one has 5 sneaky changes</b> (6 in the tricky rounds).",
+          "Call out what's different and where. The host clicks it to circle it. Find them all before the clock runs out!"],
+  keys: [["Click", "Mark a change"], ["1–6", "Mark from host list (group mode)"], ["H", "Hint"], ["Space", "Reveal / Next"]],
+  create() {
+    let sc, scene, phase, found, remain, lastTick, level, n = 0, hinted = 0, missLogged;
+    const marks = (d, cls) => {
+      ["spotA", "spotB"].forEach(id => { const g = $(`#${id} .marks`); if (!g) return;
+        g.insertAdjacentHTML("beforeend", `<g class="smark ${cls}"><circle cx="${d.x}" cy="${d.y}" r="${d.r}" class="sm-under"/><circle cx="${d.x}" cy="${d.y}" r="${d.r}" class="sm-over"/></g>`); });
+    };
+    const dots = () => {
+      const el = $("#sdots"); if (!el) return;
+      el.innerHTML = `<span class="note">Found</span>` + sc.diffs.map((_, i) => `<span class="sdot ${found.has(i) ? "on" : ""}">${found.has(i) ? "✓" : ""}</span>`).join("") + `<b>${found.size} / ${sc.diffs.length}</b>`;
+    };
+    const hostList = () => Host.set({ game: "Spot the Difference", answer: `${found.size} of ${sc.diffs.length} found`,
+      detail: sc.diffs.map((d, i) => `${found.has(i) ? "✅" : `${i + 1}.`} ${d.desc}`).join("\n") });
+    const controls = () => {
+      const c = App.controlsEl;
+      c.innerHTML = phase === "play"
+        ? `<span class="note shint">👆 Click where the team spots a change</span><button class="btn" data-s="hint">💡 Hint <kbd>H</kbd></button><button class="btn primary big" data-s="reveal">👀 Reveal <kbd>Space</kbd></button>`
+        : `<button class="btn primary big" data-s="next">Next ➜ <kbd>Space</kbd></button>`;
+      $$("[data-s]", c).forEach(b => b.onclick = () => act(b.dataset.s));
+    };
+    const bar = () => {
+      const b = $("#sbar"); if (!b) return;
+      b.style.visibility = phase === "play" ? "visible" : "hidden";
+      b.querySelector("i").style.width = clamp(remain / SPOT_SECS, 0, 1) * 100 + "%";
+      b.classList.toggle("low", remain <= 10); $("#ssec").textContent = phase === "play" ? Math.ceil(remain) + "s" : "";
+    };
+    const mark = (i) => {
+      if (phase !== "play" || found.has(i) || !sc.diffs[i]) return false;
+      found.add(i); marks(sc.diffs[i], "found"); Sound.good(); App.result(true, 1); dots(); hostList();
+      App.toast(`✅ ${sc.diffs[i].desc}`);
+      if (found.size === sc.diffs.length) finish(true);
+      return true;
+    };
+    const finish = (all) => {
+      phase = "revealed";
+      sc.diffs.forEach((d, i) => { if (!found.has(i)) marks(d, "missed"); });
+      if (!all && found.size < sc.diffs.length && !missLogged) { missLogged = true; App.result(false); }
+      $("#smsg").innerHTML = all ? `<div class="msg good">🎉 All ${sc.diffs.length} found${remain > 0 ? ` with ${Math.ceil(remain)}s to spare` : ""}!</div>`
+        : `<div class="msg">${found.size} of ${sc.diffs.length} found. The orange circles show the rest.</div>`;
+      Sound.chime();
+      bar(); controls(); hostList();
+    };
+    const onClick = (e) => {
+      if (phase !== "play") return;
+      const svg = e.currentTarget, pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+      const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+      let best = -1, bd = 1e9;
+      sc.diffs.forEach((d, i) => { if (found.has(i)) return; const dist = Math.hypot(d.x - p.x, d.y - p.y); if (dist <= d.r + 12 && dist < bd) { bd = dist; best = i; } });
+      if (best >= 0) mark(best);
+      else { Sound.click(); ["spotA", "spotB"].forEach(id => { const g = $(`#${id} .marks`); if (g) { g.insertAdjacentHTML("beforeend", `<text x="${p.x}" y="${p.y}" class="smiss" text-anchor="middle" dominant-baseline="central">✕</text>`); const t = g.lastElementChild; setTimeout(() => t.remove(), 700); } }); }
+    };
+    const hint = () => {
+      if (phase !== "play") return;
+      const left = sc.diffs.map((d, i) => i).filter(i => !found.has(i)); if (!left.length) return;
+      const d = sc.diffs[rand(left)]; hinted++;
+      const ox = (Math.random() - .5) * 40, oy = (Math.random() - .5) * 30;
+      ["spotA", "spotB"].forEach(id => { const g = $(`#${id} .marks`); if (g) { g.insertAdjacentHTML("beforeend", `<circle cx="${d.x + ox}" cy="${d.y + oy}" r="${d.r + 46}" class="shintc"/>`); const c = g.lastElementChild; setTimeout(() => c.remove(), 2600); } });
+      Sound.click(); App.toast("💡 Look around the glowing area");
+    };
+    const act = (a) => {
+      if (a === "hint") hint();
+      else if (a === "reveal" && phase === "play") finish(false);
+      else if (a === "next" && phase === "revealed") App.nextRound();
+    };
+    return {
+      mount(stage) {
+        stage.innerHTML = `<div class="cat" id="scat"></div>
+          <div class="spotWrap"><div class="spotPanel" id="spA"></div><div class="spotPanel" id="spB"></div></div>
+          <div class="spotBar"><div id="sdots" class="sdots"></div><div style="display:flex;align-items:center;gap:.8rem"><div class="roundbar" id="sbar" style="width:22rem;margin:0"><i></i></div><b id="ssec" style="font-size:1.6rem;min-width:3.4rem"></b></div></div>
+          <div id="smsg" class="smsg"></div>`;
+      },
+      round() {
+        level = n === 0 ? 0 : n === 1 ? 1 : 2; n++;
+        scene = App.deck("spot", xmasPick(SPOT_SCENES, XMAS_SPOT_SCENES), x => x.id).next();
+        let tries = 0; do { sc = SpotKit.make(scene, level); } while (sc.diffs.length < (level >= 2 ? 6 : 5) && ++tries < 12);
+        found = new Set(); phase = "play"; remain = SPOT_SECS; lastTick = 99; missLogged = false; hinted = 0;
+        $("#spA").innerHTML = SpotKit.render(sc, "left", "spotA"); $("#spB").innerHTML = SpotKit.render(sc, "right", "spotB");
+        ["spotA", "spotB"].forEach(id => $("#" + id).addEventListener("pointerdown", onClick));
+        $("#scat").textContent = `${scene.name} · ${level === 0 ? "Warm-up" : level === 1 ? "Getting trickier" : "Tricky"} · find ${sc.diffs.length}`;
+        $("#smsg").innerHTML = "";
+        dots(); bar(); controls(); hostList();
+        App.setStatus(`<span class="ptsbadge">1 pt each</span>`);
+      },
+      frame(dt) {
+        if (phase !== "play") return;
+        remain -= dt / 1000;
+        const s = Math.ceil(remain); if (s <= 5 && s > 0 && s < lastTick) { lastTick = s; Sound.tick(); }
+        if (remain <= 0) { remain = 0; App.toast("⏰ Time! Here's what you missed"); finish(false); }
+        bar();
+      },
+      onSpace() { act(phase === "play" ? "reveal" : "next"); },
+      onSkip() { App.nextRound(true); },
+      onHint() { hint(); },
+      onKey(k) {
+        if (phase === "play" && /^[1-6]$/.test(k)) { mark(+k - 1); return true; }
+        if (k === "r") { act("reveal"); return true; }
+        if (k === "enter") { this.onSpace(); return true; }
+        return false;
+      },
+      pickingNumbers: () => phase === "play" && !(App.session && App.session.teams),
+      destroy() {},
+    };
+  },
+};
+
+/* =====================================================================
+   ✋ NAME FIVE
+   A category appears; the host presses Space to start the clock and taps +1 (Y)
+   for every good answer the team shouts out. Content: src/content/name-five.js
+   Round types (repeating): plain "Name 5", letter rounds "Name 3 starting with B",
+   and in 5-minute sessions a "Name 8" finale every sixth round.
+   ===================================================================== */
+const FIVE_SECS = 20;        // seconds for a Name 5 or a letter round
+const FIVE_EIGHT_SECS = 30;  // seconds for a Name 8 round
+const fiveLetters = x => {   // letters that at least 3 of the examples start with
+  const n = {}; x.a.forEach(a => { const l = a[0].toUpperCase(); if (/[A-Z]/.test(l)) n[l] = (n[l] || 0) + 1; });
+  return Object.keys(n).filter(l => n[l] >= 3);
+};
+const isLongSession = () => { const s = App.session; return !!s && s.games.length === 1 && (s.untimed || s.cfg.total >= 270); };
+
+GAME_DEFS.five = {
+  id: "five", name: "Name Five", icon: "✋", color: "#ff7a1a", isNew: true,
+  desc: "A category and a ticking clock. Shout out five before time's up!",
+  tag: "Shout out five, fast.",
+  rules: ["A category appears. When the clock starts, <b>shout out five things</b> that fit.",
+          "Some rounds add a letter: <b>name three starting with it</b>. The host counts every good answer."],
+  keys: [["Space", "Start, then +1"], ["Y", "+1 answer"], ["N", "Undo"], ["R", "Stop"], ["L", "Swap letter"]],
+  create() {
+    let q, letter, target, secs, remain, count, phase, lastTick, n = 0;
+    const pts = () => target >= 8 ? 3 : 2;
+    const title = () => letter ? `Name ${target} starting with` : `Name ${target}`;
+    const controls = () => {
+      const c = App.controlsEl;
+      c.innerHTML = phase === "ready"
+        ? `${letter ? `<button class="btn" data-f="swap">🔀 Swap letter <kbd>L</kbd></button>` : ""}<button class="btn primary big" data-f="go">⏱️ Start the clock <kbd>Space</kbd></button>`
+        : phase === "go"
+        ? `<button class="btn" data-f="undo">↩️ Undo <kbd>N</kbd></button><button class="btn good big" data-f="plus">✅ +1 <kbd>Y</kbd></button><button class="btn" data-f="stop">✋ Stop <kbd>R</kbd></button>`
+        : `<button class="btn primary big" data-f="next">Next ➜ <kbd>Space</kbd></button>`;
+      $$("[data-f]", c).forEach(b => b.onclick = () => act(b.dataset.f));
+    };
+    const slots = () => {
+      const el = $("#fslots"); if (!el) return;
+      el.innerHTML = Array.from({ length: target }, (_, i) => `<div class="fslot ${i < count ? "on" : ""}">${i < count ? "✓" : i + 1}</div>`).join("");
+      el.classList.toggle("eight", target > 5);
+    };
+    const bar = () => {
+      const b = $("#fbar"); if (!b) return;
+      b.style.visibility = phase === "go" ? "visible" : "hidden";
+      b.querySelector("i").style.width = clamp(remain / secs, 0, 1) * 100 + "%";
+      b.classList.toggle("low", remain <= 5);
+      $("#fsec").textContent = phase === "go" ? Math.ceil(remain) + "s" : phase === "ready" ? secs + "s" : "";
+    };
+    const examples = () => {
+      const list = letter ? q.a.filter(a => a[0].toUpperCase() === letter) : q.a;
+      return shuffle(list.slice()).slice(0, letter ? 8 : 10);
+    };
+    const finish = (why) => {
+      if (phase !== "go") return;
+      phase = "done"; const ok = count >= target;
+      ok ? Sound.good() : why === "time" ? Sound.buzzer() : Sound.chime();
+      App.result(ok, pts());
+      $("#fmsg").innerHTML = ok ? `<div class="msg good">🎉 ${target} in ${Math.round(secs - remain)} seconds! +${pts()}</div>`
+        : `<div class="msg ${why === "time" ? "bad" : ""}">${why === "time" ? "⏰ Time! " : ""}${count} of ${target}. So close!</div>`;
+      $("#fans").innerHTML = `<div class="note fsome">Some we thought of:</div><div class="fchips">${examples().map((a, i) => `<span class="fchip" style="animation-delay:${i * .06}s">${esc(a)}</span>`).join("")}</div>`;
+      App.setStatus(ok ? `<span class="ptsbadge">+${pts()}</span>` : "");
+      bar(); controls();
+    };
+    const act = (a) => {
+      if (a === "go" && phase === "ready") { phase = "go"; remain = secs; lastTick = 99; Sound.whoosh(); bar(); controls(); }
+      else if (a === "plus" && phase === "go") {
+        count++; Sound.click(); slots();
+        const s = $$(".fslot")[count - 1]; if (s) { s.style.animation = "none"; void s.offsetWidth; s.style.animation = ""; }
+        if (count >= target) finish("full");
+      }
+      else if (a === "undo" && phase === "go" && count > 0) { count--; Sound.click(); slots(); }
+      else if (a === "stop" && phase === "go") finish("stop");
+      else if (a === "swap" && phase === "ready" && letter) {
+        const others = fiveLetters(q).filter(l => l !== letter);
+        if (others.length) { letter = rand(others); render(); Sound.click(); } else App.toast("No other letters for this one");
+      }
+      else if (a === "next" && phase === "done") App.nextRound();
+    };
+    const render = () => {
+      $("#fcat").textContent = letter ? `🔤 Letter round` : target > 5 ? "🔥 Name 8 finale" : "✋ Name 5";
+      $("#fq").innerHTML = `<span class="fhead">${title()}${letter ? ` <span class="fletter">${letter}</span>` : ""}</span><span class="ftopic"><span class="emoji">${q.e}</span> ${esc(q.c)}</span>`;
+      const qa = $("#fq"); qa.style.animation = "none"; void qa.offsetWidth; qa.style.animation = "";
+      slots(); bar();
+      Host.set({ game: "Name Five", answer: `${title()}${letter ? " " + letter : ""}: ${q.c}`, detail: "Ideas: " + examples().join(", ") });
+    };
+    return {
+      mount(stage) {
+        stage.innerHTML = `<div class="cat" id="fcat"></div><div class="fq" id="fq"></div><div class="fslots" id="fslots"></div>
+          <div style="display:flex;align-items:center;gap:1rem"><div class="roundbar" id="fbar"><i></i></div><b id="fsec" style="font-size:1.8rem;min-width:3rem"></b></div>
+          <div id="fmsg" class="fmsg"></div><div id="fans" class="fans"></div>`;
+      },
+      round() {
+        const seq = isLongSession() ? ["p", "l", "p", "l", "p", "8"] : ["p", "p", "l", "p", "l"];
+        const type = seq[n++ % seq.length];
+        const deck = App.deck("five", xmasPick(NAME_FIVE, XMAS_NAME_FIVE), x => x.c);
+        q = type === "l" ? deck.next(x => fiveLetters(x).length > 0) : null;
+        letter = q ? rand(fiveLetters(q)) : null;
+        if (!q) q = deck.next();
+        target = letter ? 3 : type === "8" ? 8 : 5; secs = type === "8" ? FIVE_EIGHT_SECS : FIVE_SECS;
+        count = 0; phase = "ready"; remain = secs; lastTick = 99;
+        $("#fmsg").innerHTML = ""; $("#fans").innerHTML = "";
+        render(); controls();
+        App.setStatus(`<span class="ptsbadge">Worth ${pts()} pts</span>`);
+      },
+      frame(dt) {
+        if (phase !== "go") return;
+        remain -= dt / 1000;
+        const s = Math.ceil(remain); if (s <= 5 && s > 0 && s < lastTick) { lastTick = s; Sound.tick(); }
+        if (remain <= 0) { remain = 0; finish("time"); }
+        bar();
+      },
+      onSpace() { act(phase === "ready" ? "go" : phase === "go" ? "plus" : "next"); },
+      onSkip() { App.nextRound(true); },
+      onHint() { if (phase === "ready" && letter) act("swap"); },
+      onKey(k) {
+        if (k === "y" || k === "enter" || k === "+" || k === "=") { act(phase === "ready" && k === "enter" ? "go" : "plus"); return true; }
+        if (k === "n" || k === "backspace" || k === "-") { act("undo"); return true; }
+        if (k === "r") { act("stop"); return true; }
+        if (k === "l") { act("swap"); return true; }
+        return false;
+      },
+      pickingNumbers: () => false,
+      destroy() {},
+    };
+  },
+};
+
+/* =====================================================================
+   📅 GUESS THE YEAR
+   Three clues appear one at a time. The team calls out a year; the host types it
+   (four digits, or two like "07") and presses Enter to lock it in.
+   Closer guesses score more; locking in before the last clue earns a bonus.
+   Content: src/content/guess-year.js
+   ===================================================================== */
+const YEAR_CLUE_GAP = 9;    // seconds between clues
+const YEAR_LOCK_SECS = 12;  // seconds to lock in once all three clues are showing
+const yearPts = (g, y, decade) => {
+  if (decade) return Math.floor(g / 10) === Math.floor(y / 10) ? 2 : 0;
+  const d = Math.abs(g - y); return d === 0 ? 3 : d === 1 ? 2 : d <= 3 ? 1 : 0;
+};
+
+GAME_DEFS.year = {
+  id: "year", name: "Guess the Year", icon: "📅", color: "#00a39a", isNew: true,
+  desc: "Three clues, one year. How close can the team get?",
+  tag: "Three clues, one year.",
+  rules: ["Clues appear one at a time. <b>Call out the year</b> they all happened.",
+          "Spot on scores 3, one year off scores 2, within three scores 1. Lock in early for a bonus point!"],
+  keys: [["0–9", "Type the year"], ["Enter", "Lock in"], ["H", "Next clue"], ["Space", "Next clue / Next"], ["R", "Reveal"]],
+  create() {
+    let q, phase, shown, t, lockLeft, digits, lastTick, guess, decade, n = 0;
+    const controls = () => {
+      const c = App.controlsEl;
+      c.innerHTML = phase === "clues"
+        ? `${shown < 3 ? `<button class="btn" data-y="clue">💡 Next clue <kbd>H</kbd></button>` : ""}<button class="btn primary big" data-y="lock" ${fullGuess() ? "" : "disabled"}>🔒 Lock in <kbd>Enter</kbd></button><button class="btn" data-y="reveal">👀 Reveal <kbd>R</kbd></button>`
+        : `<button class="btn primary big" data-y="next">Next ➜ <kbd>Space</kbd></button>`;
+      $$("[data-y]", c).forEach(b => b.onclick = () => act(b.dataset.y));
+    };
+    const fullGuess = () => {
+      if (digits.length === 4) return +digits;
+      if (digits.length === 2) { const v = +digits; return v >= 30 ? 1900 + v : 2000 + v; }
+      return null;
+    };
+    const renderGuess = () => {
+      const el = $("#yguess"); if (!el) return;
+      const full = fullGuess(), show = digits.length === 2 && full ? String(full) : digits;
+      el.innerHTML = Array.from({ length: 4 }, (_, i) => `<span class="ydig ${show[i] ? "on" : ""}">${show[i] || ""}</span>`).join("");
+      el.classList.toggle("ready", !!full);
+      const lock = $("[data-y=lock]"); if (lock) lock.disabled = !full;
+    };
+    const renderClues = () => {
+      $("#yclues").innerHTML = q.c.map((c, i) => i < shown
+        ? `<div class="yclue" style="animation:pop .4s"><span class="yn">${i + 1}</span><span>${esc(c)}</span></div>`
+        : `<div class="yclue locked"><span class="yn">${i + 1}</span><span>🔒 Clue ${i + 1}</span></div>`).join("");
+    };
+    const status = () => {
+      const el = $("#ynext"); if (!el) return;
+      if (phase !== "clues") { el.textContent = ""; return; }
+      el.textContent = shown < 3 ? `💡 Next clue in ${Math.max(0, Math.ceil(shown * YEAR_CLUE_GAP - t))}s · lock in now for +1 bonus` : `🔒 Lock in within ${Math.ceil(lockLeft)}s`;
+      el.classList.toggle("soon", shown >= 3 && lockLeft <= 5);
+    };
+    const nextClue = () => { if (phase !== "clues" || shown >= 3) return; shown++; t = Math.max(t, (shown - 1) * YEAR_CLUE_GAP); Sound.click(); renderClues(); controls(); renderGuess(); status(); };
+    const reveal = (g) => {
+      if (phase !== "clues") return;
+      phase = "revealed"; guess = g; App.stageEl.classList.add("yrevealed");
+      const bonus = g != null && shown < 3 ? 1 : 0, base = g != null ? yearPts(g, q.y, decade) : 0, pts = base ? base + bonus : 0;
+      if (shown < 3) { shown = 3; renderClues(); }
+      App.result(pts > 0, pts || 1);
+      pts ? Sound.good() : Sound.bad();
+      const lo = Math.min(1980, q.y - 4, g || 9999) , hi = Math.max(2026, q.y + 4, g || 0);
+      const pos = v => ((v - lo) / (hi - lo)) * 100;
+      const ticks = []; for (let d = Math.ceil(lo / 10) * 10; d <= hi; d += 10) if (g == null || Math.abs(d - g) > (hi - lo) * .06) ticks.push(d); // keep decade labels clear of the guess label
+      const diff = g != null ? Math.abs(g - q.y) : null;
+      const verdict = g == null ? "No guess locked in" : decade ? (base ? "✅ Right decade!" : "❌ Wrong decade") : diff === 0 ? "🎯 Bullseye!" : `${diff} year${diff > 1 ? "s" : ""} ${g < q.y ? "too early" : "too late"}`;
+      $("#yres").innerHTML = `<div class="yreveal"><div class="yhead"><div class="answer" id="ybig">${g || q.y}</div>
+        <div class="msg ${pts ? "good" : "bad"}">${verdict}${pts ? ` · +${pts}${bonus ? " (incl. early bonus)" : ""}` : ""}</div></div>
+        <div class="ytl"><div class="ytrack">${ticks.map(d => `<span class="ytick" style="left:${pos(d)}%">${d}</span>`).join("")}
+          ${g != null ? `<span class="ymark guess" style="left:${pos(g)}%" title="Your guess">▼<b>${g}</b></span>` : ""}
+          <span class="ymark real" style="left:${pos(q.y)}%">▲<b>${q.y}</b></span></div></div>
+        <div class="why">💡 ${esc(q.f)}</div></div>`;
+      // count the big number from the guess to the real year
+      const big = $("#ybig"), from = g || q.y; let k = 0; const steps = 16;
+      if (from !== q.y && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const tick = () => { if (!big.isConnected) return; k++; big.textContent = Math.round(from + (q.y - from) * (1 - Math.pow(1 - k / steps, 3))); if (k < steps) setTimeout(tick, 55); };
+        tick();
+      } else big.textContent = q.y;
+      App.setStatus(pts ? `<span class="ptsbadge">+${pts}</span>` : "");
+      status(); controls();
+    };
+    const act = (a) => {
+      if (a === "clue") nextClue();
+      else if (a === "lock" && phase === "clues") { const g = fullGuess(); if (g) reveal(g); else App.toast("Type a year first (e.g. 2007 or 07)"); }
+      else if (a === "reveal" && phase === "clues") reveal(fullGuess());
+      else if (a === "next" && phase === "revealed") App.nextRound();
+    };
+    return {
+      mount(stage) {
+        stage.innerHTML = `<div class="cat" id="ycat"></div><div class="yclues" id="yclues"></div>
+          <div class="yrow"><div class="ylbl">Team's guess</div><div class="yguess" id="yguess"></div><div class="ynext" id="ynext"></div></div>
+          <div id="yres" class="yres"></div>`;
+      },
+      round() {
+        decade = n === 0 && isLongSession(); n++;
+        q = App.deck("year", xmasPick(GUESS_YEAR, XMAS_GUESS_YEAR), x => x.y + x.c[0]).next();
+        phase = "clues"; shown = 1; t = 0; lockLeft = YEAR_LOCK_SECS; digits = ""; lastTick = 99; guess = null;
+        $("#ycat").textContent = decade ? "🔥 Warm-up: just get the decade" : `📅 Guess the year`;
+        App.stageEl.classList.remove("yrevealed"); $("#yres").innerHTML = ""; renderClues(); renderGuess(); status(); controls();
+        Host.set({ game: "Guess the Year", answer: String(q.y), detail: q.c.join(" · ") + " — " + q.f });
+        App.setStatus(`<span class="ptsbadge">Up to ${decade ? 3 : 4} pts</span>`);
+      },
+      frame(dt) {
+        if (phase !== "clues") return;
+        t += dt / 1000;
+        if (shown < 3 && t >= shown * YEAR_CLUE_GAP) nextClue();
+        else if (shown >= 3) {
+          lockLeft -= dt / 1000;
+          const s = Math.ceil(lockLeft); if (s <= 5 && s > 0 && s < lastTick) { lastTick = s; Sound.tick(); }
+          if (lockLeft <= 0) reveal(fullGuess());
+        }
+        status();
+      },
+      onSpace() { if (phase === "clues") { if (fullGuess()) act("lock"); else if (shown < 3) nextClue(); } else act("next"); },
+      onSkip() { App.nextRound(true); },
+      onHint() { nextClue(); },
+      onKey(k) {
+        if (phase === "clues" && /^[0-9]$/.test(k)) { if (digits.length >= 4) digits = ""; digits += k; Sound.click(); renderGuess(); return true; }
+        if (phase === "clues" && (k === "backspace" || k === "delete")) { digits = digits.slice(0, -1); renderGuess(); return true; }
+        if (k === "enter") { act(phase === "clues" ? "lock" : "next"); return true; }
+        if (k === "r") { act("reveal"); return true; }
+        return false;
+      },
+      pickingNumbers: () => phase === "clues",
+      destroy() {},
+    };
   },
 };
 </script>

@@ -1169,7 +1169,8 @@ GAME_DEFS.streak = {
   },
 };
 
-const GAME_ORDER = ["zoom", "decoder", "hl", "odd", "draw", "celeb"];
+// Home-screen order (also the 1–9 number keys). New games go first; their code lives in src/games/.
+const GAME_ORDER = ["spot", "five", "year", "zoom", "decoder", "hl", "odd", "draw", "celeb"];
 
 /* =====================================================================
    APP SHELL: screens, session timer, scoreboard, keyboard
@@ -1261,7 +1262,7 @@ const App = {
       rows = [...this.gameDef.keys, ["→", "Skip"], ["P", "Pause"]];
       if (this.session && this.session.teams) rows.push(["1–" + this.session.teams.length, this.gameDef.id === "odd" ? "Pick / points" : "Points"]);
       rows.push(["A", "Answers"], ["Esc", "Menu"], ["K", "Keys"]);
-    } else if (this.screen === "home") rows = [["1–6", "Choose game"], ["S", "Surprise me"], ["X", "Mix mode"], ["C", "Christmas"], ["T", "Team Streak"], ["A", "Answers"], ["F", "Fullscreen"], ["M", "Mute"], ["K", "Hide keys"]];
+    } else if (this.screen === "home") rows = [["1–" + GAME_ORDER.length, "Choose game"], ["S", "Surprise me"], ["X", "Mix mode"], ["C", "Christmas"], ["T", "Team Streak"], ["A", "Answers"], ["F", "Fullscreen"], ["M", "Mute"], ["K", "Hide keys"]];
     else if (this.screen === "rules") rows = [["Space", "Start"], ["Esc", "Menu"], ["F", "Fullscreen"], ["M", "Mute"], ["K", "Hide keys"]];
     else if (this.screen === "wrap") rows = [["Space", "Play again"], ["Esc", "Menu"]];
     else rows = [["Esc", "Menu"]];
@@ -1282,7 +1283,7 @@ const App = {
     this.session = null; this.closeModal();
     Host.set({ game: "", answer: "Pick a game. Each answer will appear here." });
     const cards = GAME_ORDER.map((id, i) => { const g = GAME_DEFS[id];
-      return `<div class="card" data-g="${id}" tabindex="0" title="${g.desc}" style="--c:${g.color}"><kbd>${i + 1}</kbd><div class="ic"><span class="emoji">${g.icon}</span></div><h3>${g.name}</h3><p>${g.tag || g.desc}</p></div>`; }).join("");
+      return `<div class="card" data-g="${id}" tabindex="0" title="${g.desc}" style="--c:${g.color}"><kbd>${i + 1}</kbd>${g.isNew ? `<span class="newtag">New</span>` : ""}<div class="ic"><span class="emoji">${g.icon}</span></div><h3>${g.name}</h3><p>${g.tag || g.desc}</p></div>`; }).join("");
     const heads = TEAM.map(t => `<div class="tsHeadMini" title="${esc(t.name)}">${drawTeammate(t, "idle", S.xmas)}<small>${esc(t.name)}</small></div>`).join("");
     this.setScreen("home", `<div class="screen">
       <header class="hero"><h1 class="title"><span class="emoji">${S.xmas ? "🎄" : "🎉"}</span> <span class="t1">Team</span> <span class="t2">Connect</span> <span class="t3">Games</span></h1>
@@ -1467,7 +1468,7 @@ const App = {
         <div class="lbl">No-repeat history</div>
         <div class="note" style="margin:.2rem 0 .4rem">Seen in this browser so far: ${this.historyStats()}</div>
         <div class="row"><button class="btn bad small" data-r="hist">🗑️ Reset history</button><span class="note" id="histnote">The app avoids items you've seen in recent sessions${this.storageOK() ? "." : " (browser storage is unavailable, so history only lasts this session)."}</span></div>
-        <div class="foot"><span class="note">Content counts: ${ZOOM_PHOTOS.length} zoom photos + ${ZOOM_ITEMS.length} emoji · ${EMOJI_PUZZLES.length} emoji puzzles · ${HIGHER_LOWER_DECKS.reduce((a, d) => a + d.items.length, 0)} higher/lower items · ${ODD_ONE_OUT.length} odd-one-outs · ${DRAWINGS.length} drawings · ${CELEBRITIES.length} famous faces</span><button class="btn primary" data-x="close">Done</button></div>`;
+        <div class="foot"><span class="note">Content counts: ${SPOT_SCENES.length} spot-the-difference scenes (new every time) · ${NAME_FIVE.length} Name Five categories · ${GUESS_YEAR.length} Guess the Year sets · ${ZOOM_PHOTOS.length} zoom photos + ${ZOOM_ITEMS.length} emoji · ${EMOJI_PUZZLES.length} emoji puzzles · ${HIGHER_LOWER_DECKS.reduce((a, d) => a + d.items.length, 0)} higher/lower items · ${ODD_ONE_OUT.length} odd-one-outs · ${DRAWINGS.length} drawings · ${CELEBRITIES.length} famous faces</span><button class="btn primary" data-x="close">Done</button></div>`;
       const m = w.querySelector(".modal");
       $$("[data-k]", m).forEach(b => b.onclick = () => { const v = b.dataset.v; S[b.dataset.k] = isNaN(+v) ? v : +v; saveSettings(); draw(); });
       $$("[data-t]", m).forEach(b => b.onclick = () => { const k = b.dataset.t; S[k] = k === "snow" ? S.snow === false : !S[k]; saveSettings();
@@ -1490,9 +1491,11 @@ const App = {
     const hlKeys = decks.reduce((a, d) => a + History.seen("hl-" + d.id, d.items.map(x => x.n)), 0);
     const hlAll = decks.reduce((a, d) => a + d.items.length, 0);
     const em = xmasPick(EMOJI_PUZZLES, XMAS_EMOJI_PUZZLES), od = xmasPick(ODD_ONE_OUT, XMAS_ODD_ONE_OUT), dr = xmasPick(DRAWINGS, XMAS_DRAWINGS), ce = celebPool();
+    const nf = xmasPick(NAME_FIVE, XMAS_NAME_FIVE), gy = xmasPick(GUESS_YEAR, XMAS_GUESS_YEAR);
     return (S.xmas ? "🎄 " : "") + [["🔍", History.seen("zoom", zoomKeys), zoomKeys.length], ["🎬", History.seen("decoder", em.map(x => x.a)), em.length],
       ["⬆️", hlKeys, hlAll], ["🤔", History.seen("odd", od.map(x => x.t.join())), od.length],
-      ["✏️", History.seen("draw", dr.map(x => x.a)), dr.length], ["🕵️", History.seen("celeb", ce.map(x => x.n)), ce.length]]
+      ["✏️", History.seen("draw", dr.map(x => x.a)), dr.length], ["🕵️", History.seen("celeb", ce.map(x => x.n)), ce.length],
+      ["✋", History.seen("five", nf.map(x => x.c)), nf.length], ["📅", History.seen("year", gy.map(x => x.y + x.c[0])), gy.length]]
       .map(([i, a, b]) => `<span class="emoji">${i}</span> ${a}/${b}`).join(" · ");
   },
   storageOK() { try { localStorage.setItem("tcg._t", "1"); localStorage.removeItem("tcg._t"); return true; } catch (e) { return false; } },
@@ -1700,7 +1703,7 @@ const App = {
     if (k === "k") { this.util("keys"); return handled(); }
     if (k === "a") { Host.open(); return handled(); }
     if (this.screen === "home") {
-      if (/^[1-6]$/.test(k)) { this.setup({ mode: "single", game: GAME_ORDER[+k - 1] }); return handled(); }
+      if (/^[1-9]$/.test(k) && GAME_ORDER[+k - 1]) { this.setup({ mode: "single", game: GAME_ORDER[+k - 1] }); return handled(); }
       if (k === "s" || k === " ") { this.surprise(); return handled(); }
       if (k === "x") { this.setup({ mode: "mix" }); return handled(); }
       if (k === "c") { this.toggleXmas(); return handled(); }
