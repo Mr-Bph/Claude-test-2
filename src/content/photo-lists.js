@@ -2,13 +2,14 @@
 /* ---------------------------------------------------------------------
    CELEBRITIES: Famous Features
    n: name · b: birth year (the hint shows the decade) · c: nationality hint
-   k: "known for" hint · x: the strongest hint (shown last)
+   k: what they do · m: a notable detail (more specific) · x: the strongest hint (shown last)
+   Hints run from broad to specific: decade + nationality, k, m, then x.
    photo: key into CELEB_PHOTOS (photo data is at the very end of this file)
    eyes / smile / forehead / face: [x, y, width, height] boxes as fractions of the photo
    credit / src: photo author, licence and Wikimedia Commons page (licence requirement)
    To add or replace celebrities, use the scripts in tools/celebs (see its README):
    they fetch freely licensed photos, find the feature boxes and rewrite this block.
-   The hint text here is safe to edit by hand.
+   Hint text lives in tools/celebs/celebs.json (and celebs_xmas.json); edit it there and rebuild.
    --------------------------------------------------------------------- */
 /* @@CELEBRITIES-START@@ */
 const CELEBRITIES = [];

@@ -47,7 +47,8 @@
   "dropfocus": [
    1,
    2
-  ]
+  ],
+  "drop": true
  },
  "reindeer": {
   "dropfocus": [
@@ -74,5 +75,17 @@
   "dropfocus": [
    2
   ]
+ },
+ "sleigh-bells": {
+  "drop": true
+ },
+ "nsw-christmas-bush": {
+  "drop": true
+ },
+ "wa-christmas-tree": {
+  "drop": true
+ },
+ "lebkuchen": {
+  "drop": true
  }
 }

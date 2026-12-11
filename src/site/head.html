@@ -232,6 +232,9 @@ html[data-theme="dark"] .zoomframe{background:#f3efff}
 .zside{width:22rem;display:flex;flex-direction:column;gap:1rem;align-items:center;justify-content:center;min-height:10rem}
 .zside .answer{font-size:2.8rem;max-width:100%;padding:.4rem 1rem}
 .zside .hintbox{font-size:1.7rem}
+.blanks{display:flex;flex-wrap:wrap;justify-content:center;gap:.2rem 1.6rem;letter-spacing:.1rem;margin-top:.2rem}
+.bw{white-space:nowrap;border-bottom:.2rem solid var(--accent);padding:0 .2rem;line-height:1.3}
+.bwn{display:block;font-size:.72em;font-weight:700;color:var(--ink2);margin-top:.2rem}
 .zside .msg{font-size:2rem}
 .meter{width:1.6rem;height:22rem;border:.22rem solid var(--line);border-radius:1rem;overflow:hidden;background:var(--bg2);position:relative}
 .meter i{position:absolute;bottom:0;left:0;right:0;background:var(--sun);transition:height .2s linear}
@@ -355,9 +358,10 @@ html[data-theme="dark"] .zoomframe{background:#f3efff}
 .tsWrap{display:flex;gap:2.4rem;align-items:stretch;width:100%;max-width:100rem;height:100%;padding:.4rem 0}
 .tsQ{flex:.85;display:flex;flex-direction:column;gap:.9rem;justify-content:center;min-width:0}
 .tsCat{align-self:flex-start;font-size:1.3rem}
-.tsQText{font-family:var(--display);font-size:2.6rem;font-weight:700;line-height:1.15;animation:pop .45s}
+.tsQ{--fit:1;--fitf:1}
+.tsQText{font-family:var(--display);font-size:calc(2.6rem * var(--fit));font-weight:700;line-height:1.15;animation:pop .45s}
 .tsOpts{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
-.tsOpt{display:flex;align-items:center;gap:.8rem;text-align:left;font-weight:800;font-size:1.65rem;padding:.65rem 1rem;border:.2rem solid var(--line);border-radius:1.1rem;
+.tsOpt{display:flex;align-items:center;gap:.8rem;text-align:left;font-weight:800;font-size:calc(1.65rem * var(--fit));padding:calc(.65rem * var(--fit)) 1rem;border:.2rem solid var(--line);border-radius:1.1rem;
   background:var(--panel);color:var(--ink);box-shadow:0 .22rem 0 var(--line);transition:transform .1s,background .2s,opacity .3s;min-height:4.6rem}
 .tsOpt:hover{transform:translateY(-.15rem)}
 .tsOpt .k{flex:none;width:2rem;height:2rem;border-radius:.5rem;background:color-mix(in srgb,var(--ink) 12%,transparent);color:var(--ink2);display:flex;align-items:center;justify-content:center;font-size:1.1rem}
@@ -371,9 +375,9 @@ html[data-theme="dark"] .zoomframe{background:#f3efff}
 .tsTimeRow b{font-size:1.3rem;min-width:7rem;text-align:right;white-space:nowrap;color:var(--ink2)}
 .tsActs{display:flex;gap:.6rem;flex-wrap:wrap;min-height:3.2rem;align-items:center}
 .tsActs .btn.big{font-size:1.9rem;padding:.55rem 1.6rem}
-.tsFact{min-height:5.2rem}
-.tsFact .msg{font-size:1.9rem;text-align:left;margin:0}
-.tsFactText{font-size:1.4rem;font-weight:700;color:var(--ink2)}
+.tsFact{min-height:calc(5.2rem * var(--fit))}
+.tsFact .msg{font-size:calc(1.9rem * var(--fitf));text-align:left;margin:0}
+.tsFactText{font-size:calc(1.4rem * var(--fitf));font-weight:700;color:var(--ink2)}
 .tsScene{position:relative;flex:1.5;border:.28rem solid var(--line);border-radius:1.6rem;box-shadow:0 .45rem 0 var(--line);padding:.7rem;display:flex;flex-direction:column;gap:.6rem;color:#fff;min-width:0}
 .tsBadge{position:absolute;top:1.4rem;left:1.4rem;z-index:3;font-family:var(--display);font-weight:700;font-size:1.7rem;background:rgba(19,15,40,.72);color:#fff;border-radius:999px;padding:.2rem 1rem;pointer-events:none}
 .tsBadge.bump{animation:pop .5s}
@@ -421,7 +425,7 @@ html[data-theme="dark"] .zoomframe{background:#f3efff}
 .tsTrackMini .tsNode .emoji{font-size:1.3rem}
 .tsTrackMini .tsNode small{font-size:.68rem}
 .tsTrackMini .tsNode .tick{width:1.2rem;height:1.2rem;font-size:.8rem;top:-.4rem}
-@media (max-aspect-ratio: 4/5){.tsWrap{flex-direction:column;gap:.8rem}.tsScene{order:-1;flex:none;height:44vh}.tsQText{font-size:2rem}}
+@media (max-aspect-ratio: 4/5){.tsWrap{flex-direction:column;gap:.8rem}.tsScene{order:-1;flex:none;height:44vh}.tsQText{font-size:calc(2rem * var(--fit))}}
 .tsIntro,.tsEnd{display:flex;align-items:center;gap:2.4rem;max-width:80rem}
 .tsIntroMii svg,.tsEndMii svg{height:24rem;width:auto}
 .tsIntroText,.tsEndText{flex:1}
@@ -489,8 +493,8 @@ html[data-theme="dark"] .zoomframe{background:#f3efff}
   .tsScene{order:-1;flex:none;height:auto}
   .tsScene .tsWorld{flex:none;height:22rem}
   .tsQ{flex:none;justify-content:flex-start}
-  .tsQText{font-size:2.1rem}
-  .tsOpt{font-size:1.6rem;min-height:4.4rem}
+  .tsQText{font-size:calc(2.1rem * var(--fit))}
+  .tsOpt{font-size:calc(1.6rem * var(--fit));min-height:4.4rem}
   /* the six mini games: stack side-by-side layouts, keep everything inside the screen */
   #stage{top:10.8rem}
   #scoreboard{top:5.8rem;left:.8rem;right:.8rem;width:auto;transform:none;flex-direction:row;flex-wrap:wrap}

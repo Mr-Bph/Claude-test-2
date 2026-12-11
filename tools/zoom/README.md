@@ -36,7 +36,9 @@ Keyed by the file name (the answer in lower case with dashes):
 }
 ```
 
-- `drop`: leave the photo out (diagrams, people in shot, unclear subjects).
+- `drop`: leave the photo out (diagrams, people in shot, unclear subjects). Also drop photos of a
+  pile of the same small object (the close-up shows one whole item, so zooming out adds nothing),
+  and subjects most Aussie adults wouldn't name (keep it to common knowledge).
 - `a`: rename the answer.
 - `dropfocus`: remove automatic starting points by position (0, 1, 2), e.g. ones that land on
   plain sky, a person, or a giveaway like a printed brand name.
@@ -44,7 +46,7 @@ Keyed by the file name (the answer in lower case with dashes):
 - `cx` / `cy`: move the square crop's centre when the subject is off to one side.
 
 Size vs sharpness is set at the top of `prep_zoom.py` (`SIZE`, `Q`). The defaults (768 px,
-WebP quality 38) keep the 82 photos to about 4 MB while staying sharp enough at the closest zoom.
+WebP quality 38) keep the photos to about 4 MB while staying sharp enough at the closest zoom.
 
 ## Licences
 

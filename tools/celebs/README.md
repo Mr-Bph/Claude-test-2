@@ -34,8 +34,13 @@ Wikimedia rate-limits busy clients; the fetch script pauses and retries automati
 Add a line to `celebs.json`:
 
 ```json
-{"n":"Name","w":"Wikipedia article title","b":1970,"c":"🇦🇺 Australian","k":"🎬 Actor","x":"A stronger, final clue"}
+{"n":"Name","w":"Wikipedia article title","b":1970,"c":"🇦🇺 Australian","k":"🎬 Actor","m":"A notable role or fact","x":"A stronger, final clue"}
 ```
+
+Hints are shown in order and should get steadily more specific: born decade + `c`, then `k`
+(what they do), then `m` (a notable detail that narrows it down without giving it away),
+then `x` (close to a giveaway). To change hint text later, edit `celebs.json` and run
+`./build.sh`: `make_celeb_data.py` takes hint text from here, so no re-fetch is needed.
 
 Then run the scripts above and check the review sheets. Remove anyone whose photo is a
 side-on view, has a microphone over the mouth, or where the face is tiny.

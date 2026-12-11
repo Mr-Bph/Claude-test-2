@@ -6,7 +6,9 @@
 
 /* TRIVIA: q = question, a = answers with the CORRECT ONE FIRST (the game shuffles them),
    f = a short fact shown after the answer, c = category. Aim for pub-quiz level:
-   answerable, but with wrong answers that sound right. */
+   answerable, but with wrong answers that sound right.
+   Avoid "current record" questions (box office, most moons, fastest ever...) unless the answer
+   is settled history: ask about a fixed date instead, so the answer can't go stale. */
 const TRIVIA = [
   // ---- Geography ----
   {c:"🌏 Geography", q:"What is the capital of Canada?", a:["Ottawa","Toronto","Montreal","Vancouver"], f:"Queen Victoria picked Ottawa in 1857, partly as a compromise between English and French Canada."},
@@ -33,7 +35,7 @@ const TRIVIA = [
   // ---- Science & nature ----
   {c:"🔬 Science", q:"What is the chemical symbol for potassium?", a:["K","P","Po","Pt"], f:"K comes from 'kalium', the Latin name."},
   {c:"🔬 Science", q:"How many hearts does an octopus have?", a:["Three","One","Two","Eight"], f:"Two pump blood through the gills and one through the rest of the body."},
-  {c:"🔬 Science", q:"Which planet has the most known moons?", a:["Saturn","Jupiter","Uranus","Neptune"], f:"Saturn overtook Jupiter in 2023 and now has well over 100 confirmed moons."},
+  {c:"🔬 Science", q:"Which planet has the most known moons?", a:["Saturn","Jupiter","Uranus","Neptune"], f:"Saturn overtook Jupiter in 2023, and 128 more were confirmed in 2025, taking it past 270."},
   {c:"🔬 Science", q:"Which gas makes up most of Earth's atmosphere?", a:["Nitrogen","Oxygen","Carbon dioxide","Argon"], f:"Nitrogen is about 78%; oxygen about 21%."},
   {c:"🔬 Science", q:"What is the largest organ of the human body?", a:["Skin","Liver","Brain","Lungs"], f:"An adult's skin weighs around 4 kg."},
   {c:"🔬 Science", q:"Which blood type is known as the universal donor?", a:["O negative","AB positive","O positive","A negative"], f:"O negative red cells can be given to almost anyone in an emergency."},
@@ -83,7 +85,7 @@ const TRIVIA = [
   {c:"🎬 Pop culture", q:"Which band released the album 'Back in Black'?", a:["AC/DC","Cold Chisel","Midnight Oil","INXS"], f:"It's one of the best-selling albums of all time."},
   {c:"🎬 Pop culture", q:"In 'Friends', what is the name of Ross's pet monkey?", a:["Marcel","Abu","Bubbles","Mr. Bigglesworth"], f:"Abu is Aladdin's monkey; Mr. Bigglesworth is Dr. Evil's cat."},
   {c:"🎬 Pop culture", q:"Which film won the first Oscar for Best Animated Feature?", a:["Shrek","Monsters, Inc.","Ice Age","Lilo & Stitch"], f:"The category was introduced at the 2002 Academy Awards."},
-  {c:"🎬 Pop culture", q:"What is the highest-grossing film of all time (not adjusted for inflation)?", a:["Avatar","Avengers: Endgame","Titanic","Star Wars: The Force Awakens"], f:"Avatar's 2022 re-release pushed it back past Endgame."},
+  {c:"🎬 Pop culture", q:"Which film was the world's highest-grossing from 1998 until Avatar passed it in 2010?", a:["Titanic","Jurassic Park","Star Wars","The Lion King"], f:"Today Avatar and Avengers: Endgame swap the all-time top spot depending on whose box-office figures you use."},
   {c:"🎬 Pop culture", q:"Which Aussie soap featured Scott and Charlene's famous wedding?", a:["Neighbours","Home and Away","A Country Practice","Prisoner"], f:"Kylie Minogue and Jason Donovan's 1987 wedding episode drew millions of viewers in Australia and the UK."},
   {c:"🎬 Pop culture", q:"Who sang 'Never Tear Us Apart'?", a:["INXS","Crowded House","Icehouse","Men at Work"], f:"It was on the 1987 album 'Kick'."},
   {c:"🎬 Pop culture", q:"What is the name of Bluey's little sister?", a:["Bingo","Muffin","Socks","Coco"], f:"Muffin and Socks are their cousins; Coco is a friend."},
@@ -117,11 +119,11 @@ const TRIVIA = [
   {c:"🏅 Sport", q:"What is the maximum break in standard snooker?", a:["147","155","140","180"], f:"180 is the maximum with three darts."},
   {c:"🏅 Sport", q:"How many Grand Slam singles titles did Ash Barty win?", a:["3","1","2","4"], f:"French Open 2019, Wimbledon 2021 and the Australian Open 2022."},
   {c:"🏅 Sport", q:"Which AFL club is nicknamed the Dockers?", a:["Fremantle","West Coast","Port Adelaide","Gold Coast"], f:"They joined the AFL in 1995."},
-  {c:"🏅 Sport", q:"What is Usain Bolt's 100 m world record?", a:["9.58 seconds","9.63 seconds","9.69 seconds","9.74 seconds"], f:"Set in Berlin in 2009, and still standing."},
+  {c:"🏅 Sport", q:"What is Usain Bolt's 100 m world record?", a:["9.58 seconds","9.63 seconds","9.69 seconds","9.74 seconds"], f:"He set it at the 2009 World Championships in Berlin."},
   {c:"🏅 Sport", q:"The 'Fosbury flop' is a technique in which event?", a:["High jump","Pole vault","Diving","Long jump"], f:"Dick Fosbury used it to win gold at the 1968 Olympics."},
   {c:"🏅 Sport", q:"How many players does a baseball team have on the field?", a:["9","11","10","8"], f:"Nine fielders, including the pitcher and catcher."},
   {c:"🏅 Sport", q:"Over what distance is the Melbourne Cup run?", a:["3,200 m","2,400 m","2,000 m","3,600 m"], f:"That's two miles in the old measure."},
-  {c:"🏅 Sport", q:"Which country has won the most men's FIFA World Cups?", a:["Brazil","Germany","Italy","Argentina"], f:"Brazil has five titles."},
+  {c:"🏅 Sport", q:"Which country has won the most men's FIFA World Cups?", a:["Brazil","Germany","Italy","Argentina"], f:"Brazil has five titles: 1958, 1962, 1970, 1994 and 2002."},
   {c:"🏅 Sport", q:"Who has won the most Olympic gold medals of anyone?", a:["Michael Phelps","Ian Thorpe","Mark Spitz","Usain Bolt"], f:"Phelps won 23 golds across four Olympics."},
   {c:"🏅 Sport", q:"In which city does the Tour de France traditionally finish?", a:["Paris","Nice","Lyon","Marseille"], f:"2024 was the rare exception, finishing in Nice because of the Paris Olympics."},
   {c:"🏅 Sport", q:"In cricket, what does LBW stand for?", a:["Leg before wicket","Late ball wide","Long ball wicket","Leg behind wicket"], f:"One of the most argued-over decisions in sport."},

@@ -45,7 +45,8 @@
   "drop": true
  },
  "passionfruit": {
-  "a": "Passionflower"
+  "a": "Passionflower",
+  "drop": true
  },
  "porcupine": {
   "drop": true
@@ -102,5 +103,41 @@
   "dropfocus": [
    2
   ]
+ },
+ "paper-clip": {
+  "drop": true
+ },
+ "coffee-beans": {
+  "drop": true
+ },
+ "brussels-sprouts": {
+  "drop": true
+ },
+ "raspberry": {
+  "drop": true
+ },
+ "pumpkin": {
+  "drop": true
+ },
+ "crayons": {
+  "drop": true
+ },
+ "starfish": {
+  "drop": true
+ },
+ "bubble-wrap": {
+  "drop": true
+ },
+ "romanesco-broccoli": {
+  "drop": true
+ },
+ "durian": {
+  "drop": true
+ },
+ "tawny-frogmouth": {
+  "drop": true
+ },
+ "thorny-devil": {
+  "drop": true
  }
 }

@@ -11,7 +11,10 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const fmtTime = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
 const firstLetters = a => a.replace(/[^\p{L}\p{N}' ]/gu, " ").split(/\s+/).filter(Boolean).map(w => w[0].toUpperCase()).join(" ");
-const letterBlanks = a => a.split(" ").map(w => w.replace(/[\p{L}\p{N}]/gu, "_").split("").join(" ")).join("   ");
+// word blanks as HTML: one group per word with a clear gap between words, e.g. "_ _ _ _ _ _   _ _ _ _ _ _ _" (6, 7)
+const blanksHTML = a => { const ws = a.split(/\s+/).filter(Boolean);
+  return `<span class="blanks">${ws.map(w => `<span class="bw">${esc(w.replace(/[\p{L}\p{N}]/gu, "_").split("").join(" "))}</span>`).join("")}</span>` +
+    (ws.length > 1 ? `<span class="bwn">${ws.length} words (${ws.map(w => w.replace(/[^\p{L}\p{N}]/gu, "").length).join(", ")})</span>` : ""); };
 
 /* ---------- safe storage: the app works fine without it ---------- */
 const Store = {
@@ -274,7 +277,7 @@ GAME_DEFS.zoom = {
     };
     const hint = () => {
       if (phase === "revealed" || hinted) return; hinted = true;
-      $("#zinfo").innerHTML = `<div class="hintbox">💡 ${esc(item.a[0])}… · ${item.a.replace(/[^\p{L}]/gu, "").length} letters<br><span style="letter-spacing:.1rem">${esc(letterBlanks(item.a))}</span></div>`;
+      $("#zinfo").innerHTML = `<div class="hintbox">💡 ${esc(item.a[0])}… · ${item.a.replace(/[^\p{L}]/gu, "").length} letters${blanksHTML(item.a)}</div>`;
     };
     const act = (a) => {
       if (a === "next") { if (phase === "anim" && anim) { Z = anim.to; const t = anim.then; anim = null; draw(); if (t) t(); } else if (phase === "hold") nextStep(); else if (phase === "revealed") { if (!judged) judge(-1); App.nextRound(); } }
@@ -337,12 +340,14 @@ GAME_DEFS.zoom = {
 };
 
 /* ---------------- 2. EMOJI DECODER ---------------- */
-const CAT_LABEL = { movie: "🎬 Movie", tv: "📺 TV show", song: "🎵 Song", phrase: "💬 Saying", aussie: "🦘 Aussie icon", xmas: "🎄 Christmas tradition" };
+const CAT_LABEL = { movie: "🎬 Movie", tv: "📺 TV show", song: "🎵 Song", phrase: "💬 Saying", aussie: "🦘 Aussie thing", xmas: "🎄 Christmas tradition" };
+// t: an optional sub-type for clearer tags, e.g. aussie + t:"animal" shows "🦘 Aussie animal"
+const catLabel = p => p.t && p.c === "aussie" ? `🦘 Aussie ${p.t}` : CAT_LABEL[p.c] || p.c;
 GAME_DEFS.decoder = {
   id: "decoder", name: "Emoji Decoder", icon: "🎬", color: "#6c2bd9",
-  desc: "Movies, songs, shows and Aussie icons in emoji.",
+  desc: "Movies, songs, shows and Aussie favourites in emoji.",
   tag: "Decode the emoji.",
-  rules: ["Decode the emoji into a <b>movie, TV show, song, saying or Aussie icon</b>.",
+  rules: ["Decode the emoji into a <b>movie, TV show, song, saying or Aussie favourite</b> (the tag says which kind).",
           "First to call it out wins the round. Hints cost a point!"],
   keys: [["Space", "Reveal / Next"], ["Y", "They got it!"], ["H", "Hint"]],
   create() {
@@ -402,8 +407,8 @@ GAME_DEFS.decoder = {
         const want = order[n++ % order.length];
         p = App.deck("decoder", xmasPick(EMOJI_PUZZLES, XMAS_EMOJI_PUZZLES), x => x.a).next(null, x => x.d === want);
         phase = "ask"; hintLvl = 0; marked = false; remain = S.decoderTimer || 0; lastTick = 99;
-        Host.set({ game: "Emoji Decoder", clue: p.e, answer: p.a, detail: `${CAT_LABEL[p.c] || p.c}${p.y ? " · " + p.y : ""}` });
-        $("#dcat").textContent = CAT_LABEL[p.c] || p.c;
+        Host.set({ game: "Emoji Decoder", clue: p.e, answer: p.a, detail: `${catLabel(p)}${p.y ? " · " + p.y : ""}` });
+        $("#dcat").textContent = catLabel(p);
         const seq = $("#dseq"); seq.textContent = p.e; seq.style.animation = "none"; void seq.offsetWidth; seq.style.animation = "";
         $("#dans").innerHTML = ""; bar(); controls();
         App.setStatus(`<span class="ptsbadge">Worth ${pts()} pts</span>`);
@@ -674,7 +679,7 @@ GAME_DEFS.draw = {
     };
     const hint = () => {
       if (phase === "revealed" || hinted) return; hinted = true;
-      $("#winfo").innerHTML = `<div class="hintbox">💡 <span style="letter-spacing:.1rem">${esc(letterBlanks(d.a))}</span></div>`;
+      $("#winfo").innerHTML = `<div class="hintbox">💡 ${blanksHTML(d.a)}</div>`;
     };
     const act = (a) => {
       if (a === "next") { if (phase === "anim" && anim) { f = anim.to; anim = null; phase = "hold"; held = 0; render(); controls(); } else if (phase === "hold") nextStep(); else if (phase === "revealed") { if (!judged) judge(-1); App.nextRound(); } }
@@ -756,7 +761,9 @@ GAME_DEFS.celeb = {
       if (hints) parts.push(`− ${hints * FF_HINT_COST} 💡`);
       return `🧮 ${parts.join(" ")} = <b>${pts()}</b>`;
     };
-    const hintText = () => [`🎂 Born in the ${Math.floor(c.b / 10) * 10}s`, c.c, c.k, `💡 ${c.x}`];
+    // hints get steadily more specific: who (decade + nationality) → what they do → a notable detail → the big giveaway
+    const hintText = () => c.m ? [`🎂 Born in the ${Math.floor(c.b / 10) * 10}s · ${c.c}`, c.k, `🔎 ${c.m}`, `💡 ${c.x}`]
+      : [`🎂 Born in the ${Math.floor(c.b / 10) * 10}s`, c.c, c.k, `💡 ${c.x}`];
     // the timeline for one face, in seconds
     const buildEvents = () => {
       events = [];
@@ -877,7 +884,7 @@ GAME_DEFS.celeb = {
         phase = "loading"; shown = []; hints = 0; elapsed = 0; real = 0; judged = false; revealK = 0; anim = null; img = null; view = null; lastTick = 99;
         const fr = canvas.parentElement, dpr = window.devicePixelRatio || 1;
         canvas.width = Math.round(fr.clientWidth * dpr); canvas.height = Math.round(fr.clientHeight * dpr);
-        Host.set({ game: "Famous Features", answer: c.n, detail: `Born ${c.b} · ${c.c} · ${c.k}. ${c.x}` });
+        Host.set({ game: "Famous Features", answer: c.n, detail: `Born ${c.b} · ${c.c} · ${c.k}. ${c.m ? c.m + ". " : ""}${c.x}` });
         $("#cprompt").innerHTML = `<div class="judgeq">Who is it? 🤔<br><small>Guesses in chat or out loud!</small></div>`;
         renderHints(); status(); draw(); bar(); controls();
         const want = c;
@@ -1063,6 +1070,7 @@ GAME_DEFS.streak = {
       $$(".tsOpt").forEach((b, j) => { b.classList.toggle("right", j === correct); b.classList.toggle("wrong", j === i && !ok); b.classList.toggle("dim", j !== correct && j !== i); });
       App.result(ok, 1);
       $("#tsFact").innerHTML = `<div class="msg ${ok ? "good" : "bad"}">${ok ? "✅ Correct!" : i < 0 ? "⏰ Time's up! That ends the run." : "❌ Not quite. That ends the run."}</div><div class="tsFactText">💡 ${esc(q.f)}</div>`;
+      fit(true);
       if (ok) {
         right++; step++; best = Math.max(best, step); Sound.good(); meter(step - 1);
         const won = step >= goal;
@@ -1081,6 +1089,22 @@ GAME_DEFS.streak = {
       lifeline = false; removed = shuffle([0, 1, 2, 3].filter(j => j !== correct)).slice(0, 2);
       removed.forEach(j => $$(".tsOpt")[j].classList.add("gone")); Sound.whoosh(); App.toast("🎲 50:50: two wrong answers gone"); controls();
       if (sc) sc.say("50:50, nice!");
+    };
+    // shrink long questions to fit: --fit scales the question and options, --fitf the fact line.
+    // Overflow is measured on the question column (desktop) or the scrolling stage (phones).
+    const overflows = () => {
+      const box = $(".tsQ"), st = $("#stage"); if (!box) return false;
+      const kids = [...box.children].filter(k => k.offsetHeight);
+      const last = kids[kids.length - 1], used = kids.length ? last.offsetTop + last.offsetHeight - kids[0].offsetTop : 0; // layout size, unaffected by the pop-in animation
+      return used > box.clientHeight + 1 || (st && st.scrollHeight > st.clientHeight + 1);
+    };
+    const fit = (factOnly) => {
+      const box = $(".tsQ"); if (!box) return;
+      const v = factOnly ? "--fitf" : "--fit";
+      let f = factOnly ? 1 : q.q.length > 110 ? .84 : q.q.length > 80 ? .92 : 1;
+      if (!factOnly) box.style.setProperty("--fitf", 1);
+      box.style.setProperty(v, f);
+      while (f > (factOnly ? .72 : .6) && overflows()) { f = Math.round((f - .05) * 100) / 100; box.style.setProperty(v, f); }
     };
     const act = (a) => {
       if (a === "5050") fifty();
@@ -1114,7 +1138,7 @@ GAME_DEFS.streak = {
         $("#tsQText").textContent = q.q;
         $("#tsOpts").innerHTML = opts.map((t, i) => `<button class="tsOpt" data-i="${i}"><span class="k">${i + 1}</span><span>${esc(t)}</span></button>`).join("");
         $$(".tsOpt").forEach(b => b.onclick = () => answer(+b.dataset.i));
-        $("#tsFact").innerHTML = "";
+        $("#tsFact").innerHTML = ""; fit();
         const qt = $("#tsQText"); qt.style.animation = "none"; void qt.offsetWidth; qt.style.animation = "";
         if (sc) { sc.think(); if (skipped) sc.say("Skip it!"); }
         else flat("think", skipped ? "Skip it!" : null);
