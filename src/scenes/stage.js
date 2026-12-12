@@ -37,7 +37,7 @@ const SceneKit = {
     const layer = (f, cls = "") => { const g = K.el("g", { class: cls }, zoomG); layers.push({ g, f }); return g; };
     const cam = { x: 0, y: 0, zoom: 1, shake: 0, minX: 0, maxX: 1e9 };
     const actors = [], tickers = [];
-    let dead = false, busy = null, worldW = K.W;
+    let dead = false, busy = null, worldW = K.W, vw = K.W, frames = 0;
 
     const S = {
       root, defs, sky, layer, cam, K,
@@ -125,7 +125,23 @@ const SceneKit = {
       // Swing helper: adds a puppet swing at the end of tl and returns the moment of impact.
       // Run mode: a wrong answer sends the teammate back a station. Shared pieces for each scene's retreat().
       untick(t) { if (t) { gsap.killTweensOf(t); gsap.to(t, { opacity: 0, duration: .35 }); } },
-      oops(a, line) { return gsap.timeline().add(() => { a.pup.face("sad"); S.say(a, line, 2.6); }).add(a.pup.slump()).add(a.pup.unslump(), "+=.35"); },
+      // knocked back: a startled hop backwards with a puff of dust, a quick slump, then ready to go
+      knock(a, line) {
+        return gsap.timeline().add(() => { a.pup.face("surprised"); S.say(a, line, 2.6); S.puff(a.pos.x + 24, K.GROUND - 4, "#ffffff", 10, 46); })
+          .to(a.pos, { x: "-=56", duration: .5, ease: "power2.out" }).add(a.pup.jump(22), 0)
+          .to(a.pup.st, { lean: -8, duration: .2, yoyo: true, repeat: 1 }, 0)
+          .add(() => a.pup.face("sad")).add(a.pup.slump(), "-=.05").add(a.pup.unslump(), "+=.15");
+      },
+      // a big "+1" / "−1" that floats up off the hero's head
+      pop(text, good) {
+        const a = actors[0]; if (!a || !S.ui) return;
+        const x = a.pos.x, y = a.pos.y - 190 * a.k / K.K;
+        const t = K.el("text", { x, y, "text-anchor": "middle", "font-size": 40, "font-weight": 900, "font-family": "inherit", fill: good ? "#2fbf71" : "#ff5a36", stroke: "#fff", "stroke-width": 6, "paint-order": "stroke" }, S.ui);
+        t.textContent = text;
+        gsap.timeline({ onComplete: () => t.remove() })
+          .fromTo(t, { scale: .3, opacity: 0, svgOrigin: `${x} ${y}` }, { scale: 1.15, opacity: 1, duration: .3, ease: "back.out(3)" })
+          .to(t, { y: -40, opacity: 0, duration: .9, ease: "power1.in" }, "+=.5");
+      },
       // walk back facing the way they're going, then turn round again
       turned(a, tl) { return gsap.timeline().add(() => { a.flip = -1; }).add(tl).add(() => { a.flip = 1; }); },
       swingInto(tl, pup, putt) { const t0 = tl.duration(), sw = pup.swing(() => {}, putt); tl.add(sw, t0); return t0 + sw.labels.impact; },
@@ -135,6 +151,15 @@ const SceneKit = {
     function render() {
       if (dead || !S.ui) return;   // the scene finishes building its layers before the first frame
       tickers.forEach(fn => fn());
+      // keep the hero comfortably in shot (the panel can be narrower than the view box, and walks lag the camera)
+      const a0 = actors[0];
+      if (a0 && !dead) {
+        if (!(frames++ % 20)) { const r = root.getBoundingClientRect(); if (r.width && r.height) vw = Math.min(K.W, K.H * r.width / r.height); }
+        const z = cam.zoom || 1, sxp = K.W / 2 + (a0.pos.x - cam.x - K.W / 2) * z, L = K.W / 2 - vw / 2;
+        const lo = L + vw * .16, hi = L + vw * .8;
+        if (sxp < lo) cam.x = Math.max(cam.minX, cam.x - (lo - sxp) / z * .25);
+        else if (sxp > hi) cam.x = Math.min(cam.maxX, cam.x + (sxp - hi) / z * .25);
+      }
       const sx = cam.shake ? (Math.random() - .5) * cam.shake : 0, sy = cam.shake ? (Math.random() - .5) * cam.shake : 0;
       zoomG.setAttribute("transform", `translate(${K.W / 2} ${K.H * .72}) scale(${cam.zoom}) translate(${-K.W / 2 + sx} ${-K.H * .72 + sy})`);
       layers.forEach(L => L.g.setAttribute("transform", `translate(${(-cam.x * L.f).toFixed(2)} ${(-cam.y * L.f).toFixed(2)})`));
@@ -189,7 +214,7 @@ function pathScene(host, person, goal, stations) {
     retreat(step) {
       const e = stones[step] && stones[step].querySelector("ellipse");
       if (e) { e.setAttribute("fill", "rgba(255,255,255,.22)"); e.setAttribute("stroke-dasharray", "7 6"); }
-      return S.run(gsap.timeline().add(S.oops(hero, "Back we go!")).add(S.turned(hero, hop(xs[step]))));
+      return S.run(gsap.timeline().add(S.knock(hero, "Back we go!")).add(S.turned(hero, hop(xs[step]))));
     },
     fail(timeout) { return S.run(gsap.timeline().add(hero.pup.slump()).add(() => S.say(hero, timeout ? "Too slow!" : "Noooo!", 3), 0)); },
     say(t) { S.say(hero, t); },
@@ -206,7 +231,8 @@ const Scenes = {
     // action may still be playing, so finish it first; otherwise the camera aims at the old station and whips forward.
     if (sc && S) ["advance", "fail", "retreat"].forEach(k => {
       const f = sc[k]; if (!f) return;
-      sc[k] = function (...a) { const w = S.catchUp(); return w ? w.then(() => S.dead ? undefined : f.apply(sc, a)) : f.apply(sc, a); };
+      const go = (a) => { if (k === "advance") S.pop("+1", true); if (k === "retreat") S.pop("−1", false); return f.apply(sc, a); };
+      sc[k] = function (...a) { const w = S.catchUp(); return w ? w.then(() => S.dead ? undefined : go(a)) : go(a); };
     });
     return sc;
   },

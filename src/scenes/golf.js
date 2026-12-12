@@ -234,7 +234,7 @@ SCENE_BUILDERS.adam = function golfScene(host, person, goal, stations) {
     },
     retreat(s) {
       stopRoutine();
-      const tl = settle(gsap.timeline()).add(S.oops(hero, "It rolled back!"))
+      const tl = settle(gsap.timeline()).add(S.knock(hero, "It rolled back!"))
         .add(() => S.untick(signs[s] && signs[s].querySelector(".gf-tick")), "<")
         .add(roll(xs[s] + 6, 1.3, "power1.inOut"), "<.3")
         .add(S.turned(hero, walkTo(xs[s] - 6)), "-=.6").add(hero.pup.pose("address", .4)).add(() => { at = s; hero.pup.face("idle"); });

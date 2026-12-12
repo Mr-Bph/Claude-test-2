@@ -173,7 +173,7 @@ SCENE_BUILDERS.karl = function ginScene(host, person, goal, stations) {
       const lq = heldG.querySelector(".gn-liq"); if (lq) lq.setAttribute("transform", `translate(0 -25) scale(1 ${Math.max(.05, liqH.v).toFixed(3)}) translate(0 25)`);
     }
     crate.setAttribute("transform", `rotate(${(-st.armL * .85).toFixed(2)} 75 254) translate(75 254) scale(1.3) translate(-75 -254)`);
-    if (follow) { const tx = Math.max(0, Math.min(S.cam.maxX, S.frame(follow()))); S.cam.x += (tx - S.cam.x) * .1; }
+    if (follow) { const tx = Math.max(0, Math.min(S.cam.maxX, S.frame(follow()))); S.cam.x += (tx - S.cam.x) * .04; }
   });
   hero.pos.x = xs[0] - 260; S.cam.x = 0; S.cam.zoom = 1.08;
   const T = (vars, dur, ease = "sine.inOut") => gsap.to(st, { ...vars, duration: dur, ease });
@@ -282,7 +282,7 @@ SCENE_BUILDERS.karl = function ginScene(host, person, goal, stations) {
     },
     retreat(s) {
       stopRoutine();
-      const tl = settle(gsap.timeline()).add(S.oops(hero, "Hmm… re-taste that one"))
+      const tl = settle(gsap.timeline()).add(S.knock(hero, "Hmm… re-taste that one"))
         .add(() => {
           S.untick(signs[s].querySelector(".gn-tick"));
           const b = crated.pop(); if (!b) return;

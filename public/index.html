@@ -3010,7 +3010,7 @@ const SceneKit = {
     const layer = (f, cls = "") => { const g = K.el("g", { class: cls }, zoomG); layers.push({ g, f }); return g; };
     const cam = { x: 0, y: 0, zoom: 1, shake: 0, minX: 0, maxX: 1e9 };
     const actors = [], tickers = [];
-    let dead = false, busy = null, worldW = K.W;
+    let dead = false, busy = null, worldW = K.W, vw = K.W, frames = 0;
 
     const S = {
       root, defs, sky, layer, cam, K,
@@ -3098,7 +3098,23 @@ const SceneKit = {
       // Swing helper: adds a puppet swing at the end of tl and returns the moment of impact.
       // Run mode: a wrong answer sends the teammate back a station. Shared pieces for each scene's retreat().
       untick(t) { if (t) { gsap.killTweensOf(t); gsap.to(t, { opacity: 0, duration: .35 }); } },
-      oops(a, line) { return gsap.timeline().add(() => { a.pup.face("sad"); S.say(a, line, 2.6); }).add(a.pup.slump()).add(a.pup.unslump(), "+=.35"); },
+      // knocked back: a startled hop backwards with a puff of dust, a quick slump, then ready to go
+      knock(a, line) {
+        return gsap.timeline().add(() => { a.pup.face("surprised"); S.say(a, line, 2.6); S.puff(a.pos.x + 24, K.GROUND - 4, "#ffffff", 10, 46); })
+          .to(a.pos, { x: "-=56", duration: .5, ease: "power2.out" }).add(a.pup.jump(22), 0)
+          .to(a.pup.st, { lean: -8, duration: .2, yoyo: true, repeat: 1 }, 0)
+          .add(() => a.pup.face("sad")).add(a.pup.slump(), "-=.05").add(a.pup.unslump(), "+=.15");
+      },
+      // a big "+1" / "−1" that floats up off the hero's head
+      pop(text, good) {
+        const a = actors[0]; if (!a || !S.ui) return;
+        const x = a.pos.x, y = a.pos.y - 190 * a.k / K.K;
+        const t = K.el("text", { x, y, "text-anchor": "middle", "font-size": 40, "font-weight": 900, "font-family": "inherit", fill: good ? "#2fbf71" : "#ff5a36", stroke: "#fff", "stroke-width": 6, "paint-order": "stroke" }, S.ui);
+        t.textContent = text;
+        gsap.timeline({ onComplete: () => t.remove() })
+          .fromTo(t, { scale: .3, opacity: 0, svgOrigin: `${x} ${y}` }, { scale: 1.15, opacity: 1, duration: .3, ease: "back.out(3)" })
+          .to(t, { y: -40, opacity: 0, duration: .9, ease: "power1.in" }, "+=.5");
+      },
       // walk back facing the way they're going, then turn round again
       turned(a, tl) { return gsap.timeline().add(() => { a.flip = -1; }).add(tl).add(() => { a.flip = 1; }); },
       swingInto(tl, pup, putt) { const t0 = tl.duration(), sw = pup.swing(() => {}, putt); tl.add(sw, t0); return t0 + sw.labels.impact; },
@@ -3108,6 +3124,15 @@ const SceneKit = {
     function render() {
       if (dead || !S.ui) return;   // the scene finishes building its layers before the first frame
       tickers.forEach(fn => fn());
+      // keep the hero comfortably in shot (the panel can be narrower than the view box, and walks lag the camera)
+      const a0 = actors[0];
+      if (a0 && !dead) {
+        if (!(frames++ % 20)) { const r = root.getBoundingClientRect(); if (r.width && r.height) vw = Math.min(K.W, K.H * r.width / r.height); }
+        const z = cam.zoom || 1, sxp = K.W / 2 + (a0.pos.x - cam.x - K.W / 2) * z, L = K.W / 2 - vw / 2;
+        const lo = L + vw * .16, hi = L + vw * .8;
+        if (sxp < lo) cam.x = Math.max(cam.minX, cam.x - (lo - sxp) / z * .25);
+        else if (sxp > hi) cam.x = Math.min(cam.maxX, cam.x + (sxp - hi) / z * .25);
+      }
       const sx = cam.shake ? (Math.random() - .5) * cam.shake : 0, sy = cam.shake ? (Math.random() - .5) * cam.shake : 0;
       zoomG.setAttribute("transform", `translate(${K.W / 2} ${K.H * .72}) scale(${cam.zoom}) translate(${-K.W / 2 + sx} ${-K.H * .72 + sy})`);
       layers.forEach(L => L.g.setAttribute("transform", `translate(${(-cam.x * L.f).toFixed(2)} ${(-cam.y * L.f).toFixed(2)})`));
@@ -3162,7 +3187,7 @@ function pathScene(host, person, goal, stations) {
     retreat(step) {
       const e = stones[step] && stones[step].querySelector("ellipse");
       if (e) { e.setAttribute("fill", "rgba(255,255,255,.22)"); e.setAttribute("stroke-dasharray", "7 6"); }
-      return S.run(gsap.timeline().add(S.oops(hero, "Back we go!")).add(S.turned(hero, hop(xs[step]))));
+      return S.run(gsap.timeline().add(S.knock(hero, "Back we go!")).add(S.turned(hero, hop(xs[step]))));
     },
     fail(timeout) { return S.run(gsap.timeline().add(hero.pup.slump()).add(() => S.say(hero, timeout ? "Too slow!" : "Noooo!", 3), 0)); },
     say(t) { S.say(hero, t); },
@@ -3179,7 +3204,8 @@ const Scenes = {
     // action may still be playing, so finish it first; otherwise the camera aims at the old station and whips forward.
     if (sc && S) ["advance", "fail", "retreat"].forEach(k => {
       const f = sc[k]; if (!f) return;
-      sc[k] = function (...a) { const w = S.catchUp(); return w ? w.then(() => S.dead ? undefined : f.apply(sc, a)) : f.apply(sc, a); };
+      const go = (a) => { if (k === "advance") S.pop("+1", true); if (k === "retreat") S.pop("−1", false); return f.apply(sc, a); };
+      sc[k] = function (...a) { const w = S.catchUp(); return w ? w.then(() => S.dead ? undefined : go(a)) : go(a); };
     });
     return sc;
   },
@@ -3420,7 +3446,7 @@ SCENE_BUILDERS.adam = function golfScene(host, person, goal, stations) {
     },
     retreat(s) {
       stopRoutine();
-      const tl = settle(gsap.timeline()).add(S.oops(hero, "It rolled back!"))
+      const tl = settle(gsap.timeline()).add(S.knock(hero, "It rolled back!"))
         .add(() => S.untick(signs[s] && signs[s].querySelector(".gf-tick")), "<")
         .add(roll(xs[s] + 6, 1.3, "power1.inOut"), "<.3")
         .add(S.turned(hero, walkTo(xs[s] - 6)), "-=.6").add(hero.pup.pose("address", .4)).add(() => { at = s; hero.pup.face("idle"); });
@@ -3563,7 +3589,7 @@ SCENE_BUILDERS.michelle = function hyroxScene(host, person, goal, stations) {
     const x = hero.pos.x, t = performance.now() / 1000;
     spot.setAttribute("cx", x.toFixed(1));
     cone.setAttribute("d", `M${(x - 26).toFixed(1)} -20 L${(x + 26).toFixed(1)} -20 L${(x + 95).toFixed(1)} ${G + 2} L${(x - 95).toFixed(1)} ${G + 2} Z`);
-    if (follow) { const tx = Math.max(0, Math.min(S.cam.maxX, S.frame(follow()))); S.cam.x += (tx - S.cam.x) * .12; }
+    if (follow) { const tx = Math.max(0, Math.min(S.cam.maxX, S.frame(follow()))); S.cam.x += (tx - S.cam.x) * .045; }
     if (!REDUCED_MOTION) fans.forEach(f => f.g.setAttribute("transform", `translate(0 ${(-Math.abs(Math.sin(t * (2 + hype * 5) + f.ph)) * (1.5 + hype * 9)).toFixed(1)})`));
     if (bag._on) bag.setAttribute("transform", `translate(${x.toFixed(1)} ${(G - 152 * st.sy * hero.k + st.jumpY * hero.k).toFixed(1)})`);
     const r = ropeEl(); if (r) r.setAttribute("d", rope.on ? `M${(x + 8).toFixed(1)} ${G - 64} Q${((x + rope.x2) / 2).toFixed(1)} ${G - 20} ${rope.x2.toFixed(1)} ${G - 14}` : "");
@@ -3706,7 +3732,7 @@ SCENE_BUILDERS.michelle = function hyroxScene(host, person, goal, stations) {
     },
     retreat(s) {
       stopRoutine();
-      const tl = settle(gsap.timeline()).add(S.oops(hero, "Penalty! Back a station"))
+      const tl = settle(gsap.timeline()).add(S.knock(hero, "Penalty! Back a station"))
         .add(() => S.untick(world.querySelectorAll(".hx-tick")[s]), "<")
         .add(S.turned(hero, runTo(xs[s]))).add(() => { at = s; hero.pup.face("idle"); });
       return S.run(tl);
@@ -3861,7 +3887,7 @@ SCENE_BUILDERS.sunila = function dogShowScene(host, person, goal, stations) {
     rot(dp.head, dog.head + 16 * dog.sit - 10 * dog.bow + Math.sin(t * 1.3) * 2 * rm, 18, -52);
     dp.eye.setAttribute("transform", `translate(0 -77) scale(1 ${(1 - dog.blink * .9).toFixed(2)}) translate(0 77)`);
     dp.shadow.setAttribute("transform", `translate(0 ${dog.y + bounce}) scale(${Math.max(.4, 1 - dog.y / 120).toFixed(2)} 1)`);
-    if (follow) { const tx = Math.max(0, Math.min(S.cam.maxX, S.frame(follow()))); S.cam.x += (tx - S.cam.x) * .1; }
+    if (follow) { const tx = Math.max(0, Math.min(S.cam.maxX, S.frame(follow()))); S.cam.x += (tx - S.cam.x) * .04; }
   });
   let dead = false;
   if (!REDUCED_MOTION) (function blink() { if (dead) return; gsap.timeline().to(dog, { blink: 1, duration: .07 }).to(dog, { blink: 0, duration: .1 }); gsap.delayedCall(2 + Math.random() * 3, blink); })();
@@ -3984,7 +4010,7 @@ SCENE_BUILDERS.sunila = function dogShowScene(host, person, goal, stations) {
     retreat(s) {
       stopRoutine();
       const w = walkOn(xs[s]); w.add(() => { dog.flip = -1; }, .01).add(() => { dog.flip = 1; });
-      const tl = settle(gsap.timeline()).add(S.oops(hero, "Let's try that one again"))
+      const tl = settle(gsap.timeline()).add(S.knock(hero, "Let's try that one again"))
         .add(() => S.untick(world.querySelectorAll(".ds-tick")[s]), "<")
         .add(S.turned(hero, w)).add(() => { at = s; hero.pup.face("idle"); });
       return S.run(tl);
@@ -4112,7 +4138,7 @@ SCENE_BUILDERS.nino = function merchScene(host, person, goal, stations) {
     cart.spin += (cart.x - lastX) * 4; lastX = cart.x;
     trolley.setAttribute("transform", `translate(${cart.x.toFixed(1)} ${G}) scale(${CS}) rotate(${cart.wob.toFixed(2)} 70 -4)`);
     wheels.forEach((w, i) => w.setAttribute("transform", `rotate(${cart.spin.toFixed(1)} ${i ? 102 : 40} -4)`));
-    if (follow) { const tx = Math.max(0, Math.min(S.cam.maxX, S.frame(follow()))); S.cam.x += (tx - S.cam.x) * .1; }
+    if (follow) { const tx = Math.max(0, Math.min(S.cam.maxX, S.frame(follow()))); S.cam.x += (tx - S.cam.x) * .04; }
   });
   hero.pos.x = xs[0] - 260; S.cam.x = 0; S.cam.zoom = 1.08;
   const T = (vars, dur, ease = "sine.inOut") => gsap.to(st, { ...vars, duration: dur, ease });
@@ -4200,7 +4226,7 @@ SCENE_BUILDERS.nino = function merchScene(host, person, goal, stations) {
     },
     retreat(s) {
       stopRoutine();
-      const it = stand[s], h = home[s], tl = settle(gsap.timeline()).add(S.oops(hero, "Put it back!"));
+      const it = stand[s], h = home[s], tl = settle(gsap.timeline()).add(S.knock(hero, "Put it back!"));
       tl.add(() => S.untick(world.querySelectorAll(".mc-tick")[s]), "<");
       if (it && h) tl.add(() => {
         let fx, fy;
@@ -4410,7 +4436,7 @@ SCENE_BUILDERS.karl = function ginScene(host, person, goal, stations) {
       const lq = heldG.querySelector(".gn-liq"); if (lq) lq.setAttribute("transform", `translate(0 -25) scale(1 ${Math.max(.05, liqH.v).toFixed(3)}) translate(0 25)`);
     }
     crate.setAttribute("transform", `rotate(${(-st.armL * .85).toFixed(2)} 75 254) translate(75 254) scale(1.3) translate(-75 -254)`);
-    if (follow) { const tx = Math.max(0, Math.min(S.cam.maxX, S.frame(follow()))); S.cam.x += (tx - S.cam.x) * .1; }
+    if (follow) { const tx = Math.max(0, Math.min(S.cam.maxX, S.frame(follow()))); S.cam.x += (tx - S.cam.x) * .04; }
   });
   hero.pos.x = xs[0] - 260; S.cam.x = 0; S.cam.zoom = 1.08;
   const T = (vars, dur, ease = "sine.inOut") => gsap.to(st, { ...vars, duration: dur, ease });
@@ -4519,7 +4545,7 @@ SCENE_BUILDERS.karl = function ginScene(host, person, goal, stations) {
     },
     retreat(s) {
       stopRoutine();
-      const tl = settle(gsap.timeline()).add(S.oops(hero, "Hmm… re-taste that one"))
+      const tl = settle(gsap.timeline()).add(S.knock(hero, "Hmm… re-taste that one"))
         .add(() => {
           S.untick(signs[s].querySelector(".gn-tick"));
           const b = crated.pop(); if (!b) return;
@@ -4722,7 +4748,7 @@ SCENE_BUILDERS.stirling = function collectScene(host, person, goal, stations) {
     stackG.setAttribute("transform", `rotate(${(-st.armL).toFixed(2)} 75 254) translate(63 241)`);
     let y = 0;
     stack.forEach((s, i) => { s.g.setAttribute("transform", `translate(${(tower.wob * i * 1.6).toFixed(2)} ${-y}) rotate(${(tower.wob * .6).toFixed(2)}) scale(${SS})`); y += s.h; });
-    if (follow) { const tx = Math.max(0, Math.min(S.cam.maxX, S.frame(follow()))); S.cam.x += (tx - S.cam.x) * .1; }
+    if (follow) { const tx = Math.max(0, Math.min(S.cam.maxX, S.frame(follow()))); S.cam.x += (tx - S.cam.x) * .04; }
   });
   hero.pos.x = xs[0] - 260; S.cam.x = 0; S.cam.zoom = 1.08;
   const T = (vars, dur, ease = "sine.inOut") => gsap.to(st, { ...vars, duration: dur, ease });
@@ -4839,7 +4865,7 @@ SCENE_BUILDERS.stirling = function collectScene(host, person, goal, stations) {
     },
     retreat(s) {
       stopRoutine();
-      const it = itemW[s], tl = settle(gsap.timeline()).add(S.oops(hero, "Hmm, not so sure…"))
+      const it = itemW[s], tl = settle(gsap.timeline()).add(S.knock(hero, "Hmm, not so sure…"))
         .add(() => S.untick(signs[s].querySelector(".sl-tick")), "<");
       if (it && it._home && stack.length) tl.add(() => {
         const top = towerAt(stack.length - 1), e = stack.pop(); e.g.remove(); tower.vel += 14;
@@ -5117,7 +5143,7 @@ SCENE_BUILDERS.blake = function screensScene(host, person, goal, stations) {
   let follow = null, routine = null, drop = null, sweatT = null, at = 0, total = 0;
   S.addTicker(() => {
     if (dev.r) dev.r.setAttribute("transform", `rotate(${(-st.armR + dev.tilt).toFixed(2)} 165 254) translate(165 254)`);
-    if (follow) { const tx = Math.max(0, Math.min(S.cam.maxX, S.frame(follow()))); S.cam.x += (tx - S.cam.x) * .1; }
+    if (follow) { const tx = Math.max(0, Math.min(S.cam.maxX, S.frame(follow()))); S.cam.x += (tx - S.cam.x) * .04; }
   });
   hero.pos.x = xs[0] - 260; S.cam.x = 0; S.cam.zoom = 1.08;
   const T = (vars, dur, ease = "sine.inOut") => gsap.to(st, { ...vars, duration: dur, ease });
@@ -5227,7 +5253,7 @@ SCENE_BUILDERS.blake = function screensScene(host, person, goal, stations) {
     retreat(s) {
       stopRoutine();
       total -= HOURS[sel[s]] || 0;
-      const tl = settle(gsap.timeline()).add(S.oops(hero, "Battery died!"))
+      const tl = settle(gsap.timeline()).add(S.knock(hero, "Battery died!"))
         .add(() => S.untick(signs[s].querySelector(".bl-tick")), "<")
         .add(S.turned(hero, walkTo(xs[s]))).add(() => { at = s; hero.pup.face("idle"); });
       return S.run(tl);

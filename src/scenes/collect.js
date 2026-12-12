@@ -138,7 +138,7 @@ SCENE_BUILDERS.stirling = function collectScene(host, person, goal, stations) {
     stackG.setAttribute("transform", `rotate(${(-st.armL).toFixed(2)} 75 254) translate(63 241)`);
     let y = 0;
     stack.forEach((s, i) => { s.g.setAttribute("transform", `translate(${(tower.wob * i * 1.6).toFixed(2)} ${-y}) rotate(${(tower.wob * .6).toFixed(2)}) scale(${SS})`); y += s.h; });
-    if (follow) { const tx = Math.max(0, Math.min(S.cam.maxX, S.frame(follow()))); S.cam.x += (tx - S.cam.x) * .1; }
+    if (follow) { const tx = Math.max(0, Math.min(S.cam.maxX, S.frame(follow()))); S.cam.x += (tx - S.cam.x) * .04; }
   });
   hero.pos.x = xs[0] - 260; S.cam.x = 0; S.cam.zoom = 1.08;
   const T = (vars, dur, ease = "sine.inOut") => gsap.to(st, { ...vars, duration: dur, ease });
@@ -255,7 +255,7 @@ SCENE_BUILDERS.stirling = function collectScene(host, person, goal, stations) {
     },
     retreat(s) {
       stopRoutine();
-      const it = itemW[s], tl = settle(gsap.timeline()).add(S.oops(hero, "Hmm, not so sure…"))
+      const it = itemW[s], tl = settle(gsap.timeline()).add(S.knock(hero, "Hmm, not so sure…"))
         .add(() => S.untick(signs[s].querySelector(".sl-tick")), "<");
       if (it && it._home && stack.length) tl.add(() => {
         const top = towerAt(stack.length - 1), e = stack.pop(); e.g.remove(); tower.vel += 14;

@@ -237,7 +237,7 @@ SCENE_BUILDERS.blake = function screensScene(host, person, goal, stations) {
   let follow = null, routine = null, drop = null, sweatT = null, at = 0, total = 0;
   S.addTicker(() => {
     if (dev.r) dev.r.setAttribute("transform", `rotate(${(-st.armR + dev.tilt).toFixed(2)} 165 254) translate(165 254)`);
-    if (follow) { const tx = Math.max(0, Math.min(S.cam.maxX, S.frame(follow()))); S.cam.x += (tx - S.cam.x) * .1; }
+    if (follow) { const tx = Math.max(0, Math.min(S.cam.maxX, S.frame(follow()))); S.cam.x += (tx - S.cam.x) * .04; }
   });
   hero.pos.x = xs[0] - 260; S.cam.x = 0; S.cam.zoom = 1.08;
   const T = (vars, dur, ease = "sine.inOut") => gsap.to(st, { ...vars, duration: dur, ease });
@@ -347,7 +347,7 @@ SCENE_BUILDERS.blake = function screensScene(host, person, goal, stations) {
     retreat(s) {
       stopRoutine();
       total -= HOURS[sel[s]] || 0;
-      const tl = settle(gsap.timeline()).add(S.oops(hero, "Battery died!"))
+      const tl = settle(gsap.timeline()).add(S.knock(hero, "Battery died!"))
         .add(() => S.untick(signs[s].querySelector(".bl-tick")), "<")
         .add(S.turned(hero, walkTo(xs[s]))).add(() => { at = s; hero.pup.face("idle"); });
       return S.run(tl);

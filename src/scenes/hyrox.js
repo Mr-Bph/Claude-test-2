@@ -98,7 +98,7 @@ SCENE_BUILDERS.michelle = function hyroxScene(host, person, goal, stations) {
     const x = hero.pos.x, t = performance.now() / 1000;
     spot.setAttribute("cx", x.toFixed(1));
     cone.setAttribute("d", `M${(x - 26).toFixed(1)} -20 L${(x + 26).toFixed(1)} -20 L${(x + 95).toFixed(1)} ${G + 2} L${(x - 95).toFixed(1)} ${G + 2} Z`);
-    if (follow) { const tx = Math.max(0, Math.min(S.cam.maxX, S.frame(follow()))); S.cam.x += (tx - S.cam.x) * .12; }
+    if (follow) { const tx = Math.max(0, Math.min(S.cam.maxX, S.frame(follow()))); S.cam.x += (tx - S.cam.x) * .045; }
     if (!REDUCED_MOTION) fans.forEach(f => f.g.setAttribute("transform", `translate(0 ${(-Math.abs(Math.sin(t * (2 + hype * 5) + f.ph)) * (1.5 + hype * 9)).toFixed(1)})`));
     if (bag._on) bag.setAttribute("transform", `translate(${x.toFixed(1)} ${(G - 152 * st.sy * hero.k + st.jumpY * hero.k).toFixed(1)})`);
     const r = ropeEl(); if (r) r.setAttribute("d", rope.on ? `M${(x + 8).toFixed(1)} ${G - 64} Q${((x + rope.x2) / 2).toFixed(1)} ${G - 20} ${rope.x2.toFixed(1)} ${G - 14}` : "");
@@ -241,7 +241,7 @@ SCENE_BUILDERS.michelle = function hyroxScene(host, person, goal, stations) {
     },
     retreat(s) {
       stopRoutine();
-      const tl = settle(gsap.timeline()).add(S.oops(hero, "Penalty! Back a station"))
+      const tl = settle(gsap.timeline()).add(S.knock(hero, "Penalty! Back a station"))
         .add(() => S.untick(world.querySelectorAll(".hx-tick")[s]), "<")
         .add(S.turned(hero, runTo(xs[s]))).add(() => { at = s; hero.pup.face("idle"); });
       return S.run(tl);

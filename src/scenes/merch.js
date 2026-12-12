@@ -108,7 +108,7 @@ SCENE_BUILDERS.nino = function merchScene(host, person, goal, stations) {
     cart.spin += (cart.x - lastX) * 4; lastX = cart.x;
     trolley.setAttribute("transform", `translate(${cart.x.toFixed(1)} ${G}) scale(${CS}) rotate(${cart.wob.toFixed(2)} 70 -4)`);
     wheels.forEach((w, i) => w.setAttribute("transform", `rotate(${cart.spin.toFixed(1)} ${i ? 102 : 40} -4)`));
-    if (follow) { const tx = Math.max(0, Math.min(S.cam.maxX, S.frame(follow()))); S.cam.x += (tx - S.cam.x) * .1; }
+    if (follow) { const tx = Math.max(0, Math.min(S.cam.maxX, S.frame(follow()))); S.cam.x += (tx - S.cam.x) * .04; }
   });
   hero.pos.x = xs[0] - 260; S.cam.x = 0; S.cam.zoom = 1.08;
   const T = (vars, dur, ease = "sine.inOut") => gsap.to(st, { ...vars, duration: dur, ease });
@@ -196,7 +196,7 @@ SCENE_BUILDERS.nino = function merchScene(host, person, goal, stations) {
     },
     retreat(s) {
       stopRoutine();
-      const it = stand[s], h = home[s], tl = settle(gsap.timeline()).add(S.oops(hero, "Put it back!"));
+      const it = stand[s], h = home[s], tl = settle(gsap.timeline()).add(S.knock(hero, "Put it back!"));
       tl.add(() => S.untick(world.querySelectorAll(".mc-tick")[s]), "<");
       if (it && h) tl.add(() => {
         let fx, fy;

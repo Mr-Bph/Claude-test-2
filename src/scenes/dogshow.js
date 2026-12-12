@@ -135,7 +135,7 @@ SCENE_BUILDERS.sunila = function dogShowScene(host, person, goal, stations) {
     rot(dp.head, dog.head + 16 * dog.sit - 10 * dog.bow + Math.sin(t * 1.3) * 2 * rm, 18, -52);
     dp.eye.setAttribute("transform", `translate(0 -77) scale(1 ${(1 - dog.blink * .9).toFixed(2)}) translate(0 77)`);
     dp.shadow.setAttribute("transform", `translate(0 ${dog.y + bounce}) scale(${Math.max(.4, 1 - dog.y / 120).toFixed(2)} 1)`);
-    if (follow) { const tx = Math.max(0, Math.min(S.cam.maxX, S.frame(follow()))); S.cam.x += (tx - S.cam.x) * .1; }
+    if (follow) { const tx = Math.max(0, Math.min(S.cam.maxX, S.frame(follow()))); S.cam.x += (tx - S.cam.x) * .04; }
   });
   let dead = false;
   if (!REDUCED_MOTION) (function blink() { if (dead) return; gsap.timeline().to(dog, { blink: 1, duration: .07 }).to(dog, { blink: 0, duration: .1 }); gsap.delayedCall(2 + Math.random() * 3, blink); })();
@@ -258,7 +258,7 @@ SCENE_BUILDERS.sunila = function dogShowScene(host, person, goal, stations) {
     retreat(s) {
       stopRoutine();
       const w = walkOn(xs[s]); w.add(() => { dog.flip = -1; }, .01).add(() => { dog.flip = 1; });
-      const tl = settle(gsap.timeline()).add(S.oops(hero, "Let's try that one again"))
+      const tl = settle(gsap.timeline()).add(S.knock(hero, "Let's try that one again"))
         .add(() => S.untick(world.querySelectorAll(".ds-tick")[s]), "<")
         .add(S.turned(hero, w)).add(() => { at = s; hero.pup.face("idle"); });
       return S.run(tl);
