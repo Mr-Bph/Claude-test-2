@@ -1549,7 +1549,7 @@ const App = {
         <div class="lbl">No-repeat history</div>
         <div class="note" style="margin:.2rem 0 .4rem">Seen in this browser so far: ${this.historyStats()}</div>
         <div class="row"><button class="btn bad small" data-r="hist">🗑️ Reset history</button><span class="note" id="histnote">The app avoids items you've seen in recent sessions${this.storageOK() ? "." : " (browser storage is unavailable, so history only lasts this session)."}</span></div>
-        <div class="foot"><span class="note">Content counts: ${SPOT_SCENES.length} spot-the-difference scenes (new every time) · ${NAME_FIVE.length} Name Five categories · ${GUESS_YEAR.length} Guess the Year sets · ${ZOOM_PHOTOS.length} zoom photos + ${ZOOM_ITEMS.length} emoji · ${EMOJI_PUZZLES.length} emoji puzzles · ${HIGHER_LOWER_DECKS.reduce((a, d) => a + d.items.length, 0)} higher/lower items · ${ODD_ONE_OUT.length} odd-one-outs · ${DRAWINGS.length} drawings · ${CELEBRITIES.length} famous faces</span><button class="btn primary" data-x="close">Done</button></div>`;
+        <div class="foot"><span class="note">Content counts: ${SPOT_SCENES.length} spot-the-difference scenes (new every time) · ${TOP_FIVE.length} Top Five lists · ${GUESS_YEAR.length} Guess the Year sets · ${ZOOM_PHOTOS.length} zoom photos + ${ZOOM_ITEMS.length} emoji · ${EMOJI_PUZZLES.length} emoji puzzles · ${HIGHER_LOWER_DECKS.reduce((a, d) => a + d.items.length, 0)} higher/lower items · ${ODD_ONE_OUT.length} odd-one-outs · ${DRAWINGS.length} drawings · ${CELEBRITIES.length} famous faces</span><button class="btn primary" data-x="close">Done</button></div>`;
       const m = w.querySelector(".modal");
       $$("[data-k]", m).forEach(b => b.onclick = () => { const v = b.dataset.v; S[b.dataset.k] = isNaN(+v) ? v : +v; saveSettings(); draw(); });
       $$("[data-t]", m).forEach(b => b.onclick = () => { const k = b.dataset.t; S[k] = k === "snow" ? S.snow === false : !S[k]; saveSettings();
@@ -1572,7 +1572,7 @@ const App = {
     const hlKeys = decks.reduce((a, d) => a + History.seen("hl-" + d.id, d.items.map(x => x.n)), 0);
     const hlAll = decks.reduce((a, d) => a + d.items.length, 0);
     const em = xmasPick(EMOJI_PUZZLES, XMAS_EMOJI_PUZZLES), od = xmasPick(ODD_ONE_OUT, XMAS_ODD_ONE_OUT), dr = xmasPick(DRAWINGS, XMAS_DRAWINGS), ce = celebPool();
-    const nf = xmasPick(NAME_FIVE, XMAS_NAME_FIVE), gy = xmasPick(GUESS_YEAR, XMAS_GUESS_YEAR);
+    const nf = TOP_FIVE, gy = xmasPick(GUESS_YEAR, XMAS_GUESS_YEAR);
     return (S.xmas ? "🎄 " : "") + [["🔍", History.seen("zoom", zoomKeys), zoomKeys.length], ["🎬", History.seen("decoder", em.map(x => x.a)), em.length],
       ["⬆️", hlKeys, hlAll], ["🤔", History.seen("odd", od.map(x => x.t.join())), od.length],
       ["✏️", History.seen("draw", dr.map(x => x.a)), dr.length], ["🕵️", History.seen("celeb", ce.map(x => x.n)), ce.length],

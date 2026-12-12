@@ -546,20 +546,6 @@ html[data-theme="dark"] .zoomframe{background:#f3efff}
 .card .newtag{position:absolute;top:.6rem;right:.6rem;background:var(--sun);color:#1d1640;font-weight:900;font-size:1rem;padding:.1rem .6rem;border-radius:999px;border:.15rem solid var(--line);text-transform:uppercase;letter-spacing:.05em}
 
 /* ---------- Name Five ---------- */
-.fq{display:flex;flex-direction:column;align-items:center;gap:.4rem;animation:pop .4s;text-align:center}
-.fhead{font-family:var(--display);font-size:2.2rem;font-weight:700;color:var(--ink2);display:flex;align-items:center;gap:.6rem}
-.fletter{display:inline-flex;width:4.4rem;height:4.4rem;align-items:center;justify-content:center;background:var(--sun);color:#1d1640;border:.25rem solid var(--line);border-radius:1rem;font-size:3rem;box-shadow:var(--shadow)}
-.ftopic{font-family:var(--display);font-size:3.6rem;font-weight:700;line-height:1.1;max-width:64rem}
-.fslots{display:flex;gap:.9rem;margin:1.4rem 0 .6rem;flex-wrap:wrap;justify-content:center}
-.fslot{width:5.8rem;height:5.8rem;border:.25rem dashed var(--ink2);border-radius:1.2rem;display:flex;align-items:center;justify-content:center;font-size:2.2rem;font-weight:800;color:var(--ink2);opacity:.55;background:var(--panel)}
-.fslot.on{border-style:solid;border-color:var(--line);background:var(--good);color:#fff;opacity:1;animation:pop .35s;box-shadow:var(--shadow)}
-.fslots.eight .fslot{width:4.8rem;height:4.8rem}
-.fmsg{min-height:3.4rem}
-.fmsg .msg{font-size:2.2rem}
-.fans{display:flex;flex-direction:column;align-items:center;gap:.3rem;min-height:5rem}
-.fsome{font-size:1.4rem}
-.fchips{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;max-width:72rem}
-.fchip{background:var(--panel);border:.2rem solid var(--line);border-radius:999px;padding:.2rem 1rem;font-weight:800;font-size:1.5rem;animation:pop .35s both}
 
 /* ---------- Guess the Year ---------- */
 .yclues{display:flex;flex-direction:column;gap:.6rem;width:min(70rem,100%)}
@@ -621,12 +607,46 @@ html[data-theme="dark"] .zoomframe{background:#f3efff}
 .shint{font-size:1.3rem;margin-right:.4rem}
 @media (prefers-reduced-motion: reduce){ .shintc{animation:none} .smark{animation:none} }
 
+/* ---------- Top Five ---------- */
+.t5{display:flex;flex-direction:column;align-items:center;gap:.5rem;width:min(76rem,100%)}
+.t5head{display:flex;align-items:center;gap:1.2rem;animation:pop .45s}
+.t5e{font-size:3.2rem}
+.t5kick{font-family:var(--display);font-weight:700;color:var(--accent);font-size:1.3rem;letter-spacing:.06rem;text-transform:uppercase}
+.t5topic{font-family:var(--display);font-weight:700;font-size:2.6rem;line-height:1.1}
+.t5mid{display:flex;gap:1.6rem;align-items:center;width:100%}
+.t5board{flex:1;display:flex;flex-direction:column;gap:.45rem}
+.t5tile{display:flex;align-items:center;gap:1rem;padding:.45rem .9rem;border:.25rem solid var(--line);border-radius:1.1rem;background:linear-gradient(180deg,#3a2f8f,#241a66);color:#fff;font-family:var(--display);font-weight:700;font-size:1.95rem;min-height:3.7rem;text-align:left;box-shadow:var(--shadow);cursor:pointer;transition:transform .15s}
+.t5tile:hover{transform:translateY(-1px)}
+.t5rank{flex:none;width:3rem;height:3rem;border-radius:50%;background:#fff;color:#241a66;display:flex;align-items:center;justify-content:center;font-size:1.7rem}
+.t5ans{flex:1;min-width:0}
+.t5pts{flex:none;font-size:1.4rem;opacity:.75}
+.t5tile.open{cursor:default}
+.t5tile.got{background:linear-gradient(180deg,#19c46a,#0f9a50)}
+.t5tile.got .t5pts{opacity:1;font-size:1.9rem}
+.t5tile.missed{background:var(--panel);color:var(--ink2)}
+.t5tile.missed .t5rank{background:var(--bg2);color:var(--ink2)}
+.t5tile.pop{animation:t5flip .45s}
+@keyframes t5flip{0%{transform:rotateX(90deg)}100%{transform:none}}
+.t5side{display:flex;flex-direction:column;align-items:center;gap:1rem}
+.t5scorebox{text-align:center}
+.t5score{font-family:var(--display);font-weight:700;font-size:4rem;line-height:1;color:var(--accent)}
+.t5x{display:flex;gap:.4rem}
+.t5strike{font-size:2.6rem;font-weight:900;color:var(--line);opacity:.18;line-height:1}
+.t5strike.on{color:var(--bad);opacity:1}
+.t5x.shake{animation:shake .4s}
+.t5timer{display:flex;align-items:center;gap:.8rem}
+.t5timer b{font-size:1.6rem;min-width:3.4rem}
+.t5msg{min-height:2.6rem;text-align:center}
+.t5msg .msg{font-size:1.8rem;margin:0}
+.t5src{font-size:1.25rem;font-weight:700;color:var(--ink2)}
+@media (prefers-reduced-motion: reduce){ .t5tile.pop,.t5x.shake,.t5head{animation:none} }
+
 @media (pointer: coarse){ #legend,#utilbar [data-u="keys"]{display:none!important} .card kbd,.btn kbd{display:none} }
 @media (max-width: 760px){
   .spotWrap{flex-direction:column;gap:.8rem}
   .spotPanel{width:min(100%, calc((100dvh - 27rem) / 2 * 4 / 3))} .shint{display:none}
   .smsg .msg{font-size:1.4rem}
-  .ftopic{font-size:2.8rem} .fslot{width:4.6rem;height:4.6rem}
+  .t5topic{font-size:2.2rem} .t5tile{font-size:1.6rem} .t5mid{flex-direction:column;align-items:stretch} .t5side{flex-direction:row;justify-content:center}
   .yclue{font-size:1.6rem} .ynext{min-width:0}
 }
 </style>
@@ -1846,137 +1866,59 @@ const XMAS_SPOT_SCENES = [
 ];
 
 /* =====================================================================
-   ✋ NAME FIVE
-   The team shouts out five things in a category before the clock runs out.
-   c = the category (finishes the sentence "Name five…"), e = an emoji for the card,
-   a = example answers, shown at the reveal ("Some we thought of").
-   Letter rounds ("…starting with B") only pick a letter that at least 3 of the
-   examples start with, so add plenty of examples (12+) to get more letter options.
-   Keep categories everyday: anyone should be able to get two or three.
+   🥇 TOP FIVE
+   Each list is a real top 5, ranked by a statistic. The team calls out answers;
+   the host flips a tile when someone says one. #1 is worth 5 points, #5 is worth 1.
+   c = the list (completes "Top 5: …"), e = an emoji, s = the source shown at the reveal,
+   a = the five answers in order, #1 first. Keep lists to settled facts with a clear order
+   (no ties), and say the year in s when the ranking can change.
+   Christmas mode uses these same lists (there are no Christmas-only ones yet).
    ===================================================================== */
-const NAME_FIVE = [
-  // ---- Food & drink ----
-  {c:"things you'd buy at a servo", e:"⛽", a:["Petrol","Pie","Chips","Ice","Milk","Coffee","Sausage roll","Chocolate","Energy drink","Gas bottle","Bread","Lollies","Newspaper","Car wash","Phone charger","Water"]},
-  {c:"pizza toppings", e:"🍕", a:["Pepperoni","Ham","Pineapple","Mushroom","Olives","Cheese","Onion","Capsicum","Anchovies","Bacon","Chicken","Prawns","Salami","Spinach","Basil","Jalapeño","Tomato","Egg"]},
-  {c:"things at a Sunday barbie", e:"🍖", a:["Sausages","Snags","Bread","Onions","Tomato sauce","Steak","Salad","Coleslaw","Corn","Prawns","Burgers","Beer","Tongs","Esky","Chops","Potato salad","Halloumi","Chicken skewers"]},
-  {c:"breakfast foods", e:"🥞", a:["Toast","Cereal","Eggs","Bacon","Pancakes","Porridge","Yoghurt","Muesli","Croissant","Waffles","Avocado","Vegemite","Hash brown","Smoothie","Fruit","Crumpets","Weet-Bix","Baked beans"]},
-  {c:"fruits", e:"🍓", a:["Apple","Banana","Mango","Orange","Pear","Peach","Plum","Grape","Kiwi","Lemon","Lime","Cherry","Watermelon","Pineapple","Strawberry","Blueberry","Papaya","Passionfruit","Apricot","Fig"]},
-  {c:"vegetables", e:"🥕", a:["Carrot","Potato","Pumpkin","Broccoli","Cabbage","Cauliflower","Peas","Corn","Onion","Lettuce","Spinach","Beans","Celery","Capsicum","Zucchini","Eggplant","Beetroot","Sweet potato","Kale","Leek"]},
-  {c:"ice-cream flavours", e:"🍦", a:["Vanilla","Chocolate","Strawberry","Mint choc chip","Cookies and cream","Rum and raisin","Caramel","Mango","Pistachio","Coconut","Coffee","Hokey pokey","Banana","Lemon","Neapolitan","Bubblegum","Salted caramel","Rocky road"]},
-  {c:"things in a lunchbox", e:"🍱", a:["Sandwich","Apple","Muesli bar","Yoghurt","Cheese","Crackers","Juice","Carrot sticks","Banana","Biscuits","Popcorn","Wrap","Sushi","Water bottle","Grapes","Leftovers","Chips","Fruit cup"]},
-  {c:"things you'd order at a café", e:"☕", a:["Flat white","Latte","Cappuccino","Long black","Chai","Hot chocolate","Smashed avo","Banana bread","Croissant","Muffin","Toastie","Eggs Benedict","Smoothie","Babycino","Iced coffee","Scone","Big breakfast","Mocha"]},
-  {c:"cheeses", e:"🧀", a:["Cheddar","Brie","Camembert","Feta","Mozzarella","Parmesan","Swiss","Gouda","Blue cheese","Ricotta","Halloumi","Edam","Colby","Cream cheese","Mascarpone","Goat's cheese","Bocconcini","Jarlsberg"]},
-  {c:"things you can put on toast", e:"🍞", a:["Butter","Vegemite","Jam","Peanut butter","Honey","Avocado","Cheese","Eggs","Nutella","Tomato","Baked beans","Marmalade","Mushrooms","Spaghetti","Banana","Hummus","Ricotta","Salmon"]},
-  {c:"chocolate bars", e:"🍫", a:["Mars","Snickers","Twix","Kit Kat","Crunchie","Cherry Ripe","Picnic","Boost","Bounty","Caramello Koala","Freddo","Violet Crumble","Milky Way","Toblerone","Aero","Time Out","Turkish Delight","Polly Waffle"]},
-  {c:"Aussie lollies and snacks", e:"🍬", a:["Tim Tams","Fantales","Minties","Freddo","Caramello Koala","Snakes","Redskins","Milkos","Jaffas","Shapes","Twisties","Cheezels","Arnott's Assorted","Clinkers","Chicos","Smith's chips","Fairy bread","Mint Slice"]},
-  {c:"herbs or spices", e:"🌿", a:["Basil","Parsley","Coriander","Mint","Rosemary","Thyme","Oregano","Cinnamon","Pepper","Paprika","Cumin","Turmeric","Ginger","Chilli","Garlic","Nutmeg","Dill","Sage","Saffron","Bay leaf"]},
-  {c:"pasta shapes", e:"🍝", a:["Spaghetti","Penne","Fusilli","Linguine","Fettuccine","Lasagne","Macaroni","Ravioli","Tortellini","Farfalle","Rigatoni","Gnocchi","Orzo","Pappardelle","Shells","Angel hair","Cannelloni","Spirals"]},
-  {c:"cocktails or mocktails", e:"🍹", a:["Mojito","Margarita","Piña colada","Cosmopolitan","Espresso martini","Martini","Daiquiri","Spritz","Negroni","Bloody Mary","Long Island iced tea","Sangria","Shirley Temple","Pimm's","Gin and tonic","Mai tai","Old fashioned","Caipirinha"]},
-  {c:"takeaway foods", e:"🥡", a:["Pizza","Burger","Fish and chips","Sushi","Kebab","Dumplings","Fried rice","Pad thai","Curry","Fried chicken","Tacos","Noodles","Pho","Souvlaki","Burrito","Hot chips","Laksa","Ramen"]},
-  {c:"things in a fridge", e:"🧊", a:["Milk","Butter","Eggs","Cheese","Yoghurt","Juice","Ham","Tomato sauce","Mayonnaise","Lettuce","Leftovers","Water","Jam","Beer","Carrots","Mustard","Pickles","Cream"]},
-  {c:"desserts", e:"🍰", a:["Pavlova","Cheesecake","Tiramisu","Brownie","Ice cream","Apple pie","Sticky date pudding","Crème brûlée","Pancakes","Trifle","Lamington","Mousse","Pudding","Gelato","Banoffee pie","Churros","Tart","Sundae"]},
-
-  // ---- Animals & nature ----
-  {c:"Australian animals", e:"🦘", a:["Kangaroo","Koala","Wombat","Emu","Platypus","Echidna","Kookaburra","Quokka","Dingo","Wallaby","Possum","Cassowary","Tasmanian devil","Galah","Cockatoo","Goanna","Crocodile","Bilby","Numbat","Magpie"]},
-  {c:"animals at the zoo", e:"🦁", a:["Lion","Tiger","Elephant","Giraffe","Zebra","Monkey","Gorilla","Penguin","Hippo","Rhino","Bear","Meerkat","Flamingo","Kangaroo","Koala","Seal","Cheetah","Orangutan","Snake","Red panda"]},
-  {c:"sea creatures", e:"🐠", a:["Shark","Whale","Dolphin","Octopus","Jellyfish","Crab","Starfish","Seahorse","Turtle","Stingray","Squid","Lobster","Clownfish","Seal","Eel","Prawn","Sea urchin","Manta ray","Oyster","Orca"]},
-  {c:"birds", e:"🐦", a:["Magpie","Kookaburra","Cockatoo","Galah","Emu","Pelican","Penguin","Seagull","Owl","Eagle","Parrot","Pigeon","Crow","Duck","Swan","Lorikeet","Flamingo","Peacock","Ibis","Robin"]},
-  {c:"dog breeds", e:"🐕", a:["Labrador","Poodle","Golden retriever","Beagle","Kelpie","Border collie","Dachshund","Pug","Bulldog","Chihuahua","German shepherd","Husky","Cavoodle","Staffy","Corgi","Greyhound","Boxer","Jack Russell","Rottweiler","Spoodle"]},
-  {c:"insects or creepy-crawlies", e:"🐞", a:["Ant","Bee","Butterfly","Spider","Fly","Mosquito","Cockroach","Ladybird","Beetle","Grasshopper","Dragonfly","Moth","Cicada","Wasp","Caterpillar","Cricket","Snail","Worm","Centipede","Firefly"]},
-  {c:"things you'd see in a garden", e:"🌻", a:["Flowers","Grass","Trees","Hose","Shed","Gnome","Birdbath","Lawnmower","Roses","Snail","Wheelbarrow","Vegetable patch","Fence","Sprinkler","Bees","Compost bin","Clothesline","Hammock"]},
-  {c:"flowers", e:"🌸", a:["Rose","Tulip","Daisy","Sunflower","Lily","Orchid","Lavender","Waratah","Wattle","Daffodil","Carnation","Hibiscus","Jasmine","Frangipani","Poppy","Gerbera","Peony","Magnolia","Iris","Bird of paradise"]},
-  {c:"things that are green", e:"🟢", a:["Grass","Frog","Lime","Broccoli","Leaf","Cucumber","Kiwi fruit","Avocado","Peas","Lettuce","Emerald","Traffic light","Shrek","Crocodile","Money","Grasshopper","Pickle","Mint"]},
-  {c:"things that are yellow", e:"🟡", a:["Banana","Sun","Lemon","Corn","Taxi","Bee","Duck","Cheese","Butter","Sunflower","School bus","Mustard","Pineapple","Egg yolk","Wattle","Minion","Highlighter","Tennis ball"]},
-  {c:"things that are red", e:"🔴", a:["Strawberry","Tomato","Fire truck","Stop sign","Apple","Heart","Rose","Cherry","Ladybird","Lipstick","Chilli","Blood","Postbox","Lobster","Watermelon","Ruby","Brick","Santa suit"]},
-  {c:"things that are round", e:"⚪", a:["Ball","Wheel","Coin","Plate","Orange","Clock","Pizza","Moon","Sun","Ring","Button","Doughnut","Bubble","Globe","Cookie","Frisbee","Pancake","Bagel"]},
-  {c:"weather words", e:"🌦️", a:["Sunny","Rain","Storm","Wind","Snow","Hail","Fog","Thunder","Lightning","Cloudy","Drizzle","Humid","Frost","Heatwave","Cyclone","Showers","Breezy","Mist"]},
-
-  // ---- Places & travel ----
-  {c:"Australian beaches", e:"🏖️", a:["Bondi","Manly","Coogee","Byron Bay","Surfers Paradise","Noosa","Cottesloe","Bells Beach","Whitehaven","Cable Beach","St Kilda","Glenelg","Burleigh","Mooloolaba","Bronte","Wineglass Bay","Torquay","Mission Beach"]},
-  {c:"countries in Europe", e:"🇪🇺", a:["France","Germany","Italy","Spain","Portugal","Greece","Ireland","England","Netherlands","Belgium","Switzerland","Austria","Poland","Sweden","Norway","Denmark","Finland","Croatia","Hungary","Iceland"]},
-  {c:"countries in Asia", e:"🌏", a:["Japan","China","India","Thailand","Vietnam","Indonesia","Malaysia","Singapore","Korea","Philippines","Cambodia","Nepal","Sri Lanka","Mongolia","Laos","Bangladesh","Pakistan","Myanmar","Bhutan","Taiwan"]},
-  {c:"capital cities", e:"🏛️", a:["Canberra","London","Paris","Rome","Tokyo","Beijing","Washington","Ottawa","Wellington","Berlin","Madrid","Dublin","Athens","Bangkok","Cairo","Moscow","Lisbon","Oslo","Seoul","Jakarta"]},
-  {c:"Aussie towns or cities", e:"🗺️", a:["Sydney","Melbourne","Brisbane","Perth","Adelaide","Hobart","Darwin","Canberra","Cairns","Townsville","Geelong","Newcastle","Wollongong","Ballarat","Bendigo","Toowoomba","Launceston","Alice Springs","Broome","Wagga Wagga"]},
-  {c:"things you pack for a holiday", e:"🧳", a:["Passport","Sunscreen","Swimmers","Toothbrush","Phone charger","Sunglasses","Hat","Thongs","Book","Camera","Clothes","Wallet","Headphones","Towel","Pyjamas","Shoes","Toiletries","Adapter"]},
-  {c:"things at the beach", e:"🌊", a:["Sand","Waves","Towel","Umbrella","Surfboard","Sunscreen","Seagulls","Lifeguard","Flags","Shells","Bucket","Spade","Esky","Boogie board","Thongs","Rock pool","Sandcastle","Ice cream"]},
-  {c:"things at an airport", e:"✈️", a:["Plane","Suitcase","Passport","Boarding pass","Security","Gate","Pilot","Duty free","Runway","Baggage carousel","Trolley","Café","Departure board","Lounge","Customs","Control tower","Check-in","Travelator"]},
-  {c:"famous landmarks", e:"🗼", a:["Eiffel Tower","Opera House","Uluru","Big Ben","Colosseum","Statue of Liberty","Great Wall","Taj Mahal","Pyramids","Harbour Bridge","Golden Gate Bridge","Machu Picchu","Stonehenge","Leaning Tower of Pisa","Christ the Redeemer","Burj Khalifa","Petra","Mount Fuji"]},
-  {c:"things you'd see on a road trip", e:"🚗", a:["Servo","Big Banana","Cows","Kangaroos","Road signs","Trucks","Caravans","Roadhouse","Speed camera","Bridge","Toll","Rest stop","Sheep","Motel","Roadworks","Wind farm","Gum trees","Big Pineapple"]},
-  {c:"things you'd see camping", e:"⛺", a:["Tent","Campfire","Marshmallows","Sleeping bag","Torch","Esky","Stars","Possums","Mozzies","Camp chair","Billy","Swag","Lantern","Trees","Kookaburra","River","Fishing rod","Toilet block"]},
-  {c:"things in a kitchen", e:"🍳", a:["Fridge","Oven","Kettle","Toaster","Sink","Microwave","Pan","Spatula","Knife","Fork","Spoon","Plate","Bowl","Cutting board","Dishwasher","Tea towel","Blender","Fruit bowl"]},
-  {c:"things in a bathroom", e:"🛁", a:["Toothbrush","Toothpaste","Soap","Shampoo","Towel","Mirror","Shower","Bath","Toilet paper","Razor","Hairdryer","Bath mat","Sink","Conditioner","Floss","Scales","Comb","Plunger"]},
-  {c:"things in a backyard", e:"🏡", a:["Hills Hoist","Trampoline","Barbecue","Shed","Pool","Grass","Fence","Dog","Swing set","Tree","Garden bed","Outdoor setting","Hose","Cubby house","Compost","Sandpit","Lemon tree","Lawnmower"]},
-  {c:"things at a supermarket", e:"🛒", a:["Trolley","Basket","Checkout","Bread","Milk","Fruit","Deli","Bakery","Freezer","Self-serve","Catalogue","Shopping bags","Scanner","Specials","Aisles","Cereal","Eggs","Flowers"]},
-
-  // ---- Sport & games ----
-  {c:"sports played with a ball", e:"⚽", a:["Football","Soccer","Rugby","AFL","Cricket","Tennis","Basketball","Netball","Golf","Volleyball","Baseball","Hockey","Squash","Table tennis","Bowls","Water polo","Handball","Softball","Lacrosse","Dodgeball"]},
-  {c:"Olympic sports", e:"🏅", a:["Swimming","Athletics","Gymnastics","Cycling","Rowing","Diving","Boxing","Fencing","Archery","Sailing","Surfing","Skateboarding","Tennis","Hockey","Judo","Weightlifting","Triathlon","Canoeing","Equestrian","Breakdancing"]},
-  {c:"board games or card games", e:"🎲", a:["Monopoly","Scrabble","Chess","Cluedo","Uno","Snap","Poker","Jenga","Twister","Trivial Pursuit","Checkers","Snakes and Ladders","Battleship","Connect Four","Go Fish","Pictionary","Catan","Solitaire","Rummy","Guess Who"]},
-  {c:"things you'd see at the footy", e:"🏉", a:["Goalposts","Umpire","Pies","Scoreboard","Siren","Mascot","Scarves","Fans","Cheer squad","Banner","Ball","Boots","Coach","Hot chips","Beer","Stretcher","Trainers","Seats"]},
-  {c:"things at a gym", e:"🏋️", a:["Treadmill","Dumbbells","Barbell","Rowing machine","Bike","Mirror","Yoga mat","Kettlebell","Bench","Personal trainer","Water fountain","Lockers","Towel","Skipping rope","Medicine ball","Squat rack","Headphones","Protein shake"]},
-  {c:"things you need to play cricket", e:"🏏", a:["Bat","Ball","Stumps","Bails","Pads","Gloves","Helmet","Wicketkeeper","Umpire","Pitch","Bowler","Boundary","Whites","Box","Scoreboard","Sunscreen","Esky","Fielders"]},
-  {c:"famous Aussie sportspeople", e:"🇦🇺", a:["Cathy Freeman","Ian Thorpe","Ash Barty","Don Bradman","Sam Kerr","Shane Warne","Ellyse Perry","Ariarne Titmus","Emma McKeon","Patty Mills","Ben Simmons","Adam Goodes","Steve Waugh","Pat Cummins","Lleyton Hewitt","Mark Webber","Daniel Ricciardo","Layne Beachley","Stephanie Gilmore","Kieren Perkins"]},
-  {c:"games kids play", e:"🧒", a:["Tiggy","Hide and seek","Hopscotch","Marbles","Elastics","Red rover","Duck duck goose","Simon says","Musical chairs","Handball","Skipping","Statues","Marco Polo","Stuck in the mud","Leapfrog","Hangman","Noughts and crosses","Pass the parcel"]},
-
-  // ---- Screen & music ----
-  {c:"Disney or Pixar films", e:"🎬", a:["Frozen","Toy Story","The Lion King","Moana","Finding Nemo","Up","Coco","Encanto","Aladdin","Cars","Ratatouille","Inside Out","Tangled","Monsters, Inc.","Bambi","Cinderella","Zootopia","WALL-E","Mulan","Brave"]},
-  {c:"superheroes", e:"🦸", a:["Superman","Batman","Spider-Man","Wonder Woman","Iron Man","Captain America","Thor","Hulk","Black Widow","The Flash","Aquaman","Black Panther","Wolverine","Deadpool","Captain Marvel","Ant-Man","Green Lantern","Hawkeye","Doctor Strange","Robin"]},
-  {c:"Aussie TV shows", e:"📺", a:["Neighbours","Home and Away","Bluey","Kath & Kim","MasterChef","The Block","Married at First Sight","Utopia","Offspring","Rake","Wentworth","Play School","Hey Hey It's Saturday","Gruen","Q+A","Australian Survivor","Packed to the Rafters","Summer Heights High","Round the Twist","The Wiggles"]},
-  {c:"musical instruments", e:"🎸", a:["Guitar","Piano","Drums","Violin","Trumpet","Flute","Saxophone","Cello","Clarinet","Harp","Ukulele","Bass","Didgeridoo","Banjo","Harmonica","Trombone","Tambourine","Xylophone","Recorder","Keyboard"]},
-  {c:"Aussie bands or singers", e:"🎤", a:["AC/DC","INXS","Kylie Minogue","Sia","Midnight Oil","Crowded House","Cold Chisel","Jimmy Barnes","John Farnham","Tame Impala","Keith Urban","Delta Goodrem","5 Seconds of Summer","The Wiggles","Men at Work","Silverchair","Missy Higgins","Paul Kelly","Vance Joy","Troye Sivan"]},
-  {c:"cartoon characters", e:"🐭", a:["Mickey Mouse","Bugs Bunny","Homer Simpson","Bluey","SpongeBob","Scooby-Doo","Garfield","Snoopy","Popeye","Tom and Jerry","Peppa Pig","Shrek","Pikachu","Donald Duck","Daffy Duck","Fred Flintstone","Bart Simpson","Patrick Star","Bingo","Winnie the Pooh"]},
-  {c:"things you'd see at the movies", e:"🍿", a:["Popcorn","Screen","Tickets","Seats","Trailers","Choc-tops","3D glasses","Soft drink","Ads","Usher","Candy bar","Nachos","Previews","Credits","Exit sign","Cup holder","Ice cream","Slushie"]},
-  {c:"famous wizards or witches", e:"🧙", a:["Harry Potter","Hermione","Gandalf","Dumbledore","Merlin","Voldemort","Ron Weasley","Elphaba","Glinda","Sabrina","Snape","Hagrid","Doctor Strange","Mickey (Sorcerer's Apprentice)","Rincewind","Saruman","The Wicked Witch","Maleficent"]},
-  {c:"Harry Potter characters", e:"⚡", a:["Harry","Hermione","Ron","Dumbledore","Hagrid","Snape","Voldemort","Draco","Dobby","Sirius","Neville","Luna","Ginny","McGonagall","Lupin","Bellatrix","Fred","George","Hedwig","Cedric"]},
-
-  // ---- Everyday life ----
-  {c:"things in a handbag or backpack", e:"👜", a:["Wallet","Phone","Keys","Sunglasses","Lip balm","Tissues","Hand sanitiser","Water bottle","Headphones","Charger","Umbrella","Snacks","Pen","Hairbrush","Book","Mints","Receipts","Hair tie"]},
-  {c:"jobs that wear a uniform", e:"👮", a:["Police officer","Nurse","Firefighter","Pilot","Chef","Paramedic","Soldier","Doctor","Flight attendant","Mail carrier","Lifeguard","Referee","Security guard","Tradie","Judge","Scout","Bus driver","Sports player"]},
-  {c:"things with wheels", e:"🛞", a:["Car","Bike","Bus","Truck","Train","Skateboard","Scooter","Pram","Trolley","Wheelchair","Wheelbarrow","Tractor","Motorbike","Suitcase","Office chair","Rollerskates","Caravan","Tram"]},
-  {c:"things that fly", e:"🪁", a:["Plane","Bird","Helicopter","Kite","Drone","Bee","Butterfly","Rocket","Balloon","Bat","Mosquito","Frisbee","Paper plane","Hot air balloon","Superman","Dragonfly","Glider","Blimp"]},
-  {c:"things that are cold", e:"🧊", a:["Ice","Snow","Fridge","Freezer","Ice cream","Iceberg","Antarctica","Igloo","Penguin","Ice block","Slushie","Winter","Frost","Glacier","Cold drink","Ice skating rink","Snowman","Polar bear"]},
-  {c:"things that are hot", e:"🔥", a:["Sun","Fire","Oven","Chilli","Coffee","Lava","Kettle","Iron","Sauna","Desert","Stove","Barbecue","Volcano","Hot water bottle","Soup","Candle","Heater","Summer"]},
-  {c:"things that are sticky", e:"🍯", a:["Honey","Glue","Tape","Syrup","Toffee","Gum","Jam","Sap","Sticky notes","Band-Aid","Velcro","Peanut butter","Fairy floss","Caramel","Slime","Stickers","Blu Tack","Sticky date pudding"]},
-  {c:"things that come in pairs", e:"🧦", a:["Socks","Shoes","Gloves","Earrings","Eyes","Ears","Chopsticks","Thongs","Glasses","Headphones","Twins","Dice","Scissors","Skis","Pants","Wings","Speakers","Contact lenses"]},
-  {c:"things you can open", e:"🚪", a:["Door","Window","Book","Box","Jar","Present","Bottle","Fridge","Can","Envelope","Umbrella","Laptop","Gate","Eyes","Mouth","Drawer","Curtains","Bank account"]},
-  {c:"things with buttons", e:"🔘", a:["Shirt","Remote","Phone","Lift","Keyboard","Calculator","Microwave","Coat","Doorbell","Game controller","Washing machine","Jacket","Mouse","Car radio","Vending machine","Pedestrian crossing","Camera","Blender"]},
-  {c:"things that make a noise", e:"🔔", a:["Alarm clock","Doorbell","Dog","Car horn","Phone","Baby","Thunder","Kettle","Siren","Drum","Rooster","Fireworks","Vacuum","Lawnmower","Smoke alarm","Kookaburra","Microwave","Whistle"]},
-  {c:"hobbies", e:"🎨", a:["Reading","Gardening","Painting","Cooking","Fishing","Knitting","Hiking","Photography","Gaming","Running","Surfing","Baking","Dancing","Yoga","Camping","Pottery","Cycling","Puzzles","Singing","Bird watching"]},
-  {c:"school subjects", e:"📚", a:["Maths","English","Science","History","Geography","Art","Music","PE","Drama","French","Japanese","Biology","Chemistry","Physics","Economics","Woodwork","Home Ec","Legal Studies","Computing","Health"]},
-  {c:"things you'd find in a toolbox", e:"🧰", a:["Hammer","Screwdriver","Spanner","Pliers","Tape measure","Nails","Screws","Drill","Level","Saw","Allen key","Stanley knife","Sandpaper","Glue","Torch","Pencil","Clamp","Duct tape"]},
-  {c:"things people collect", e:"🗃️", a:["Stamps","Coins","Shells","Cards","Records","Sneakers","Comics","Magnets","Postcards","Mugs","Lego","Dolls","Stickers","Rocks","Teaspoons","Snow globes","Books","Watches"]},
-  {c:"things you do on a weekend", e:"🛋️", a:["Sleep in","Brunch","Netflix","Sport","Gardening","Shopping","Beach","Barbecue","Washing","Hiking","Markets","Movies","Visit family","Cleaning","Gym","Walk the dog","Read","Cook"]},
-  {c:"famous Aussies", e:"⭐", a:["Hugh Jackman","Kylie Minogue","Nicole Kidman","Steve Irwin","Chris Hemsworth","Margot Robbie","Cate Blanchett","Cathy Freeman","Russell Crowe","Bindi Irwin","Rebel Wilson","Heath Ledger","Keith Urban","Sia","Ian Thorpe","Don Bradman","John Farnham","Delta Goodrem","Ash Barty","Olivia Newton-John"]},
-  {c:"words that rhyme with 'cat'", e:"🐱", a:["Hat","Bat","Mat","Rat","Sat","Fat","Pat","Flat","Chat","Spat","That","Brat","Splat","Vat","Gnat","Format","Combat","Doormat","Acrobat","Habitat"]},
-  {c:"words that rhyme with 'day'", e:"☀️", a:["Say","Play","Way","May","Hay","Pay","Ray","Stay","Grey","Tray","Clay","Pray","Bay","Spray","Sway","Okay","Hooray","Display","Away","Holiday"]},
-  {c:"things that are tall", e:"🦒", a:["Giraffe","Skyscraper","Tree","Mountain","Ladder","Lighthouse","Tower","Basketball player","Crane","Volcano","Eiffel Tower","Flagpole","Waterfall","Rocket","Sunflower","Totem pole","Burj Khalifa","Stilts"]},
-];
-
-/* XMAS_NAME_FIVE: used when Christmas mode is on. */
-const XMAS_NAME_FIVE = [
-  {c:"things on a Christmas tree", e:"🎄", a:["Star","Angel","Tinsel","Baubles","Lights","Candy canes","Ornaments","Bells","Ribbon","Pine cones","Snowflakes","Garland","Stockings","Popcorn string","Fairy lights","Robins","Beads","Bows"]},
-  {c:"Christmas songs", e:"🎶", a:["Jingle Bells","Silent Night","White Christmas","Last Christmas","All I Want for Christmas Is You","Deck the Halls","Feliz Navidad","Frosty the Snowman","Rudolph the Red-Nosed Reindeer","Little Drummer Boy","Six White Boomers","Away in a Manger","Joy to the World","O Holy Night","Mistletoe","Santa Baby","Let It Snow","Jingle Bell Rock"]},
-  {c:"Christmas movies", e:"🎬", a:["Home Alone","Elf","Love Actually","The Grinch","The Polar Express","The Holiday","Die Hard","Miracle on 34th Street","Arthur Christmas","Jingle All the Way","The Santa Clause","Frosty the Snowman","Klaus","Bad Santa","It's a Wonderful Life","The Muppet Christmas Carol","Scrooged","Fred Claus"]},
-  {c:"things at an Aussie Christmas lunch", e:"🦐", a:["Prawns","Ham","Turkey","Pavlova","Christmas pudding","Bon bons","Paper hats","Cherries","Mangoes","Salads","Trifle","Roast","Oysters","Beer","Custard","Seafood","Stuffing","Cranberry sauce"]},
-  {c:"things at the North Pole", e:"🦌", a:["Rudolph","Dasher","Dancer","Prancer","Vixen","Comet","Cupid","Donner","Blitzen","Elves","Mrs Claus","Workshop","Sleigh","Snow","Polar bears","Toys","Presents","Santa"]},
-  {c:"popular Christmas presents", e:"🎁", a:["Socks","Chocolate","Books","Perfume","Lego","Board games","Gift cards","Candles","Jewellery","Wine","Headphones","Pyjamas","Phone","Toys","Bike","Video game","Mug","Undies"]},
-  {c:"things that are red and white", e:"🍬", a:["Candy cane","Santa suit","Christmas stocking","Mushroom","Peppermint","Barber pole","Lighthouse","Strawberry and cream","Coca-Cola can","Bon bon","Polka dots","Lifeguard flag","Elf hat","Canada flag","Swiss flag","Japan flag","Where's Wally","Target logo"]},
-  {c:"things you do on Christmas Day", e:"🎅", a:["Open presents","Eat lunch","Pull bon bons","Swim","Watch movies","Call family","Play cricket","Nap","Church","Go to the beach","Take photos","Wear a paper hat","Play games","Sing carols","Wash up","Barbecue","Read the cards","Eat leftovers"]},
-  {c:"things that are sparkly", e:"✨", a:["Tinsel","Glitter","Diamond","Fairy lights","Sequins","Stars","Fireworks","Snow","Disco ball","Crown","Jewellery","Baubles","Tiara","Sparklers","Wrapping paper","Ice","Champagne","Christmas cards"]},
-  {c:"Christmas characters", e:"⛄", a:["Santa","Rudolph","Frosty","The Grinch","Elves","Mrs Claus","Scrooge","Tiny Tim","Buddy the Elf","Jack Skellington","Kevin McCallister","The Nutcracker","Jesus","Mary","Joseph","Three Wise Men","Angel","Shepherds"]},
-  {c:"things in a Christmas stocking", e:"🧦", a:["Lollies","Chocolate","Candy cane","Socks","Toothbrush","Toy","Yo-yo","Stickers","Lip balm","Orange","Coins","Puzzle","Hair clips","Notebook","Pens","Bubble mix","Bouncy ball","Keyring"]},
-  {c:"wintry things (that we don't get at an Aussie Christmas)", e:"❄️", a:["Snow","Sleds","Snowman","Fireplace","Mittens","Scarves","Ice skating","Hot chocolate","Beanies","Icicles","Frost","Snowball fight","Puffer jacket","Skiing","Woolly jumper","Boots","Blizzard","Igloo"]},
-  {c:"things inside a bon bon", e:"🎉", a:["Paper hat","Joke","Toy","Snap","Puzzle","Keyring","Mini comb","Ring","Whistle","Spinning top","Dice","Fortune fish","Tape measure","Nail clippers"]},
-  {c:"Christmas desserts", e:"🍰", a:["Pavlova","Christmas pudding","Trifle","Fruit mince pies","Gingerbread","Yule log","Christmas cake","Ice cream pudding","Rum balls","Shortbread","Panettone","Candy canes","White Christmas slice","Cherries"]},
-  {c:"things you do on Boxing Day", e:"🏏", a:["Watch the cricket","Eat leftovers","Go to the sales","Swim","Nap","Go to the beach","Return presents","Watch the Sydney to Hobart","Play new games","Have a barbie","Visit family","Clean up","Go camping","Read a new book"]},
-  {c:"things at Carols by Candlelight", e:"🕯️", a:["Candles","Singers","Picnic rugs","Choir","Orchestra","Santa","Kids","Glow sticks","Fireworks","Crowds","Songbooks","Stage","Big screens","Christmas songs"]},
-  {c:"things you need to wrap a present", e:"🎀", a:["Wrapping paper","Sticky tape","Scissors","Ribbon","Bow","Gift tag","Pen","Box","Tissue paper","String","Gift bag","Patience","A flat surface","The present"]},
-  {c:"Christmas words starting with S", e:"🛷", a:["Santa","Sleigh","Snow","Stocking","Star","Snowman","Sprouts","Sherry","Shortbread","Sparkle","Silent Night","Scrooge","Sack","Sing"]},
-  {c:"things that light up at Christmas", e:"💡", a:["Fairy lights","Christmas tree","Candles","Rudolph's nose","Star","Houses","Shop windows","Fireworks","Glow sticks","Reindeer decorations","Lanterns","Inflatable Santas","Street displays","Sparklers"]},
-  {c:"Christmas jobs (real or North Pole)", e:"🧝", a:["Santa","Elf","Reindeer","Shop Santa","Postie","Chef","Toy maker","Carol singer","Shop assistant","Delivery driver","Wrapper","Choir leader","Christmas tree farmer","Lifeguard"]},
-  {c:"things at an Aussie beach on Christmas Day", e:"🏖️", a:["Santa hats","Sunscreen","Swimmers","Esky","Cricket bat","Prawns","Umbrella","Towels","Thongs","Inflatable flamingo","Lifesavers","Seagulls","Zinc","Cold drinks"]},
-  {c:"things you'd put in a Christmas card", e:"✉️", a:["Merry Christmas","Love from","Names","Family photo","Kisses","Hugs","A newsletter","Glitter","Money","Gift card","Happy New Year","Stickers","Drawings","Season's greetings"]},
-  {c:"Christmas smells", e:"👃", a:["Pine tree","Gingerbread","Roast","Cinnamon","Candles","Ham","Pudding","Sunscreen","Mince pies","Mulled wine","Oranges","Chocolate","Cloves","Barbecue"]},
+const TOP_FIVE = [
+  // ---- Australia ----
+  {c:"Australia's most populous states and territories", e:"🦘", s:"ABS population estimates, 2024", a:["New South Wales","Victoria","Queensland","Western Australia","South Australia"]},
+  {c:"Australia's biggest states and territories by area", e:"🗺️", s:"Geoscience Australia", a:["Western Australia","Queensland","Northern Territory","South Australia","New South Wales"]},
+  {c:"Australia's biggest capital cities", e:"🏙️", s:"2021 Census, greater capital city areas", a:["Sydney","Melbourne","Brisbane","Perth","Adelaide"]},
+  {c:"Australia's biggest cities that aren't capitals", e:"🏖️", s:"ABS significant urban areas", a:["Gold Coast","Newcastle","Sunshine Coast","Wollongong","Geelong"]},
+  {c:"Australia's busiest airports", e:"✈️", s:"Total passengers, BITRE", a:["Sydney","Melbourne","Brisbane","Perth","Adelaide"]},
+  {c:"languages spoken at home in Australia, other than English", e:"🗣️", s:"2021 Census", a:["Mandarin","Arabic","Vietnamese","Cantonese","Punjabi"]},
+  {c:"countries Australians were born in, other than Australia", e:"🌏", s:"2021 Census", a:["England","India","China","New Zealand","Philippines"]},
+  {c:"Australia's biggest stadiums", e:"🏟️", s:"Seating capacity", a:["MCG","Stadium Australia (Accor)","Perth Stadium (Optus)","Adelaide Oval","Docklands (Marvel)"]},
+  // ---- The world ----
+  {c:"the world's most populous countries", e:"👥", s:"UN estimates, 2024", a:["India","China","United States","Indonesia","Pakistan"]},
+  {c:"the world's biggest countries by area", e:"🌍", s:"CIA World Factbook", a:["Russia","Canada","United States","China","Brazil"]},
+  {c:"the world's most visited countries", e:"🧳", s:"International arrivals, UN Tourism, 2024", a:["France","Spain","United States","Türkiye (Turkey)","Italy"]},
+  {c:"the world's oceans, biggest first", e:"🌊", s:"By area", a:["Pacific","Atlantic","Indian","Southern","Arctic"]},
+  {c:"continents by area", e:"🧭", s:"By land area", a:["Asia","Africa","North America","South America","Antarctica"]},
+  {c:"continents by population", e:"🌏", s:"UN estimates", a:["Asia","Africa","Europe","North America","South America"]},
+  {c:"the world's highest mountains", e:"🏔️", s:"Height above sea level", a:["Everest","K2","Kangchenjunga","Lhotse","Makalu"]},
+  {c:"highest peaks on each continent", e:"🧗", s:"Height above sea level", a:["Everest (Asia)","Aconcagua (South America)","Denali (North America)","Kilimanjaro (Africa)","Elbrus (Europe)"]},
+  {c:"the world's biggest lakes", e:"🏞️", s:"By surface area", a:["Caspian Sea","Lake Superior","Lake Victoria","Lake Huron","Lake Michigan"]},
+  {c:"the Great Lakes, biggest first", e:"🛶", s:"By surface area", a:["Superior","Huron","Michigan","Erie","Ontario"]},
+  {c:"the world's biggest islands (not counting Australia)", e:"🏝️", s:"By area", a:["Greenland","New Guinea","Borneo","Madagascar","Baffin Island"]},
+  {c:"the world's tallest buildings", e:"🏢", s:"Height to tip, 2025", a:["Burj Khalifa · Dubai","Merdeka 118 · Kuala Lumpur","Shanghai Tower","Makkah Clock Tower · Mecca","Ping An Finance Centre · Shenzhen"]},
+  {c:"most populous countries in Oceania", e:"🐚", s:"UN estimates, 2024", a:["Australia","Papua New Guinea","New Zealand","Fiji","Solomon Islands"]},
+  {c:"most populous countries in South-East Asia", e:"🛵", s:"UN estimates, 2024", a:["Indonesia","Philippines","Vietnam","Thailand","Myanmar"]},
+  {c:"Africa's biggest countries by area", e:"🦁", s:"By area", a:["Algeria","DR Congo","Sudan","Libya","Chad"]},
+  {c:"South America's biggest countries by area", e:"🦙", s:"By area", a:["Brazil","Argentina","Peru","Colombia","Bolivia"]},
+  {c:"New Zealand's biggest cities", e:"🥝", s:"Stats NZ urban areas", a:["Auckland","Christchurch","Wellington","Hamilton","Tauranga"]},
+  {c:"most populous US states", e:"🇺🇸", s:"US Census estimates", a:["California","Texas","Florida","New York","Pennsylvania"]},
+  {c:"biggest US states by area", e:"🤠", s:"By total area", a:["Alaska","Texas","California","Montana","New Mexico"]},
+  {c:"biggest US cities", e:"🗽", s:"City population, US Census", a:["New York","Los Angeles","Chicago","Houston","Phoenix"]},
+  // ---- Space and science ----
+  {c:"the biggest planets", e:"🪐", s:"By diameter", a:["Jupiter","Saturn","Uranus","Neptune","Earth"]},
+  {c:"planets closest to the Sun", e:"☀️", s:"Average distance", a:["Mercury","Venus","Earth","Mars","Jupiter"]},
+  {c:"planets with the most moons", e:"🌙", s:"Confirmed moons, NASA", a:["Saturn","Jupiter","Uranus","Neptune","Mars"]},
+  {c:"the hottest planets", e:"🔥", s:"Average temperature", a:["Venus","Mercury","Earth","Mars","Jupiter"]},
+  {c:"the biggest moons in the Solar System", e:"🌕", s:"By diameter", a:["Ganymede (Jupiter)","Titan (Saturn)","Callisto (Jupiter)","Io (Jupiter)","The Moon"]},
+  {c:"gases in the air we breathe", e:"💨", s:"Share of dry air", a:["Nitrogen","Oxygen","Argon","Carbon dioxide","Neon"]},
+  {c:"most common elements in the Earth's crust", e:"🪨", s:"By weight", a:["Oxygen","Silicon","Aluminium","Iron","Calcium"]},
+  {c:"most common letters in English", e:"🔤", s:"Letter frequency in written English", a:["E","T","A","O","I"]},
+  // ---- Sport and history ----
+  {c:"most men's Grand Slam tennis titles", e:"🎾", s:"Singles titles, as of 2026", a:["Novak Djokovic (24)","Rafael Nadal (22)","Roger Federer (20)","Pete Sampras (14)","Roy Emerson (12)"]},
+  {c:"most runs in Test cricket", e:"🏏", s:"Career runs, as of 2026", a:["Sachin Tendulkar","Joe Root","Ricky Ponting","Jacques Kallis","Rahul Dravid"]},
+  {c:"most points in NBA history", e:"🏀", s:"Regular-season career points", a:["LeBron James","Kareem Abdul-Jabbar","Karl Malone","Kobe Bryant","Michael Jordan"]},
+  {c:"longest-reigning monarchs of England and the UK", e:"👑", s:"Length of reign", a:["Elizabeth II","Victoria","George III","Henry III","Edward III"]},
 ];
 
 /* =====================================================================
@@ -6426,7 +6368,7 @@ const App = {
         <div class="lbl">No-repeat history</div>
         <div class="note" style="margin:.2rem 0 .4rem">Seen in this browser so far: ${this.historyStats()}</div>
         <div class="row"><button class="btn bad small" data-r="hist">🗑️ Reset history</button><span class="note" id="histnote">The app avoids items you've seen in recent sessions${this.storageOK() ? "." : " (browser storage is unavailable, so history only lasts this session)."}</span></div>
-        <div class="foot"><span class="note">Content counts: ${SPOT_SCENES.length} spot-the-difference scenes (new every time) · ${NAME_FIVE.length} Name Five categories · ${GUESS_YEAR.length} Guess the Year sets · ${ZOOM_PHOTOS.length} zoom photos + ${ZOOM_ITEMS.length} emoji · ${EMOJI_PUZZLES.length} emoji puzzles · ${HIGHER_LOWER_DECKS.reduce((a, d) => a + d.items.length, 0)} higher/lower items · ${ODD_ONE_OUT.length} odd-one-outs · ${DRAWINGS.length} drawings · ${CELEBRITIES.length} famous faces</span><button class="btn primary" data-x="close">Done</button></div>`;
+        <div class="foot"><span class="note">Content counts: ${SPOT_SCENES.length} spot-the-difference scenes (new every time) · ${TOP_FIVE.length} Top Five lists · ${GUESS_YEAR.length} Guess the Year sets · ${ZOOM_PHOTOS.length} zoom photos + ${ZOOM_ITEMS.length} emoji · ${EMOJI_PUZZLES.length} emoji puzzles · ${HIGHER_LOWER_DECKS.reduce((a, d) => a + d.items.length, 0)} higher/lower items · ${ODD_ONE_OUT.length} odd-one-outs · ${DRAWINGS.length} drawings · ${CELEBRITIES.length} famous faces</span><button class="btn primary" data-x="close">Done</button></div>`;
       const m = w.querySelector(".modal");
       $$("[data-k]", m).forEach(b => b.onclick = () => { const v = b.dataset.v; S[b.dataset.k] = isNaN(+v) ? v : +v; saveSettings(); draw(); });
       $$("[data-t]", m).forEach(b => b.onclick = () => { const k = b.dataset.t; S[k] = k === "snow" ? S.snow === false : !S[k]; saveSettings();
@@ -6449,7 +6391,7 @@ const App = {
     const hlKeys = decks.reduce((a, d) => a + History.seen("hl-" + d.id, d.items.map(x => x.n)), 0);
     const hlAll = decks.reduce((a, d) => a + d.items.length, 0);
     const em = xmasPick(EMOJI_PUZZLES, XMAS_EMOJI_PUZZLES), od = xmasPick(ODD_ONE_OUT, XMAS_ODD_ONE_OUT), dr = xmasPick(DRAWINGS, XMAS_DRAWINGS), ce = celebPool();
-    const nf = xmasPick(NAME_FIVE, XMAS_NAME_FIVE), gy = xmasPick(GUESS_YEAR, XMAS_GUESS_YEAR);
+    const nf = TOP_FIVE, gy = xmasPick(GUESS_YEAR, XMAS_GUESS_YEAR);
     return (S.xmas ? "🎄 " : "") + [["🔍", History.seen("zoom", zoomKeys), zoomKeys.length], ["🎬", History.seen("decoder", em.map(x => x.a)), em.length],
       ["⬆️", hlKeys, hlAll], ["🤔", History.seen("odd", od.map(x => x.t.join())), od.length],
       ["✏️", History.seen("draw", dr.map(x => x.a)), dr.length], ["🕵️", History.seen("celeb", ce.map(x => x.n)), ce.length],
@@ -7111,127 +7053,112 @@ GAME_DEFS.spot = {
 };
 
 /* =====================================================================
-   ✋ NAME FIVE
-   A category appears; the host presses Space to start the clock and taps +1 (Y)
-   for every good answer the team shouts out. Content: src/content/name-five.js
-   Round types (repeating): plain "Name 5", letter rounds "Name 3 starting with B",
-   and in 5-minute sessions a "Name 8" finale every sixth round.
+   🥇 TOP FIVE
+   A real top-5 list is hidden on the board. The team calls out answers; the host clicks
+   the matching tile (or presses 1–5) to flip it, and presses X for a wrong answer.
+   #1 is worth 5 points down to #5 worth 1. Three wrong answers and the round ends:
+   the team keeps what it flipped. The rest are shown at the reveal.
+   Content: src/content/top-five.js
    ===================================================================== */
-const FIVE_SECS = 20;        // seconds for a Name 5 or a letter round
-const FIVE_EIGHT_SECS = 30;  // seconds for a Name 8 round
-const fiveLetters = x => {   // letters that at least 3 of the examples start with
-  const n = {}; x.a.forEach(a => { const l = a[0].toUpperCase(); if (/[A-Z]/.test(l)) n[l] = (n[l] || 0) + 1; });
-  return Object.keys(n).filter(l => n[l] >= 3);
-};
-const isLongSession = () => { const s = App.session; return !!s && s.games.length === 1 && (s.untimed || s.cfg.total >= 270); };
+const TOP5_SECS = 60;       // time limit per board
+const TOP5_STRIKES = 3;
+const top5Pts = i => 5 - i; // rank 0 (#1) = 5 points … rank 4 (#5) = 1
 
 GAME_DEFS.five = {
-  id: "five", name: "Name Five", icon: "✋", color: "#ff7a1a", isNew: true,
-  desc: "A category and a ticking clock. Shout out five before time's up!",
-  tag: "Shout out five, fast.",
-  rules: ["A category appears. When the clock starts, <b>shout out five things</b> that fit.",
-          "Some rounds add a letter: <b>name three starting with it</b>. The host counts every good answer."],
-  keys: [["Space", "Start, then +1"], ["Y", "+1 answer"], ["N", "Undo"], ["R", "Stop"], ["L", "Swap letter"]],
+  id: "five", name: "Top Five", icon: "🥇", color: "#ff7a1a", isNew: true,
+  desc: "Guess the real top 5. The #1 answer is worth the most.",
+  tag: "Guess the real top 5.",
+  rules: ["A real top 5 is hidden on the board. <b>Call out answers</b>: the host flips any that are on it.",
+          "#1 is worth 5 points, #5 is worth 1. Three wrong answers and the round is over: you keep what you flipped."],
+  keys: [["Click / 1–5", "Flip a tile"], ["X", "Wrong answer"], ["Space", "Reveal / Next"]],
   create() {
-    let q, letter, target, secs, remain, count, phase, lastTick, n = 0;
-    const pts = () => target >= 8 ? 3 : 2;
-    const title = () => letter ? `Name ${target} starting with` : `Name ${target}`;
+    let q, phase, found, strikes, remain, lastTick, pts;
+    const board = () => {
+      $("#t5board").innerHTML = q.a.map((a, i) => {
+        const open = found.has(i) || phase === "done", got = found.has(i);
+        return `<button class="t5tile ${open ? "open" : ""} ${got ? "got" : open ? "missed" : ""}" data-i="${i}">
+          <span class="t5rank">${i + 1}</span><span class="t5ans">${open ? esc(a) : ""}</span><span class="t5pts">${open ? (got ? "+" : "") + top5Pts(i) : `${top5Pts(i)} pt${i < 4 ? "s" : ""}`}</span></button>`;
+      }).join("");
+      $$(".t5tile", $("#t5board")).forEach(b => b.onclick = () => flip(+b.dataset.i));
+      $("#t5x").innerHTML = Array.from({ length: TOP5_STRIKES }, (_, i) => `<span class="t5strike ${i < strikes ? "on" : ""}">✖</span>`).join("");
+      $("#t5score").textContent = pts;
+    };
     const controls = () => {
       const c = App.controlsEl;
-      c.innerHTML = phase === "ready"
-        ? `${letter ? `<button class="btn" data-f="swap">🔀 Swap letter <kbd>L</kbd></button>` : ""}<button class="btn primary big" data-f="go">⏱️ Start the clock <kbd>Space</kbd></button>`
-        : phase === "go"
-        ? `<button class="btn" data-f="undo">↩️ Undo <kbd>N</kbd></button><button class="btn good big" data-f="plus">✅ +1 <kbd>Y</kbd></button><button class="btn" data-f="stop">✋ Stop <kbd>R</kbd></button>`
-        : `<button class="btn primary big" data-f="next">Next ➜ <kbd>Space</kbd></button>`;
-      $$("[data-f]", c).forEach(b => b.onclick = () => act(b.dataset.f));
-    };
-    const slots = () => {
-      const el = $("#fslots"); if (!el) return;
-      el.innerHTML = Array.from({ length: target }, (_, i) => `<div class="fslot ${i < count ? "on" : ""}">${i < count ? "✓" : i + 1}</div>`).join("");
-      el.classList.toggle("eight", target > 5);
+      c.innerHTML = phase === "play"
+        ? `<span class="note shint">👆 Click a tile when someone says it</span><button class="btn" data-t="x">✖ Wrong answer <kbd>X</kbd></button><button class="btn primary big" data-t="reveal">👀 Reveal <kbd>Space</kbd></button>`
+        : `<button class="btn primary big" data-t="next">Next ➜ <kbd>Space</kbd></button>`;
+      $$("[data-t]", c).forEach(b => b.onclick = () => act(b.dataset.t));
     };
     const bar = () => {
-      const b = $("#fbar"); if (!b) return;
-      b.style.visibility = phase === "go" ? "visible" : "hidden";
-      b.querySelector("i").style.width = clamp(remain / secs, 0, 1) * 100 + "%";
-      b.classList.toggle("low", remain <= 5);
-      $("#fsec").textContent = phase === "go" ? Math.ceil(remain) + "s" : phase === "ready" ? secs + "s" : "";
+      const b = $("#t5bar"); if (!b) return;
+      b.parentElement.style.display = phase === "play" ? "" : "none"; // the result message takes its place
+      b.querySelector("i").style.width = clamp(remain / TOP5_SECS, 0, 1) * 100 + "%"; b.classList.toggle("low", remain <= 10);
+      $("#t5sec").textContent = phase === "play" ? Math.ceil(remain) + "s" : "";
     };
-    const examples = () => {
-      const list = letter ? q.a.filter(a => a[0].toUpperCase() === letter) : q.a;
-      return shuffle(list.slice()).slice(0, letter ? 8 : 10);
+    const hostList = () => Host.set({ game: "Top Five", answer: q.a.map((a, i) => `${found.has(i) ? "✅" : `${i + 1}.`} ${a}`).join("  ·  "), detail: `Top 5: ${q.c} (${q.s})` });
+    const flip = (i) => {
+      if (phase !== "play" || found.has(i) || !q.a[i]) return;
+      found.add(i); pts += top5Pts(i); Sound.good(); board(); hostList();
+      const t = $$(".t5tile")[i]; if (t) { t.classList.add("pop"); }
+      if (found.size === q.a.length) { App.toast("🎉 Clean sweep!"); finish("all"); }
+    };
+    const strike = () => {
+      if (phase !== "play") return;
+      strikes++; Sound.buzzer(); board();
+      const x = $("#t5x"); x.classList.remove("shake"); void x.offsetWidth; x.classList.add("shake");
+      if (strikes >= TOP5_STRIKES) finish("strikes");
     };
     const finish = (why) => {
-      if (phase !== "go") return;
-      phase = "done"; const ok = count >= target;
-      ok ? Sound.good() : why === "time" ? Sound.buzzer() : Sound.chime();
-      App.result(ok, pts());
-      $("#fmsg").innerHTML = ok ? `<div class="msg good">🎉 ${target} in ${Math.round(secs - remain)} seconds! +${pts()}</div>`
-        : `<div class="msg ${why === "time" ? "bad" : ""}">${why === "time" ? "⏰ Time! " : ""}${count} of ${target}. So close!</div>`;
-      $("#fans").innerHTML = `<div class="note fsome">Some we thought of:</div><div class="fchips">${examples().map((a, i) => `<span class="fchip" style="animation-delay:${i * .06}s">${esc(a)}</span>`).join("")}</div>`;
-      App.setStatus(ok ? `<span class="ptsbadge">+${pts()}</span>` : "");
-      bar(); controls();
+      if (phase !== "play") return;
+      phase = "done"; board(); bar(); controls();
+      App.result(pts > 0, pts || 1);
+      if (why !== "all") Sound.chime();
+      const lead = why === "all" ? "🎉 All five!" : why === "strikes" ? "✖✖✖ Three strikes!" : why === "time" ? "⏰ Time's up!" : "👀 Revealed!";
+      $("#t5msg").innerHTML = `<div class="msg ${pts ? "good" : ""}">${lead} ${pts ? `You keep <b>${pts}</b> point${pts > 1 ? "s" : ""}.` : "No points this time."}</div>`;
+      App.setStatus(pts ? `<span class="ptsbadge">+${pts}</span>` : "");
     };
     const act = (a) => {
-      if (a === "go" && phase === "ready") { phase = "go"; remain = secs; lastTick = 99; Sound.whoosh(); bar(); controls(); }
-      else if (a === "plus" && phase === "go") {
-        count++; Sound.click(); slots();
-        const s = $$(".fslot")[count - 1]; if (s) { s.style.animation = "none"; void s.offsetWidth; s.style.animation = ""; }
-        if (count >= target) finish("full");
-      }
-      else if (a === "undo" && phase === "go" && count > 0) { count--; Sound.click(); slots(); }
-      else if (a === "stop" && phase === "go") finish("stop");
-      else if (a === "swap" && phase === "ready" && letter) {
-        const others = fiveLetters(q).filter(l => l !== letter);
-        if (others.length) { letter = rand(others); render(); Sound.click(); } else App.toast("No other letters for this one");
-      }
+      if (a === "x") strike();
+      else if (a === "reveal") finish("reveal");
       else if (a === "next" && phase === "done") App.nextRound();
-    };
-    const render = () => {
-      $("#fcat").textContent = letter ? `🔤 Letter round` : target > 5 ? "🔥 Name 8 finale" : "✋ Name 5";
-      $("#fq").innerHTML = `<span class="fhead">${title()}${letter ? ` <span class="fletter">${letter}</span>` : ""}</span><span class="ftopic"><span class="emoji">${q.e}</span> ${esc(q.c)}</span>`;
-      const qa = $("#fq"); qa.style.animation = "none"; void qa.offsetWidth; qa.style.animation = "";
-      slots(); bar();
-      Host.set({ game: "Name Five", answer: `${title()}${letter ? " " + letter : ""}: ${q.c}`, detail: "Ideas: " + examples().join(", ") });
     };
     return {
       mount(stage) {
-        stage.innerHTML = `<div class="cat" id="fcat"></div><div class="fq" id="fq"></div><div class="fslots" id="fslots"></div>
-          <div style="display:flex;align-items:center;gap:1rem"><div class="roundbar" id="fbar"><i></i></div><b id="fsec" style="font-size:1.8rem;min-width:3rem"></b></div>
-          <div id="fmsg" class="fmsg"></div><div id="fans" class="fans"></div>`;
+        stage.innerHTML = `<div class="t5">
+          <div class="t5head"><span class="emoji t5e" id="t5e"></span><div><div class="t5kick">Top 5</div><div class="t5topic" id="t5topic"></div><div class="t5src" id="t5src"></div></div></div>
+          <div class="t5mid"><div class="t5board" id="t5board"></div>
+            <div class="t5side"><div class="t5scorebox"><div class="ylbl">Points</div><div class="t5score" id="t5score">0</div></div><div class="t5x" id="t5x"></div></div></div>
+          <div class="t5timer"><div class="roundbar" id="t5bar" style="width:22rem;margin:0"><i></i></div><b id="t5sec"></b></div>
+          <div id="t5msg" class="t5msg"></div></div>`;
       },
       round() {
-        const seq = isLongSession() ? ["p", "l", "p", "l", "p", "8"] : ["p", "p", "l", "p", "l"];
-        const type = seq[n++ % seq.length];
-        const deck = App.deck("five", xmasPick(NAME_FIVE, XMAS_NAME_FIVE), x => x.c);
-        q = type === "l" ? deck.next(x => fiveLetters(x).length > 0) : null;
-        letter = q ? rand(fiveLetters(q)) : null;
-        if (!q) q = deck.next();
-        target = letter ? 3 : type === "8" ? 8 : 5; secs = type === "8" ? FIVE_EIGHT_SECS : FIVE_SECS;
-        count = 0; phase = "ready"; remain = secs; lastTick = 99;
-        $("#fmsg").innerHTML = ""; $("#fans").innerHTML = "";
-        render(); controls();
-        App.setStatus(`<span class="ptsbadge">Worth ${pts()} pts</span>`);
+        q = App.deck("five", TOP_FIVE, x => x.c).next();
+        phase = "play"; found = new Set(); strikes = 0; remain = TOP5_SECS; lastTick = 99; pts = 0;
+        $("#t5e").textContent = q.e; $("#t5topic").textContent = q.c; $("#t5src").textContent = `📊 ${q.s}`; $("#t5msg").innerHTML = "";
+        const h = $(".t5head"); h.style.animation = "none"; void h.offsetWidth; h.style.animation = "";
+        board(); bar(); controls(); hostList();
+        App.setStatus(`<span class="ptsbadge">Up to 15 pts</span>`);
       },
       frame(dt) {
-        if (phase !== "go") return;
+        if (phase !== "play") return;
         remain -= dt / 1000;
         const s = Math.ceil(remain); if (s <= 5 && s > 0 && s < lastTick) { lastTick = s; Sound.tick(); }
         if (remain <= 0) { remain = 0; finish("time"); }
         bar();
       },
-      onSpace() { act(phase === "ready" ? "go" : phase === "go" ? "plus" : "next"); },
+      onSpace() { act(phase === "play" ? "reveal" : "next"); },
       onSkip() { App.nextRound(true); },
-      onHint() { if (phase === "ready" && letter) act("swap"); },
+      onHint() {},
       onKey(k) {
-        if (k === "y" || k === "enter" || k === "+" || k === "=") { act(phase === "ready" && k === "enter" ? "go" : "plus"); return true; }
-        if (k === "n" || k === "backspace" || k === "-") { act("undo"); return true; }
-        if (k === "r") { act("stop"); return true; }
-        if (k === "l") { act("swap"); return true; }
+        if (phase === "play" && /^[1-5]$/.test(k)) { flip(+k - 1); return true; }
+        if (k === "x" || k === "backspace") { strike(); return true; }
+        if (k === "r") { act("reveal"); return true; }
+        if (k === "enter") { this.onSpace(); return true; }
         return false;
       },
-      pickingNumbers: () => false,
-      destroy() {},
+      pickingNumbers: () => phase === "play",
+      destroy() { phase = "gone"; },
     };
   },
 };

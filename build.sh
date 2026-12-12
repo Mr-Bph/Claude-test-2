@@ -22,10 +22,10 @@ PYF
   printf '<script>\n'; cat src/vendor/gsap-3.14.2.min.js; printf '\n</script>\n'
   printf '<script>\n"use strict";\n'
   cat src/content/games.js src/content/decks-drawings.js src/content/christmas.js src/content/team-streak.js \
-      src/content/spot-the-difference.js src/content/name-five.js src/content/guess-year.js \
+      src/content/spot-the-difference.js src/content/top-five.js src/content/guess-year.js \
       src/characters/people.js src/rig/rig.js src/rig/puppet.js \
       src/scenes/stage.js src/scenes/golf.js src/scenes/hyrox.js src/scenes/dogshow.js src/scenes/merch.js src/scenes/gin.js src/scenes/collect.js src/scenes/screens.js \
-      src/content/photo-lists.js src/site/app.js src/games/spot.js src/games/name-five.js src/games/guess-year.js
+      src/content/photo-lists.js src/site/app.js src/games/spot.js src/games/top-five.js src/games/guess-year.js
   printf '</script>\n'
   cat src/site/tail.html
 } > "$out"
