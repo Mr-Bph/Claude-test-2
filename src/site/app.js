@@ -1001,6 +1001,40 @@ function drawMii(L, mood = "idle", hat = false) {
    The animated world comes from scenes/ (Scenes.create); this code only tells it what happened. */
 const STREAK_GOAL = { 3: 5, 5: 8 };    // minutes -> correct answers in a row needed
 const STREAK_Q_SECS = 20;              // seconds to answer each question
+/* Run mode: the same scenes, but a wrong answer (or a time-out) only sets the team back one step.
+   Questions are a multiple-choice mix of trivia, Emoji Decoder, Famous Features eyes and Zoom Out close-ups. */
+const RUN_GOAL = { 3: 6, 5: 10 };      // minutes -> steps needed in Run mode
+const RUN_KINDS = ["trivia", "emoji", "face", "zoom"];
+const RUN_WORD = { movie: "movie", tv: "TV show", song: "song", phrase: "saying", aussie: "Aussie thing", xmas: "Christmas thing" };
+const streakGoal = (mode, mins) => (mode === "run" ? RUN_GOAL : STREAK_GOAL)[mins] || (mode === "run" ? 6 : 5);
+// Three wrong options from a pool, never the right answer and never duplicates.
+const runOthers = (pool, right, key, prefer) => {
+  const names = new Set([right]); const out = [];
+  for (const src of [prefer ? pool.filter(prefer) : [], pool]) for (const y of shuffle(src.slice())) {
+    const v = key(y); if (out.length < 3 && !names.has(v)) { names.add(v); out.push(v); }
+  }
+  return out;
+};
+const pad = (b, k) => { const [x, y, w, h] = b, dx = w * k, dy = h * k; const nx = Math.max(0, x - dx), ny = Math.max(0, y - dy); return [nx, ny, Math.min(1 - nx, w + dx * 2), Math.min(1 - ny, h + dy * 2)]; };
+// Builds one Run question: {c, q, a:[right, wrong x3], f, emoji?, img?, box?, focus?}
+const runQuestion = (kind) => {
+  if (kind === "emoji") {
+    const pool = xmasPick(EMOJI_PUZZLES, XMAS_EMOJI_PUZZLES), x = App.deck("run-emoji", pool, y => y.a).next();
+    return { c: `🧩 Emoji decoder · ${catLabel(x)}`, q: `Which ${RUN_WORD[x.c] || "one"} is this?`, emoji: x.e, a: [x.a, ...runOthers(pool, x.a, y => y.a, y => y.c === x.c)], f: `${x.e} = ${x.a}` };
+  }
+  if (kind === "face") {
+    const pool = celebPool(); if (pool.length < 4) return null;
+    const x = App.deck("run-face", pool, y => y.n).next();
+    return { c: "🕵️ Famous features", q: "Whose eyes are these?", img: celebImg(x.photo), box: pad(x.eyes, .18), a: [x.n, ...runOthers(pool, x.n, y => y.n)], f: `${x.n}: ${x.m}`, credit: x.credit };
+  }
+  if (kind === "zoom") {
+    const pool = zoomPhotoPool(); if (pool.length < 4) return null;
+    const x = App.deck("run-zoom", pool, y => y.a).next();
+    return { c: "🔍 Zoom in", q: "What's this close-up?", img: zoomImg(x.photo), focus: rand(x.focus), a: [x.a, ...runOthers(pool, x.a, y => y.a)], f: `It's ${/^[aeiou]/i.test(x.a) ? "an" : "a"} ${x.a.toLowerCase()}!`, credit: x.credit };
+  }
+  const pool = S.xmas ? TRIVIA.concat(XMAS_TRIVIA) : TRIVIA;
+  return App.deck("trivia", pool, x => x.q).next();
+};
 // The teammate as a picture: the new rigged character when there is one, else the old flat avatar.
 const MOODS = { cheer: "happy", idle: "idle", sad: "sad", think: "focused" };
 const drawTeammate = (t, mood = "idle", hat = false, bust = false) =>
@@ -1011,37 +1045,41 @@ const pickTeammate = (fixedId) => {
   const p = rand(pool.length ? pool : TEAM); S.lastStreakPerson = p.id; saveSettings(); return p;
 };
 const streakStations = (p, goal) => stationIndexes(p.stations.length, goal).map(i => p.stations[i]); // spread out, always ending on the goal
-const streakTrack = (p, goal, step, justDone) => {
-  const st = streakStations(p, goal), cols = goal > 6 ? 5 : 3;
+// step = stations reached; debt = Run-mode setbacks still to win back (shown as orange "slipped" stations).
+const streakTrack = (p, goal, step, justDone, debt = 0) => {
+  const st = streakStations(p, goal), cols = goal > 6 ? 5 : 3, eff = step - debt;
   return `<div class="tsTrack" style="grid-template-columns:repeat(${cols},1fr)">${st.map((s, i) => {
-    const cls = i < step ? "done" : i === step ? "next" : "todo";
-    return `<div class="tsNode ${cls} ${i === justDone ? "pop" : ""}"><span class="emoji">${s.e}</span><small>${esc(s.l)}</small>${i < step ? `<b class="tick">✓</b>` : ""}</div>`;
+    const cls = i < eff ? "done" : i < step ? "slip" + (i === eff ? " next" : "") : i === step && !debt ? "next" : "todo";
+    return `<div class="tsNode ${cls} ${i === justDone ? "pop" : ""}"><span class="emoji">${s.e}</span><small>${esc(s.l)}</small>${i < eff ? `<b class="tick">✓</b>` : i < step ? `<b class="tick back">↩</b>` : ""}</div>`;
   }).join("")}</div>`;
 };
 GAME_DEFS.streak = {
   id: "streak", name: "Team Streak", icon: "🏆", color: "#f2b705",
   desc: "Answer trivia as a team to help a teammate reach their goal.",
   rules: ["Answer trivia together. Every correct answer moves your teammate one step closer to their goal.",
-          "The first wrong answer ends the run. One 50:50 lifeline and one skip per game."],
+          "Streak: the first wrong answer ends it. Run: a wrong answer sets you back one step."],
   keys: [["1–4", "Answer"], ["Space", "Next"], ["H", "50:50"]],
   intro(s) {
-    const p = s.streakCfg.person, goal = s.streakCfg.goal, t = s.cfg.total;
+    const p = s.streakCfg.person, goal = s.streakCfg.goal, t = s.cfg.total, run = s.streakCfg.mode === "run";
     const within = t % 60 === 0 ? `${t / 60} minutes` : `the ${fmtTime(t)} left`;
     return `<div class="tsIntro">
       <div class="tsIntroMii">${drawTeammate(p, "cheer", S.xmas)}</div>
       <div class="tsIntroText"><div class="tsKicker">🏆 Team Streak</div>
         <h1>Help ${esc(p.name)} ${esc(p.goal)}!</h1>
-        <div class="rules"><div>Get <b>${goal} in a row</b> within <b>${within}</b>.</div><div>One wrong answer and it's over. One 50:50 and one skip.</div></div>
+        <div class="rules">${run
+          ? `<div>🏃 <b>Run:</b> climb <b>${goal} steps</b> within <b>${within}</b>.</div><div>Right answer: up one. Wrong answer: back one. Pass as often as you like. One 50:50.</div>`
+          : `<div>Get <b>${goal} in a row</b> within <b>${within}</b>.</div><div>One wrong answer and it's over. One 50:50 and one skip.</div>`}</div>
         <div class="tsIntroTrack" style="background:linear-gradient(140deg,${p.scene},${p.sceneTo})">${streakTrack(p, goal, 0, -1)}</div>
         <button class="btn primary big" id="startbtn">Let's go ▶ <kbd>Space</kbd></button></div></div>`;
   },
   create() {
     let p, goal, step = 0, best = 0, q, opts = [], correct = 0, phase = "ask", remain = 0, nextIn = 0,
-      lifeline = true, skipLeft = 1, removed = [], asked = 0, right = 0, lastTick = 99, qNo = 0, sc = null, hurried = false;
+      lifeline = true, skipLeft = 1, removed = [], asked = 0, right = 0, lastTick = 99, qNo = 0, sc = null, hurried = false,
+      run = false, debt = 0, cur = 0, kinds = [];
     const meter = (justDone = -1) => {
-      $("#tsTrackWrap").innerHTML = streakTrack(p, goal, step, justDone);
+      $("#tsTrackWrap").innerHTML = streakTrack(p, goal, step, justDone, debt);
       // Progress is shown once: a badge on the scene plus the station track under it.
-      const bd = $("#tsBadge"); bd.innerHTML = `<span class="emoji">⭐</span> ${step} / ${goal}`;
+      const bd = $("#tsBadge"); bd.innerHTML = `<span class="emoji">⭐</span> ${step - debt} / ${goal}${debt ? ` <small class="tsDebt">↩ ${debt} to win back</small>` : ""}`;
       if (justDone >= 0) { bd.classList.remove("bump"); void bd.offsetWidth; bd.classList.add("bump"); }
     };
     // Fallback (no scene engine): the old flat avatar with a speech bubble.
@@ -1052,7 +1090,7 @@ GAME_DEFS.streak = {
     };
     const controls = () => {
       const C = $("#tsActs"); if (!C) return;
-      if (phase === "ask") C.innerHTML = `${lifeline ? `<button class="btn small ghost" data-s="5050">🎲 50:50 <kbd>H</kbd></button>` : ""}${skipLeft ? `<button class="btn small ghost" data-s="skip">⏭ Skip (1 left) <kbd>→</kbd></button>` : ""}`;
+      if (phase === "ask") C.innerHTML = `${lifeline ? `<button class="btn small ghost" data-s="5050">🎲 50:50 <kbd>H</kbd></button>` : ""}${run ? `<button class="btn small ghost" data-s="skip">⏭ Pass <kbd>→</kbd></button>` : skipLeft ? `<button class="btn small ghost" data-s="skip">⏭ Skip (1 left) <kbd>→</kbd></button>` : ""}`;
       else if (phase === "answered") C.innerHTML = `<button class="btn primary big" data-s="next">Next question ➜ <kbd>Space</kbd></button>`;
       else C.innerHTML = "";
       $$("[data-s]", C).forEach(b => b.onclick = () => act(b.dataset.s));
@@ -1069,10 +1107,27 @@ GAME_DEFS.streak = {
       const ok = i === correct;
       $$(".tsOpt").forEach((b, j) => { b.classList.toggle("right", j === correct); b.classList.toggle("wrong", j === i && !ok); b.classList.toggle("dim", j !== correct && j !== i); });
       App.result(ok, 1);
-      $("#tsFact").innerHTML = `<div class="msg ${ok ? "good" : "bad"}">${ok ? "✅ Correct!" : i < 0 ? "⏰ Time's up! That ends the run." : "❌ Not quite. That ends the run."}</div><div class="tsFactText">💡 ${esc(q.f)}</div>`;
-      fit(true);
+      cur = ok ? cur + 1 : 0; best = Math.max(best, cur);
+      const credit = q.credit ? ` <span class="tsCredit">📷 ${esc(q.credit)}</span>` : "";
+      if (run) {
+        // Run mode: never ends on a wrong answer. Wrong = back one step (never below the start), right = win one back first.
+        const slip = !ok && step - debt > 0, back = ok && debt > 0;
+        const msg = ok ? (back ? "✅ Correct! Step won back" : "✅ Correct!") : `${i < 0 ? "⏰ Time's up!" : "❌ Not quite."} ${slip ? "Back one step." : "No ground to lose yet."}`;
+        $("#tsFact").innerHTML = `<div class="msg ${ok ? "good" : "bad"}">${msg}</div><div class="tsFactText">💡 ${esc(q.f)}${credit}</div>`;
+        fit(true);
+        if (!ok || back) {
+          if (ok) { right++; debt--; Sound.good(); } else { if (slip) debt++; Sound.bad(); }
+          meter(ok ? step - debt - 1 : -1);
+          const line = ok ? rand(["Back on track!", "Phew! Won it back", "That's more like it!"]) : slip ? rand(["Oops! Back one", "Argh, so close!", "Slipped a step!"]) : rand(["Shake it off!", "Next one!"]);
+          if (sc) sc.say(line); else flat(ok ? "cheer" : "sad", line);
+          phase = "answered"; nextIn = 5; controls(); bar(); return;
+        }
+      } else {
+        $("#tsFact").innerHTML = `<div class="msg ${ok ? "good" : "bad"}">${ok ? "✅ Correct!" : i < 0 ? "⏰ Time's up! That ends the run." : "❌ Not quite. That ends the run."}</div><div class="tsFactText">💡 ${esc(q.f)}${credit}</div>`;
+        fit(true);
+      }
       if (ok) {
-        right++; step++; best = Math.max(best, step); Sound.good(); meter(step - 1);
+        right++; step++; Sound.good(); meter(step - 1);
         const won = step >= goal;
         phase = won ? "won" : "answered"; nextIn = sc ? 7 : 5; controls(); bar();
         const done = sc ? sc.advance(step) : (flat("cheer", won ? "We did it!!" : `${streakStations(p, goal)[step - 1].l} ✓`), Promise.resolve());
@@ -1106,16 +1161,35 @@ GAME_DEFS.streak = {
       box.style.setProperty(v, f);
       while (f > (factOnly ? .72 : .6) && overflows()) { f = Math.round((f - .05) * 100) / 100; box.style.setProperty(v, f); }
     };
+    // Run-mode pictures: the emoji clue, or a crop of a photo (celebrity eyes / a zoomed-in close-up).
+    const media = () => {
+      const m = $("#tsMedia"); if (!m) return;
+      if (!q.emoji && !q.img) { m.innerHTML = ""; m.style.display = "none"; return; }
+      m.style.display = "";
+      if (q.emoji) { m.innerHTML = `<div class="tsEmo emoji">${q.emoji}</div>`; return; }
+      m.innerHTML = `<canvas class="tsPic"></canvas>`;
+      const cv = m.firstChild, im = new Image(), want = q;
+      im.onload = () => {
+        if (!cv.isConnected || q !== want) return;
+        const W = im.naturalWidth, H = im.naturalHeight; let sx, sy, sw, sh;
+        if (q.box) { const [x, y, w, h] = q.box; sx = x * W; sy = y * H; sw = w * W; sh = h * H; }
+        else { const sz = .4 * Math.min(W, H); sx = clamp(q.focus[0] * W - sz / 2, 0, W - sz); sy = clamp(q.focus[1] * H - sz / 2, 0, H - sz); sw = sh = sz; }
+        cv.width = 480; cv.height = Math.round(480 * sh / sw);
+        cv.getContext("2d").drawImage(im, sx, sy, sw, sh, 0, 0, cv.width, cv.height); fit();
+      };
+      im.src = q.img;
+    };
     const act = (a) => {
       if (a === "5050") fifty();
+      else if (a === "skip" && phase === "ask" && run) { App.toast("⏭ Passed"); App.nextRound(true); }
       else if (a === "skip" && phase === "ask" && skipLeft > 0) { skipLeft--; App.toast("⏭ Question skipped. No skips left"); App.nextRound(true); }
       else if (a === "next" && phase === "answered") App.nextRound();
     };
     const this_ = {
       mount(stage) {
-        const s = App.session; p = s.streakCfg.person; goal = s.streakCfg.goal;
-        stage.innerHTML = `<div class="tsWrap">
-          <div class="tsQ"><div class="tsCat" id="tsCat"></div><div class="tsQText" id="tsQText"></div>
+        const s = App.session; p = s.streakCfg.person; goal = s.streakCfg.goal; run = s.streakCfg.mode === "run";
+        stage.innerHTML = `<div class="tsWrap ${run ? "run" : ""}">
+          <div class="tsQ"><div class="tsCat" id="tsCat"></div><div class="tsQRow"><div class="tsQText" id="tsQText"></div><div class="tsMedia" id="tsMedia"></div></div>
             <div class="tsOpts" id="tsOpts"></div>
             <div class="tsTimeRow"><div class="roundbar" id="tsTimer" style="width:100%"><i></i></div><b id="tsSecs"></b></div>
             <div class="tsActs" id="tsActs"></div>
@@ -1130,19 +1204,23 @@ GAME_DEFS.streak = {
         meter();
       },
       round(skipped) {
-        const pool = S.xmas ? TRIVIA.concat(XMAS_TRIVIA) : TRIVIA;
-        q = App.deck("trivia", pool, x => x.q).next();
+        if (run) {
+          // a shuffled bag of question kinds, never the same kind twice in a row
+          if (!kinds.length) { const last = this_.lastKind; kinds = shuffle(RUN_KINDS.concat(["trivia", "emoji"])); if (kinds[0] === last) kinds.push(kinds.shift()); }
+          const kind = kinds.shift(); this_.lastKind = kind;
+          q = runQuestion(kind) || runQuestion("trivia");
+        } else q = runQuestion("trivia");
         const order = shuffle([0, 1, 2, 3]); opts = order.map(i => q.a[i]); correct = order.indexOf(0);
         phase = "ask"; remain = STREAK_Q_SECS; removed = []; lastTick = 99; qNo++; hurried = false;
         $("#tsCat").textContent = `${q.c} · Question ${qNo}`;
         $("#tsQText").textContent = q.q;
         $("#tsOpts").innerHTML = opts.map((t, i) => `<button class="tsOpt" data-i="${i}"><span class="k">${i + 1}</span><span>${esc(t)}</span></button>`).join("");
         $$(".tsOpt").forEach(b => b.onclick = () => answer(+b.dataset.i));
-        $("#tsFact").innerHTML = ""; fit();
+        $("#tsFact").innerHTML = ""; media(); fit();
         const qt = $("#tsQText"); qt.style.animation = "none"; void qt.offsetWidth; qt.style.animation = "";
         if (sc) { sc.think(); if (skipped) sc.say("Skip it!"); }
         else flat("think", skipped ? "Skip it!" : null);
-        Host.set({ game: "Team Streak", answer: `${correct + 1}. ${q.a[0]}`, detail: q.q });
+        Host.set({ game: "Team Streak", answer: `${correct + 1}. ${q.a[0]}`, detail: q.emoji ? `${q.q} ${q.emoji}` : q.q });
         bar(); controls();
       },
       frame(dt) {
@@ -1162,7 +1240,7 @@ GAME_DEFS.streak = {
       onHint() { fifty(); },
       onKey(k) { if (/^[1-4]$/.test(k) && phase === "ask") { answer(+k - 1); return true; } return false; },
       pickingNumbers: () => phase === "ask",
-      stats: () => ({ step, goal, asked, right, best, person: p }),
+      stats: () => ({ step: step - debt, goal, asked, right, best, person: p, run }),
       destroy() { phase = "done"; if (sc) { sc.destroy(); sc = null; } },
     };
     return this_;
@@ -1289,7 +1367,7 @@ const App = {
       <header class="hero"><h1 class="title"><span class="emoji">${S.xmas ? "🎄" : "🎉"}</span> <span class="t1">Team</span> <span class="t2">Connect</span> <span class="t3">Games</span></h1>
       <div class="subtitle">${S.xmas ? "🎅 Christmas Edition: festive games to kick off the meeting!" : "Quick games to kick off the meeting. Pick one and go!"}</div></header>
       <section class="streakbanner">
-        <div class="sbText"><div class="sbKicker">★ Team game</div><h2><span class="emoji">🏆</span> Team Streak</h2><p>Trivia together. Get the run going to help a teammate reach their goal. One wrong answer ends it!</p>
+        <div class="sbText"><div class="sbKicker">★ Team game</div><h2><span class="emoji">🏆</span> Team Streak</h2><p>Trivia together to help a teammate reach their goal. Streak: one wrong ends it. Run: wrong sets you back one.</p>
           <div class="sbBtns"><button class="btn primary big" data-ts="3"><span class="emoji">⏱️</span> 3 min <kbd>T</kbd></button><button class="btn primary big" data-ts="5"><span class="emoji">⏱️</span> 5 min</button></div></div>
         <div class="sbStage"><div class="sbHeads">${heads}</div></div>
       </section>
@@ -1395,12 +1473,14 @@ const App = {
     draw();
   },
   streakSetup(mins) {
-    const st = { mins: mins || S.streakMins || 3, who: "" };
+    const st = { mins: mins || S.streakMins || 3, who: "", mode: S.streakMode || "streak" };
     const w = this.openModal("", (k) => { if (k === "escape") { this.closeModal(); return true; } if (k === "enter") { go(); return true; } return false; });
-    const go = () => { S.streakMins = st.mins; saveSettings(); this.closeModal(); this.startStreak(st.mins, st.who); };
+    const go = () => { S.streakMins = st.mins; S.streakMode = st.mode; saveSettings(); this.closeModal(); this.startStreak(st.mins, st.who, 0, st.mode); };
     const draw = () => {
       w.querySelector(".modal").innerHTML = `<h2>🏆 Team Streak</h2>
-        <div class="lbl">How long?</div><div class="row">${[3, 5].map(m => `<button class="chip ${st.mins === m ? "on" : ""}" data-m="${m}">⏱️ ${m} minutes · ${STREAK_GOAL[m]} in a row</button>`).join("")}</div>
+        <div class="lbl">Which mode?</div><div class="row"><button class="chip ${st.mode === "streak" ? "on" : ""}" data-md="streak">🔥 Streak: one wrong ends it</button><button class="chip ${st.mode === "run" ? "on" : ""}" data-md="run">🏃 Run: wrong = back one step</button></div>
+        <div class="note" style="margin:-.2rem 0 .4rem">${st.mode === "run" ? "Run mixes trivia, emoji puzzles, famous eyes and close-up photos. The run never dies: keep climbing until the clock runs out." : "Classic trivia. The first wrong answer ends the run."}</div>
+        <div class="lbl">How long?</div><div class="row">${[3, 5].map(m => `<button class="chip ${st.mins === m ? "on" : ""}" data-m="${m}">⏱️ ${m} minutes · ${streakGoal(st.mode, m)} ${st.mode === "run" ? "steps" : "in a row"}</button>`).join("")}</div>
         <div class="lbl">Who are we helping?</div>
         <div class="tsPick"><button class="tsPickOne ${st.who === "" ? "on" : ""}" data-w=""><div class="tsPickIc emoji">🎲</div><small>Random</small></button>
           ${TEAM.map(t => `<button class="tsPickOne ${st.who === t.id ? "on" : ""}" data-w="${t.id}">${drawTeammate(t, "idle", S.xmas, true)}<small>${esc(t.name)}</small></button>`).join("")}</div>
@@ -1408,14 +1488,15 @@ const App = {
         <div class="foot"><button class="btn" data-x="cancel">Cancel <kbd>Esc</kbd></button><button class="btn primary big" data-x="go">Let's play ▶ <kbd>Enter</kbd></button></div>`;
       const m = w.querySelector(".modal");
       $$("[data-m]", m).forEach(b => b.onclick = () => { st.mins = +b.dataset.m; draw(); });
+      $$("[data-md]", m).forEach(b => b.onclick = () => { st.mode = b.dataset.md; draw(); });
       $$("[data-w]", m).forEach(b => b.onclick = () => { st.who = b.dataset.w; draw(); });
       $("[data-x=cancel]", m).onclick = () => this.closeModal(); $("[data-x=go]", m).onclick = go;
     };
     draw();
   },
-  startStreak(mins, who, secsLeft) {
+  startStreak(mins, who, secsLeft, mode = "streak") {
     const person = pickTeammate(who);
-    this.startSession({ games: ["streak"], total: secsLeft || mins * 60, teams: null, streak: { person, goal: STREAK_GOAL[mins] || 5, mins, who } });
+    this.startSession({ games: ["streak"], total: secsLeft || mins * 60, teams: null, streak: { person, goal: streakGoal(mode, mins), mins, who, mode } });
   },
   streakEnd(win) {
     const s = this.session; if (!s || this.screen === "wrap") return;
@@ -1685,7 +1766,7 @@ const App = {
   },
   again() {
     const c = this.session.cfg;
-    if (c.streak) { const left = this.session.leftover || 0; this.startStreak(c.streak.mins, c.streak.who, left >= 5 ? left : 0); return; }
+    if (c.streak) { const left = this.session.leftover || 0; this.startStreak(c.streak.mins, c.streak.who, left >= 5 ? left : 0, c.streak.mode); return; }
     this.startSession({ games: c.games.slice(), total: c.total, roundLimit: c.roundLimit || 0, teams: c.teams ? c.teams.map(n => ({ name: n, score: 0 })) : null });
   },
 
