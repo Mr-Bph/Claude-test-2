@@ -1797,6 +1797,8 @@ const App = {
     if (k === "p") { this.togglePause(); return handled(); }
     if (this.screen !== "game" || !this.game) return;
     if (this.paused) { if (k === " ") { this.togglePause(); handled(); } return; }
+    // games with a dial (Guess the Year) can take the arrow keys, held down or not; otherwise → skips
+    if ((k === "arrowright" || k === "arrowleft") && this.game.onArrow && this.game.onArrow(k === "arrowright" ? 1 : -1, e.shiftKey)) return handled();
     if (e.repeat) return handled();
     if (/^[1-9]$/.test(k)) {
       if (this.game.pickingNumbers() && this.game.onKey(k)) return handled();
