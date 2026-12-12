@@ -305,6 +305,11 @@ const SpotKit = (() => {
   return { make, render };
 })();
 
+// Photo pairs: a = the original, b = the edited copy, both 4:3 and drawn into the same 400×300 box
+// as the generated scenes, so clicks, hints and circles work the same way.
+const spotImg = k => (typeof SPOT_IMAGES !== "undefined" && SPOT_IMAGES[k]) || "";
+const spotPhotoSvg = (ph, side, id) => `<svg viewBox="0 0 ${SPOT_VW} ${SPOT_VH}" class="spotsvg" id="${id}" role="img" aria-label="Photo ${side === "left" ? "A" : "B"}"><image href="${spotImg(side === "left" ? ph.a : ph.b)}" width="${SPOT_VW}" height="${SPOT_VH}" preserveAspectRatio="xMidYMid slice"/><g class="marks"></g></svg>`;
+
 GAME_DEFS.spot = {
   id: "spot", name: "Spot the Difference", icon: "🔎", color: "#1f8fe0", isNew: true,
   desc: "Two scenes, a handful of sneaky changes. Call them out!",
@@ -350,6 +355,7 @@ GAME_DEFS.spot = {
       if (!all && found.size < sc.diffs.length && !missLogged) { missLogged = true; App.result(false); }
       $("#smsg").innerHTML = all ? `<div class="msg good">🎉 All ${sc.diffs.length} found${remain > 0 ? ` with ${Math.ceil(remain)}s to spare` : ""}!</div>`
         : `<div class="msg">${found.size} of ${sc.diffs.length} found. The orange circles show the rest.</div>`;
+      if (sc.photo && sc.photo.credit) $("#smsg").insertAdjacentHTML("beforeend", `<div class="note" style="font-size:1.1rem">📷 ${esc(sc.photo.credit)}</div>`);
       Sound.chime();
       bar(); controls(); hostList();
     };
@@ -384,12 +390,20 @@ GAME_DEFS.spot = {
       },
       round() {
         level = n === 0 ? 0 : n === 1 ? 1 : 2; n++;
-        scene = App.deck("spot", xmasPick(SPOT_SCENES, XMAS_SPOT_SCENES), x => x.id).next();
-        let tries = 0; do { sc = SpotKit.make(scene, level); } while (sc.diffs.length < (level >= 2 ? 6 : 5) && ++tries < 12);
+        const photos = typeof SPOT_PHOTOS !== "undefined" ? SPOT_PHOTOS.filter(x => spotImg(x.a) && spotImg(x.b)) : [];
+        if (photos.length) {
+          // real photo pairs (src/content/spot-photos.js, built by tools/spot) take priority over the drawn scenes
+          const ph = App.deck("spot-photo", photos, x => x.id).next();
+          scene = { name: ph.name }; sc = { photo: ph, diffs: ph.diffs.map(d => ({ ...d })) };
+        } else {
+          scene = App.deck("spot", xmasPick(SPOT_SCENES, XMAS_SPOT_SCENES), x => x.id).next();
+          let tries = 0; do { sc = SpotKit.make(scene, level); } while (sc.diffs.length < (level >= 2 ? 6 : 5) && ++tries < 12);
+        }
         found = new Set(); phase = "play"; remain = SPOT_SECS; lastTick = 99; missLogged = false; hinted = 0;
-        $("#spA").innerHTML = SpotKit.render(sc, "left", "spotA"); $("#spB").innerHTML = SpotKit.render(sc, "right", "spotB");
+        const draw = (side, id) => sc.photo ? spotPhotoSvg(sc.photo, side, id) : SpotKit.render(sc, side, id);
+        $("#spA").innerHTML = draw("left", "spotA"); $("#spB").innerHTML = draw("right", "spotB");
         ["spotA", "spotB"].forEach(id => $("#" + id).addEventListener("pointerdown", onClick));
-        $("#scat").textContent = `${scene.name} · ${level === 0 ? "Warm-up" : level === 1 ? "Getting trickier" : "Tricky"} · find ${sc.diffs.length}`;
+        $("#scat").textContent = sc.photo ? `${scene.name} · find ${sc.diffs.length}` : `${scene.name} · ${level === 0 ? "Warm-up" : level === 1 ? "Getting trickier" : "Tricky"} · find ${sc.diffs.length}`;
         $("#smsg").innerHTML = "";
         dots(); bar(); controls(); hostList();
         App.setStatus(`<span class="ptsbadge">1 pt each</span>`);

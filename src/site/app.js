@@ -1002,7 +1002,8 @@ function drawMii(L, mood = "idle", hat = false) {
 const STREAK_GOAL = { 3: 5, 5: 8 };    // minutes -> correct answers in a row needed
 const STREAK_Q_SECS = 20;              // seconds to answer each question
 /* Run mode: the same scenes, but a wrong answer (or a time-out) only sets the team back one step.
-   Questions are a multiple-choice mix of trivia, Emoji Decoder, Famous Features eyes and Zoom Out close-ups. */
+   Questions mix trivia, Emoji Decoder, Famous Features eyes and Zoom Out close-ups. Emoji and eyes questions are
+   open (no options, which would give them away): the team calls it out, the host shows the answer and marks it. */
 const RUN_GOAL = { 3: 6, 5: 10 };      // minutes -> steps needed in Run mode
 const RUN_KINDS = ["trivia", "emoji", "face", "zoom"];
 const RUN_WORD = { movie: "movie", tv: "TV show", song: "song", phrase: "saying", aussie: "Aussie thing", xmas: "Christmas thing" };
@@ -1020,12 +1021,12 @@ const pad = (b, k) => { const [x, y, w, h] = b, dx = w * k, dy = h * k; const nx
 const runQuestion = (kind) => {
   if (kind === "emoji") {
     const pool = xmasPick(EMOJI_PUZZLES, XMAS_EMOJI_PUZZLES), x = App.deck("run-emoji", pool, y => y.a).next();
-    return { c: `🧩 Emoji decoder · ${catLabel(x)}`, q: `Which ${RUN_WORD[x.c] || "one"} is this?`, emoji: x.e, a: [x.a, ...runOthers(pool, x.a, y => y.a, y => y.c === x.c)], f: `${x.e} = ${x.a}` };
+    return { c: `🧩 Emoji decoder · ${catLabel(x)}`, q: `Which ${RUN_WORD[x.c] || "one"} is this?`, emoji: x.e, open: true, a: [x.a, ...runOthers(pool, x.a, y => y.a, y => y.c === x.c)], f: `${x.e} = ${x.a}` };
   }
   if (kind === "face") {
     const pool = celebPool(); if (pool.length < 4) return null;
     const x = App.deck("run-face", pool, y => y.n).next();
-    return { c: "🕵️ Famous features", q: "Whose eyes are these?", img: celebImg(x.photo), box: pad(x.eyes, .18), a: [x.n, ...runOthers(pool, x.n, y => y.n)], f: `${x.n}: ${x.m}`, credit: x.credit };
+    return { c: "🕵️ Famous features", q: "Whose eyes are these?", open: true, img: celebImg(x.photo), box: pad(x.eyes, .18), a: [x.n, ...runOthers(pool, x.n, y => y.n)], f: `${x.n}: ${x.m}`, credit: x.credit };
   }
   if (kind === "zoom") {
     const pool = zoomPhotoPool(); if (pool.length < 4) return null;
@@ -1058,7 +1059,7 @@ GAME_DEFS.streak = {
   desc: "Answer trivia as a team to help a teammate reach their goal.",
   rules: ["Answer trivia together. Every correct answer moves your teammate one step closer to their goal.",
           "Streak: the first wrong answer ends it. Run: a wrong answer sets you back one step."],
-  keys: [["1–4", "Answer"], ["Space", "Next"], ["H", "50:50"]],
+  keys: [["1–4", "Answer"], ["Space", "Next / show answer"], ["Y / N", "Mark emoji & eyes answers (Run)"], ["H", "50:50"]],
   intro(s) {
     const p = s.streakCfg.person, goal = s.streakCfg.goal, t = s.cfg.total, run = s.streakCfg.mode === "run";
     const within = t % 60 === 0 ? `${t / 60} minutes` : `the ${fmtTime(t)} left`;
@@ -1090,7 +1091,9 @@ GAME_DEFS.streak = {
     };
     const controls = () => {
       const C = $("#tsActs"); if (!C) return;
-      if (phase === "ask") C.innerHTML = `${lifeline ? `<button class="btn small ghost" data-s="5050">🎲 50:50 <kbd>H</kbd></button>` : ""}${run ? `<button class="btn small ghost" data-s="skip">⏭ Pass <kbd>→</kbd></button>` : skipLeft ? `<button class="btn small ghost" data-s="skip">⏭ Skip (1 left) <kbd>→</kbd></button>` : ""}`;
+      if (phase === "ask" && q.open) C.innerHTML = `<button class="btn good" data-s="yes">✅ Got it <kbd>Y</kbd></button><button class="btn primary big" data-s="show">👀 Show answer <kbd>Space</kbd></button><button class="btn small ghost" data-s="skip">⏭ Pass <kbd>→</kbd></button>`;
+      else if (phase === "check") C.innerHTML = `<button class="btn good big" data-s="yes">✅ They got it <kbd>Y</kbd></button><button class="btn bad big" data-s="no">❌ Missed it <kbd>N</kbd></button>`;
+      else if (phase === "ask") C.innerHTML = `${lifeline ? `<button class="btn small ghost" data-s="5050">🎲 50:50 <kbd>H</kbd></button>` : ""}${run ? `<button class="btn small ghost" data-s="skip">⏭ Pass <kbd>→</kbd></button>` : skipLeft ? `<button class="btn small ghost" data-s="skip">⏭ Skip (1 left) <kbd>→</kbd></button>` : ""}`;
       else if (phase === "answered") C.innerHTML = `<button class="btn primary big" data-s="next">Next question ➜ <kbd>Space</kbd></button>`;
       else C.innerHTML = "";
       $$("[data-s]", C).forEach(b => b.onclick = () => act(b.dataset.s));
@@ -1101,18 +1104,33 @@ GAME_DEFS.streak = {
       b.querySelector("i").style.width = clamp(remain / STREAK_Q_SECS, 0, 1) * 100 + "%"; b.classList.toggle("low", remain <= 5);
       $("#tsSecs").textContent = phase === "ask" ? Math.ceil(remain) + "s" : phase === "answered" ? `Next in ${Math.max(0, Math.ceil(nextIn))}s` : "";
     };
+    // Open questions: show the answer (on Space or when time runs out), then the host marks it.
+    const show = (timedOut) => {
+      if (phase !== "ask" || !q.open) return;
+      phase = "check"; Sound.chime();
+      $("#tsOpts").innerHTML = `<div class="tsAns shown">${timedOut ? `<small>⏰ Time's up! Did they get it?</small>` : ""}<b>${esc(q.a[0])}</b></div>`;
+      fit(); controls(); bar();
+    };
+    const mark = (ok) => {
+      if (phase === "ask" && q.open && ok) show(false);
+      if (phase !== "check") return;
+      phase = "ask"; settle(ok, false);
+    };
     const answer = (i) => {
-      if (phase !== "ask" || removed.includes(i)) return;
-      asked++;
+      if (phase !== "ask" || removed.includes(i) || q.open) return;
       const ok = i === correct;
       $$(".tsOpt").forEach((b, j) => { b.classList.toggle("right", j === correct); b.classList.toggle("wrong", j === i && !ok); b.classList.toggle("dim", j !== correct && j !== i); });
+      settle(ok, i < 0);
+    };
+    const settle = (ok, timedOut) => {
+      asked++;
       App.result(ok, 1);
       cur = ok ? cur + 1 : 0; best = Math.max(best, cur);
       const credit = q.credit ? ` <span class="tsCredit">📷 ${esc(q.credit)}</span>` : "";
       if (run) {
         // Run mode: never ends on a wrong answer. Wrong = back one step (never below the start), right = win one back first.
         const slip = !ok && step - debt > 0, back = ok && debt > 0;
-        const msg = ok ? (back ? "✅ Correct! Step won back" : "✅ Correct!") : `${i < 0 ? "⏰ Time's up!" : "❌ Not quite."} ${slip ? "Back one step." : "No ground to lose yet."}`;
+        const msg = ok ? (back ? "✅ Correct! Step won back" : "✅ Correct!") : `${timedOut ? "⏰ Time's up!" : "❌ Not quite."} ${slip ? "Back one step." : "No ground to lose yet."}`;
         $("#tsFact").innerHTML = `<div class="msg ${ok ? "good" : "bad"}">${msg}</div><div class="tsFactText">💡 ${esc(q.f)}${credit}</div>`;
         fit(true);
         if (!ok || back) {
@@ -1123,7 +1141,7 @@ GAME_DEFS.streak = {
           phase = "answered"; nextIn = 5; controls(); bar(); return;
         }
       } else {
-        $("#tsFact").innerHTML = `<div class="msg ${ok ? "good" : "bad"}">${ok ? "✅ Correct!" : i < 0 ? "⏰ Time's up! That ends the run." : "❌ Not quite. That ends the run."}</div><div class="tsFactText">💡 ${esc(q.f)}${credit}</div>`;
+        $("#tsFact").innerHTML = `<div class="msg ${ok ? "good" : "bad"}">${ok ? "✅ Correct!" : timedOut ? "⏰ Time's up! That ends the run." : "❌ Not quite. That ends the run."}</div><div class="tsFactText">💡 ${esc(q.f)}${credit}</div>`;
         fit(true);
       }
       if (ok) {
@@ -1135,12 +1153,12 @@ GAME_DEFS.streak = {
       } else {
         // Strict streak: the first wrong answer (or a time-out) ends the run.
         phase = "lost"; Sound.bad(); controls(); bar();
-        const done = sc ? sc.fail(i < 0) : (flat("sad", i < 0 ? "Too slow!" : "Noooo!"), Promise.resolve());
+        const done = sc ? sc.fail(timedOut) : (flat("sad", timedOut ? "Too slow!" : "Noooo!"), Promise.resolve());
         Promise.all([done, new Promise(r => setTimeout(r, 2600))]).then(() => setTimeout(() => { if (App.game === this_) App.streakEnd(false); }, 1200));
       }
     };
     const fifty = () => {
-      if (phase !== "ask" || !lifeline) return;
+      if (phase !== "ask" || !lifeline || q.open) return;
       lifeline = false; removed = shuffle([0, 1, 2, 3].filter(j => j !== correct)).slice(0, 2);
       removed.forEach(j => $$(".tsOpt")[j].classList.add("gone")); Sound.whoosh(); App.toast("🎲 50:50: two wrong answers gone"); controls();
       if (sc) sc.say("50:50, nice!");
@@ -1181,6 +1199,9 @@ GAME_DEFS.streak = {
     };
     const act = (a) => {
       if (a === "5050") fifty();
+      else if (a === "show") show(false);
+      else if (a === "yes") mark(true);
+      else if (a === "no") mark(false);
       else if (a === "skip" && phase === "ask" && run) { App.toast("⏭ Passed"); App.nextRound(true); }
       else if (a === "skip" && phase === "ask" && skipLeft > 0) { skipLeft--; App.toast("⏭ Question skipped. No skips left"); App.nextRound(true); }
       else if (a === "next" && phase === "answered") App.nextRound();
@@ -1214,13 +1235,13 @@ GAME_DEFS.streak = {
         phase = "ask"; remain = STREAK_Q_SECS; removed = []; lastTick = 99; qNo++; hurried = false;
         $("#tsCat").textContent = `${q.c} · Question ${qNo}`;
         $("#tsQText").textContent = q.q;
-        $("#tsOpts").innerHTML = opts.map((t, i) => `<button class="tsOpt" data-i="${i}"><span class="k">${i + 1}</span><span>${esc(t)}</span></button>`).join("");
+        $("#tsOpts").innerHTML = q.open ? `<div class="tsAns">🗣️ Call it out!</div>` : opts.map((t, i) => `<button class="tsOpt" data-i="${i}"><span class="k">${i + 1}</span><span>${esc(t)}</span></button>`).join("");
         $$(".tsOpt").forEach(b => b.onclick = () => answer(+b.dataset.i));
         $("#tsFact").innerHTML = ""; media(); fit();
         const qt = $("#tsQText"); qt.style.animation = "none"; void qt.offsetWidth; qt.style.animation = "";
         if (sc) { sc.think(); if (skipped) sc.say("Skip it!"); }
         else flat("think", skipped ? "Skip it!" : null);
-        Host.set({ game: "Team Streak", answer: `${correct + 1}. ${q.a[0]}`, detail: q.emoji ? `${q.q} ${q.emoji}` : q.q });
+        Host.set({ game: "Team Streak", answer: q.open ? q.a[0] : `${correct + 1}. ${q.a[0]}`, detail: q.emoji ? `${q.q} ${q.emoji}` : q.q });
         bar(); controls();
       },
       frame(dt) {
@@ -1228,18 +1249,25 @@ GAME_DEFS.streak = {
           remain -= dt / 1000; const s = Math.ceil(remain);
           if (s <= 5 && s > 0 && s < lastTick) { lastTick = s; Sound.tick(); }
           if (remain <= 5 && !hurried) { hurried = true; if (sc) sc.hurry(); }
-          if (remain <= 0) { remain = 0; answer(-1); }
+          if (remain <= 0) { remain = 0; if (q.open) show(true); else answer(-1); }
           bar();
         } else if (phase === "answered") {
           nextIn -= dt / 1000; bar();
           if (nextIn <= 0) App.nextRound();
         }
       },
-      onSpace() { act("next"); },
+      onSpace() { act(phase === "ask" && q.open ? "show" : "next"); },
       onSkip() { act("skip"); },
       onHint() { fifty(); },
-      onKey(k) { if (/^[1-4]$/.test(k) && phase === "ask") { answer(+k - 1); return true; } return false; },
-      pickingNumbers: () => phase === "ask",
+      onKey(k) {
+        if (q && q.open && (phase === "ask" || phase === "check")) {
+          if (k === "y") { mark(true); return true; }
+          if (k === "n" && phase === "check") { mark(false); return true; }
+          if (k === "enter") { act(phase === "ask" ? "show" : "yes"); return true; }
+        }
+        if (/^[1-4]$/.test(k) && phase === "ask") { answer(+k - 1); return true; } return false;
+      },
+      pickingNumbers: () => phase === "ask" && !q.open,
       stats: () => ({ step: step - debt, goal, asked, right, best, person: p, run }),
       destroy() { phase = "done"; if (sc) { sc.destroy(); sc = null; } },
     };

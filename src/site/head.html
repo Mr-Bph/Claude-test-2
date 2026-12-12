@@ -361,6 +361,10 @@ html[data-theme="dark"] .zoomframe{background:#f3efff}
 .tsQ{--fit:1;--fitf:1}
 .tsQText{font-family:var(--display);font-size:calc(2.6rem * var(--fit));font-weight:700;line-height:1.15;animation:pop .45s}
 .tsOpts{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.tsAns{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;min-height:calc(5.2rem * var(--fit));padding:.6rem 1rem;border:.2rem dashed var(--line);border-radius:1.1rem;font-weight:800;font-size:calc(1.5rem * var(--fit));color:var(--ink2);text-align:center}
+.tsAns.shown{border-style:solid;border-color:var(--good,#2fa84f);background:color-mix(in srgb,var(--good,#2fa84f) 14%,transparent);color:var(--ink);animation:pop .35s}
+.tsAns.shown b{font-size:calc(2.1rem * var(--fit))}
+.tsAns small{font-size:1rem;color:var(--ink2)}
 .tsOpt{display:flex;align-items:center;gap:.8rem;text-align:left;font-weight:800;font-size:calc(1.65rem * var(--fit));padding:calc(.65rem * var(--fit)) 1rem;border:.2rem solid var(--line);border-radius:1.1rem;
   background:var(--panel);color:var(--ink);box-shadow:0 .22rem 0 var(--line);transition:transform .1s,background .2s,opacity .3s;min-height:4.6rem}
 .tsOpt:hover{transform:translateY(-.15rem)}

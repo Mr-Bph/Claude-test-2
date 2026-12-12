@@ -1,0 +1,177 @@
+{
+ "_help": "Each puzzle: a photo in raw/, a 4:3 crop (cx = horizontal centre, 0-1) and a list of edits. Coordinates are pixels on the 1000x750 working image (see the grid sheet that make_spot.py saves). Edit types: hue (recolour pixels in a box whose hue is in [from_lo, from_hi] degrees to 'to' degrees), inpaint (paint over a box from its surroundings), patch (cover a box with a copy shifted by dx, dy). x, y, r place the answer circle; desc is what the host sees.",
+ "puzzles": [
+  {
+   "id": "bathing-boxes-close",
+   "name": "🏖️ Brighton bathing boxes",
+   "raw": "bathing-boxes-close.jpg",
+   "cx": 0.5,
+   "credit": "Bernard Spragg. NZ · CC0",
+   "src": "https://commons.wikimedia.org/wiki/File:Bathing_Boxes_Brighton_18_(8110497524).jpg",
+   "edits": [
+    {
+     "type": "hue",
+     "box": [
+      622,
+      352,
+      712,
+      688
+     ],
+     "from_lo": 40,
+     "from_hi": 70,
+     "to": 330,
+     "sat": 0.25,
+     "x": 667,
+     "y": 520,
+     "r": 70,
+     "desc": "The yellow door is now pink"
+    },
+    {
+     "type": "hue",
+     "box": [
+      760,
+      160,
+      872,
+      338
+     ],
+     "from_lo": 225,
+     "from_hi": 335,
+     "to": 25,
+     "sat": 0.06,
+     "x": 815,
+     "y": 250,
+     "r": 60,
+     "desc": "The purple roof trim turned orange"
+    },
+    {
+     "type": "inpaint",
+     "box": [
+      428,
+      0,
+      455,
+      96
+     ],
+     "x": 441,
+     "y": 42,
+     "r": 45,
+     "desc": "The spire on top of the blue box is gone"
+    },
+    {
+     "type": "patch",
+     "box": [
+      195,
+      398,
+      238,
+      454
+     ],
+     "dx": 0,
+     "dy": 80,
+     "x": 216,
+     "y": 426,
+     "r": 32,
+     "desc": "A padlock is missing from the yellow door"
+    },
+    {
+     "type": "patch",
+     "box": [
+      421,
+      548,
+      441,
+      580
+     ],
+     "dx": 0,
+     "dy": -46,
+     "x": 430,
+     "y": 564,
+     "r": 28,
+     "desc": "The latch on the blue box is gone"
+    }
+   ]
+  },
+  {
+   "id": "bathing-boxes-row",
+   "name": "🏖️ A row of bathing boxes",
+   "raw": "bathing-boxes-row.jpg",
+   "cx": 0.5,
+   "credit": "Bernard Spragg. NZ · CC0",
+   "src": "https://commons.wikimedia.org/wiki/File:Bathing_Boxes_Brighton_1_(9544970800).jpg",
+   "edits": [
+    {
+     "type": "hue",
+     "box": [
+      596,
+      255,
+      700,
+      380
+     ],
+     "from_lo": 90,
+     "from_hi": 170,
+     "to": 0,
+     "sat": 0.2,
+     "x": 645,
+     "y": 315,
+     "r": 62,
+     "desc": "The green roof turned red"
+    },
+    {
+     "type": "patch",
+     "box": [
+      236,
+      106,
+      270,
+      146
+     ],
+     "x": 253,
+     "y": 140,
+     "r": 36,
+     "desc": "The white knob on the post is gone",
+     "dx": -44,
+     "dy": 0
+    },
+    {
+     "type": "patch",
+     "box": [
+      426,
+      166,
+      448,
+      250
+     ],
+     "x": 437,
+     "y": 208,
+     "r": 42,
+     "desc": "The red pole behind the roof is gone",
+     "dx": 36,
+     "dy": 0
+    },
+    {
+     "type": "patch",
+     "box": [
+      500,
+      588,
+      580,
+      636
+     ],
+     "dx": 130,
+     "dy": 40,
+     "x": 540,
+     "y": 612,
+     "r": 46,
+     "desc": "The little bush on the sand is gone"
+    },
+    {
+     "type": "inpaint",
+     "box": [
+      803,
+      105,
+      830,
+      158
+     ],
+     "x": 816,
+     "y": 132,
+     "r": 36,
+     "desc": "The sign on the pole is missing"
+    }
+   ]
+  }
+ ]
+}
