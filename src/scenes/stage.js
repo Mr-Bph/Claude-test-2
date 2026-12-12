@@ -9,6 +9,8 @@
      sc.advance(step)    a correct answer: play station `step-1`, move on    (correct)
                          when step === goal this plays the winning finale
      sc.fail(timeout)    the wrong answer that ends the run                  (wrong / time out)
+     sc.retreat(step)    Run mode: a wrong answer sends them back. Undo station `step` (untick it, put
+                         back what it gave them) and return to it, so advance(step+1) can replay it
      sc.destroy()
    Scenes are registered in SCENE_BUILDERS by teammate id. Anyone without a bespoke world gets
    the stepping-stone path scene below (until their own scene is built).
@@ -121,6 +123,11 @@ const SceneKit = {
       },
       get dead() { return dead; },
       // Swing helper: adds a puppet swing at the end of tl and returns the moment of impact.
+      // Run mode: a wrong answer sends the teammate back a station. Shared pieces for each scene's retreat().
+      untick(t) { if (t) { gsap.killTweensOf(t); gsap.to(t, { opacity: 0, duration: .35 }); } },
+      oops(a, line) { return gsap.timeline().add(() => { a.pup.face("sad"); S.say(a, line, 2.6); }).add(a.pup.slump()).add(a.pup.unslump(), "+=.35"); },
+      // walk back facing the way they're going, then turn round again
+      turned(a, tl) { return gsap.timeline().add(() => { a.flip = -1; }).add(tl).add(() => { a.flip = 1; }); },
       swingInto(tl, pup, putt) { const t0 = tl.duration(), sw = pup.swing(() => {}, putt); tl.add(sw, t0); return t0 + sw.labels.impact; },
       destroy() { dead = true; gsap.ticker.remove(render); if (busy) busy.kill(); actors.forEach(a => a.pup.destroy()); gsap.killTweensOf(cam); root.remove(); },
     };
@@ -179,6 +186,11 @@ function pathScene(host, person, goal, stations) {
       else tl.add(hero.pup.jump(30)).add(hop(xs[i + 1]), "-=.2").add(() => S.say(hero, stations[i].l + " ✓"), "-=.4");
       return S.run(tl);
     },
+    retreat(step) {
+      const e = stones[step] && stones[step].querySelector("ellipse");
+      if (e) { e.setAttribute("fill", "rgba(255,255,255,.22)"); e.setAttribute("stroke-dasharray", "7 6"); }
+      return S.run(gsap.timeline().add(S.oops(hero, "Back we go!")).add(S.turned(hero, hop(xs[step]))));
+    },
     fail(timeout) { return S.run(gsap.timeline().add(hero.pup.slump()).add(() => S.say(hero, timeout ? "Too slow!" : "Noooo!", 3), 0)); },
     say(t) { S.say(hero, t); },
     destroy() { S.destroy(); },
@@ -192,7 +204,7 @@ const Scenes = {
     const sc = (SCENE_BUILDERS[person.id] || pathScene)(host, person, goal, stations), S = SceneKit.last;
     // Every scene builds its next action from the teammate's current spot. When answers come quickly the previous
     // action may still be playing, so finish it first; otherwise the camera aims at the old station and whips forward.
-    if (sc && S) ["advance", "fail"].forEach(k => {
+    if (sc && S) ["advance", "fail", "retreat"].forEach(k => {
       const f = sc[k]; if (!f) return;
       sc[k] = function (...a) { const w = S.catchUp(); return w ? w.then(() => S.dead ? undefined : f.apply(sc, a)) : f.apply(sc, a); };
     });

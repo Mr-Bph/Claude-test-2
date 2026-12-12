@@ -947,7 +947,6 @@
      ],
      "dx": 0,
      "dy": 84,
-     "feather": 5,
      "x": 876,
      "y": 515,
      "r": 70,
@@ -976,13 +975,13 @@
       510,
       634
      ],
-     "dx": 0,
+     "dx": -60,
      "dy": 92,
-     "feather": 5,
      "x": 412,
      "y": 590,
      "r": 80,
-     "desc": "The striped rug is gone"
+     "desc": "The striped rug is gone",
+     "grow": 1.1
     },
     {
      "type": "patch",
@@ -997,7 +996,8 @@
      "x": 736,
      "y": 152,
      "r": 35,
-     "desc": "The ceiling vent above the fridge is gone"
+     "desc": "The ceiling vent above the fridge is gone",
+     "grow": 1.35
     }
    ]
   },
@@ -1066,7 +1066,6 @@
      ],
      "dx": 62,
      "dy": 0,
-     "feather": 4,
      "x": 625,
      "y": 331,
      "r": 40,
@@ -1082,7 +1081,6 @@
      ],
      "dx": 243,
      "dy": -12,
-     "feather": 6,
      "x": 138,
      "y": 587,
      "r": 55,
@@ -1235,11 +1233,13 @@
      ],
      "dx": -33,
      "dy": 0,
-     "feather": 3,
      "x": 277,
      "y": 341,
      "r": 28,
-     "desc": "The green gumdrop on the front roof is red"
+     "desc": "The green gumdrop on the front roof is red",
+     "plain": true,
+     "rect": true,
+     "feather": 3
     },
     {
      "type": "hue",

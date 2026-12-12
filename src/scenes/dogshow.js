@@ -255,6 +255,14 @@ SCENE_BUILDERS.sunila = function dogShowScene(host, person, goal, stations) {
       }
       return S.run(tl);
     },
+    retreat(s) {
+      stopRoutine();
+      const w = walkOn(xs[s]); w.add(() => { dog.flip = -1; }, .01).add(() => { dog.flip = 1; });
+      const tl = settle(gsap.timeline()).add(S.oops(hero, "Let's try that one again"))
+        .add(() => S.untick(world.querySelectorAll(".ds-tick")[s]), "<")
+        .add(S.turned(hero, w)).add(() => { at = s; hero.pup.face("idle"); });
+      return S.run(tl);
+    },
     fail(timeout) {
       stopRoutine();
       const k = sel[at], x = xs[at], tl = settle(gsap.timeline()).add(cue());

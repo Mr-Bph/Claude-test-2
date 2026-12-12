@@ -1046,12 +1046,12 @@ const pickTeammate = (fixedId) => {
   const p = rand(pool.length ? pool : TEAM); S.lastStreakPerson = p.id; saveSettings(); return p;
 };
 const streakStations = (p, goal) => stationIndexes(p.stations.length, goal).map(i => p.stations[i]); // spread out, always ending on the goal
-// step = stations reached; debt = Run-mode setbacks still to win back (shown as orange "slipped" stations).
-const streakTrack = (p, goal, step, justDone, debt = 0) => {
-  const st = streakStations(p, goal), cols = goal > 6 ? 5 : 3, eff = step - debt;
+// step = stations reached. lost = the station just given back in Run mode (flashes orange).
+const streakTrack = (p, goal, step, justDone, lost = -1) => {
+  const st = streakStations(p, goal), cols = goal > 6 ? 5 : 3;
   return `<div class="tsTrack" style="grid-template-columns:repeat(${cols},1fr)">${st.map((s, i) => {
-    const cls = i < eff ? "done" : i < step ? "slip" + (i === eff ? " next" : "") : i === step && !debt ? "next" : "todo";
-    return `<div class="tsNode ${cls} ${i === justDone ? "pop" : ""}"><span class="emoji">${s.e}</span><small>${esc(s.l)}</small>${i < eff ? `<b class="tick">✓</b>` : i < step ? `<b class="tick back">↩</b>` : ""}</div>`;
+    const cls = i < step ? "done" : i === step ? "next" : "todo";
+    return `<div class="tsNode ${cls} ${i === justDone ? "pop" : ""} ${i === lost ? "lost" : ""}"><span class="emoji">${s.e}</span><small>${esc(s.l)}</small>${i < step ? `<b class="tick">✓</b>` : ""}</div>`;
   }).join("")}</div>`;
 };
 GAME_DEFS.streak = {
@@ -1076,11 +1076,11 @@ GAME_DEFS.streak = {
   create() {
     let p, goal, step = 0, best = 0, q, opts = [], correct = 0, phase = "ask", remain = 0, nextIn = 0,
       lifeline = true, skipLeft = 1, removed = [], asked = 0, right = 0, lastTick = 99, qNo = 0, sc = null, hurried = false,
-      run = false, debt = 0, cur = 0, kinds = [];
-    const meter = (justDone = -1) => {
-      $("#tsTrackWrap").innerHTML = streakTrack(p, goal, step, justDone, debt);
+      run = false, cur = 0, kinds = [];
+    const meter = (justDone = -1, lost = -1) => {
+      $("#tsTrackWrap").innerHTML = streakTrack(p, goal, step, justDone, lost);
       // Progress is shown once: a badge on the scene plus the station track under it.
-      const bd = $("#tsBadge"); bd.innerHTML = `<span class="emoji">⭐</span> ${step - debt} / ${goal}${debt ? ` <small class="tsDebt">↩ ${debt} to win back</small>` : ""}`;
+      const bd = $("#tsBadge"); bd.innerHTML = `<span class="emoji">⭐</span> ${step} / ${goal}`;
       if (justDone >= 0) { bd.classList.remove("bump"); void bd.offsetWidth; bd.classList.add("bump"); }
     };
     // Fallback (no scene engine): the old flat avatar with a speech bubble.
@@ -1128,17 +1128,17 @@ GAME_DEFS.streak = {
       cur = ok ? cur + 1 : 0; best = Math.max(best, cur);
       const credit = q.credit ? ` <span class="tsCredit">📷 ${esc(q.credit)}</span>` : "";
       if (run) {
-        // Run mode: never ends on a wrong answer. Wrong = back one step (never below the start), right = win one back first.
-        const slip = !ok && step - debt > 0, back = ok && debt > 0;
-        const msg = ok ? (back ? "✅ Correct! Step won back" : "✅ Correct!") : `${timedOut ? "⏰ Time's up!" : "❌ Not quite."} ${slip ? "Back one step." : "No ground to lose yet."}`;
+        // Run mode: never ends on a wrong answer. Wrong = the teammate goes back one station (never below the start)
+        // and has to redo it; right = forward one, exactly as in a normal run.
+        const slip = !ok && step > 0;
+        const msg = ok ? "✅ Correct!" : `${timedOut ? "⏰ Time's up!" : "❌ Not quite."} ${slip ? "Back one step." : "No ground to lose yet."}`;
         $("#tsFact").innerHTML = `<div class="msg ${ok ? "good" : "bad"}">${msg}</div><div class="tsFactText">💡 ${esc(q.f)}${credit}</div>`;
         fit(true);
-        if (!ok || back) {
-          if (ok) { right++; debt--; Sound.good(); } else { if (slip) debt++; Sound.bad(); }
-          meter(ok ? step - debt - 1 : -1);
-          const line = ok ? rand(["Back on track!", "Phew! Won it back", "That's more like it!"]) : slip ? rand(["Oops! Back one", "Argh, so close!", "Slipped a step!"]) : rand(["Shake it off!", "Next one!"]);
-          if (sc) sc.say(line); else flat(ok ? "cheer" : "sad", line);
-          phase = "answered"; nextIn = 5; controls(); bar(); return;
+        if (!ok) {
+          Sound.bad();
+          if (slip) { step--; meter(-1, step); if (sc) sc.retreat(step); else flat("sad", "Oops! Back one"); }
+          else { const line = rand(["Shake it off!", "Next one!"]); if (sc) sc.say(line); else flat("sad", line); }
+          phase = "answered"; nextIn = slip && sc ? 6 : 5; controls(); bar(); return;
         }
       } else {
         $("#tsFact").innerHTML = `<div class="msg ${ok ? "good" : "bad"}">${ok ? "✅ Correct!" : timedOut ? "⏰ Time's up! That ends the run." : "❌ Not quite. That ends the run."}</div><div class="tsFactText">💡 ${esc(q.f)}${credit}</div>`;
@@ -1268,7 +1268,7 @@ GAME_DEFS.streak = {
         if (/^[1-4]$/.test(k) && phase === "ask") { answer(+k - 1); return true; } return false;
       },
       pickingNumbers: () => phase === "ask" && !q.open,
-      stats: () => ({ step: step - debt, goal, asked, right, best, person: p, run }),
+      stats: () => ({ step, goal, asked, right, best, person: p, run }),
       destroy() { phase = "done"; if (sc) { sc.destroy(); sc = null; } },
     };
     return this_;

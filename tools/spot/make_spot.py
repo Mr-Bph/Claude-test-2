@@ -49,9 +49,24 @@ def apply(img, e):
         m = np.zeros(img.shape[:2], np.uint8); m[y0:y1, x0:x1] = 255
         return cv2.inpaint(img, m, 9, cv2.INPAINT_TELEA)
     if e["type"] == "patch":
+        # Cover the box with nearby texture (shifted by dx, dy). The mask is a soft-edged ellipse just round the box,
+        # and the copy is Poisson-blended (seamlessClone) so its brightness and colour run on from the surroundings:
+        # no visible square. "plain": true skips the Poisson step; "rect": true masks the box itself (with "plain",
+        # for swapping in a neighbouring object whole); "grow" scales the ellipse (default 1.25).
         dx, dy = e["dx"], e["dy"]; src = np.roll(img, (-dy, -dx), axis=(0, 1))
-        m = feather(img.shape, (x0, y0, x1, y1), e.get("feather", 3))
-        return (src * m + img * (1 - m)).astype(np.uint8)
+        w, h = x1 - x0, y1 - y0; f = e.get("feather", max(3, min(w, h) * .08))
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        a, b = w / 2 * e.get("grow", 1.25) + f, h / 2 * e.get("grow", 1.25) + f
+        hard = np.zeros(img.shape[:2], np.uint8)
+        if e.get("rect"): hard[y0:y1, x0:x1] = 255     # a straight copy of a whole neighbouring object
+        else: cv2.ellipse(hard, (int(cx), int(cy)), (int(a), int(b)), 0, 0, 360, color=255, thickness=cv2.FILLED)
+        hard[:2], hard[-2:], hard[:, :2], hard[:, -2:] = 0, 0, 0, 0
+        if e.get("plain"): out = src
+        else:
+            ys, xs = np.nonzero(hard); c = ((xs.min() + xs.max() + 1) // 2, (ys.min() + ys.max() + 1) // 2)
+            out = cv2.seamlessClone(np.ascontiguousarray(src), img, hard.copy(), c, cv2.NORMAL_CLONE)   # it overwrites the mask
+        m = cv2.GaussianBlur(cv2.erode(hard, np.ones((3, 3), np.uint8), iterations=max(1, int(f / 2))).astype(np.float32) / 255, (0, 0), f / 2)[..., None]
+        return (out * m + img * (1 - m)).astype(np.uint8)
     raise ValueError(e["type"])
 
 def webp(arr):

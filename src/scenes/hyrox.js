@@ -239,6 +239,13 @@ SCENE_BUILDERS.michelle = function hyroxScene(host, person, goal, stations) {
       }
       return S.run(tl);
     },
+    retreat(s) {
+      stopRoutine();
+      const tl = settle(gsap.timeline()).add(S.oops(hero, "Penalty! Back a station"))
+        .add(() => S.untick(world.querySelectorAll(".hx-tick")[s]), "<")
+        .add(S.turned(hero, runTo(xs[s]))).add(() => { at = s; hero.pup.face("idle"); });
+      return S.run(tl);
+    },
     fail(timeout) {
       stopRoutine();
       const k = sel[at], x = xs[at];

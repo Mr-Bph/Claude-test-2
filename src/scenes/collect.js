@@ -175,14 +175,14 @@ SCENE_BUILDERS.stirling = function collectScene(host, person, goal, stations) {
   const toTower = (j) => {
     const k = sel[j], it = itemW[j], p = { t: 0 };
     let ox, oy;
-    return gsap.timeline().add(() => { ox = gsap.getProperty(it, "x"); oy = gsap.getProperty(it, "y"); })
+    return gsap.timeline().add(() => { ox = gsap.getProperty(it, "x"); oy = gsap.getProperty(it, "y"); it._home = { x: ox, y: oy }; })
       .add(T({ armL: CARRY }, .3, "back.out(1.6)"))
       .to(p, { t: 1, duration: .6, ease: "sine.inOut", onUpdate() {
         const e = towerAt();
         gsap.set(it, { x: ox + (e.x - ox) * p.t, y: oy + (e.y - oy) * p.t - 110 * 4 * p.t * (1 - p.t), rotation: 360 * p.t, scale: 1 - .35 * p.t });
       } }, "<")
       .add(() => {
-        it.remove();
+        gsap.set(it, { opacity: 0 });
         const g = el("g", {}, stackG), inner = el("g", {}, g); inner.innerHTML = ITEM[k].svg;
         stack.push({ g, h: ITEM[k].h * SS + 1 });
         gsap.fromTo(inner, { y: -10 }, { y: 0, duration: .3, ease: "bounce.out" });
@@ -251,6 +251,19 @@ SCENE_BUILDERS.stirling = function collectScene(host, person, goal, stations) {
           .add(toTower(j), "-=.1").add(() => tick(j), "<.3")
           .add(walkTo(xs[j + 1]), "+=.15").add(() => { at = j + 1; hero.pup.face("idle"); });
       }
+      return S.run(tl);
+    },
+    retreat(s) {
+      stopRoutine();
+      const it = itemW[s], tl = settle(gsap.timeline()).add(S.oops(hero, "Hmm, not so sure…"))
+        .add(() => S.untick(signs[s].querySelector(".sl-tick")), "<");
+      if (it && it._home && stack.length) tl.add(() => {
+        const top = towerAt(stack.length - 1), e = stack.pop(); e.g.remove(); tower.vel += 14;
+        gsap.set(it, { x: top.x, y: top.y, opacity: 1, rotation: 0, scale: .65 });
+        gsap.to(it, { x: it._home.x, y: it._home.y, scale: 1, rotation: -360, duration: .65, ease: "power2.inOut" });
+        if (!stack.length) gsap.to(st, { armL: 0, duration: .4 });
+      }, "<.3");
+      tl.add(S.turned(hero, walkTo(xs[s])), "+=.5").add(() => { at = s; hero.pup.face("idle"); });
       return S.run(tl);
     },
     fail(timeout) {

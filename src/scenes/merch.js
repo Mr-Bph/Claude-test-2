@@ -67,7 +67,7 @@ SCENE_BUILDERS.nino = function merchScene(host, person, goal, stations) {
   };
 
   // stands and aisle signs
-  const stand = {};
+  const stand = {}, home = {}, inCart = [];
   sel.forEach((k, j) => {
     const x = xs[j], g = el("g", {}, world), lab = `${stations[j].l}`, w = Math.max(84, lab.length * 8 + 30);
     g.insertAdjacentHTML("beforeend", `<path d="M${x - 40} -10 V${G - 226} M${x + 40} -10 V${G - 226}" stroke="#8aa2bf" stroke-width="2"/>
@@ -83,7 +83,7 @@ SCENE_BUILDERS.nino = function merchScene(host, person, goal, stations) {
       g.insertAdjacentHTML("beforeend", `<rect x="${sx + 6}" y="${G - 74}" width="52" height="16" rx="4" fill="#fff" stroke="#bcd3ea" stroke-width="2.5"/><rect x="${sx + 20}" y="${G - 58}" width="24" height="44" fill="#dceaf7" stroke="#bcd3ea" stroke-width="2.5"/><rect x="${sx + 4}" y="${G - 18}" width="56" height="8" rx="3" fill="#bcd3ea"/>
         <g class="mc-tag"><rect x="${sx + 44}" y="${G - 72}" width="26" height="14" rx="3" fill="${ORG}" transform="rotate(12 ${sx + 44} ${G - 72})"/></g>`);
       const it = el("g", { class: "mc-item" }, g); it.innerHTML = ITEM[k];
-      gsap.set(it, { x: sx + 32, y: G - 98 });
+      gsap.set(it, { x: sx + 32, y: G - 98 }); home[j] = { x: sx + 32, y: G - 98 };
       stand[j] = it;
     }
   });
@@ -148,7 +148,7 @@ SCENE_BUILDERS.nino = function merchScene(host, person, goal, stations) {
     if (miss) return tl.add(() => { S.puff(tx() + 70, G - 96, "#fff", 6, 24); gsap.to(cart, { wob: 4, duration: .08, yoyo: true, repeat: 3 }); })
       .to(it, { x: "+=120", y: G - 14, rotation: "+=260", duration: .6, ease: "bounce.out" }).to(it, { x: "+=60", rotation: "+=120", duration: .5, ease: "power2.out" });
     return tl.add(() => {   // lands: move it into the trolley so it rides along
-      it.remove(); const g = el("g", { transform: `translate(${s.x} ${s.y})` }, load), inner = el("g", {}, g); inner.innerHTML = ITEM[k]; loaded++;
+      gsap.set(it, { opacity: 0 }); const g = el("g", { transform: `translate(${s.x} ${s.y})` }, load), inner = el("g", {}, g); inner.innerHTML = ITEM[k]; loaded++; inCart.push({ j, g, n: loaded - 1 });
       gsap.fromTo(inner, { y: -14 }, { y: 0, duration: .3, ease: "bounce.out" }); gsap.to(cart, { wob: 3, duration: .08, yoyo: true, repeat: 1 });
       S.sparkle(tx(), ty - 10, 6);
     }).add(T({ armL: 0, lean: 0, look: 0 }, .3));
@@ -192,6 +192,26 @@ SCENE_BUILDERS.nino = function merchScene(host, person, goal, stations) {
         tl.add(grabToss(j, false)).add(() => { tick(j); hero.pup.face("happy"); S.say(hero, stations[j].l + " ✓"); })
           .add(pushTo(xs[j + 1]), "+=.3").add(T({ armL: 0, armR: 0, lean: 0 }, .3)).add(() => { at = j + 1; hero.pup.face("idle"); });
       }
+      return S.run(tl);
+    },
+    retreat(s) {
+      stopRoutine();
+      const it = stand[s], h = home[s], tl = settle(gsap.timeline()).add(S.oops(hero, "Put it back!"));
+      tl.add(() => S.untick(world.querySelectorAll(".mc-tick")[s]), "<");
+      if (it && h) tl.add(() => {
+        let fx, fy;
+        if (sel[s] === "cap") { const c = hero.svg.querySelector(".mc-cap"); if (c) c.remove(); fx = hero.pos.x; fy = G - 152; }
+        else {
+          const e = inCart.length && inCart[inCart.length - 1].j === s ? inCart.pop() : null;
+          if (e) { e.g.remove(); loaded--; }
+          const p = slot(loaded); fx = cart.x + p.x * CS; fy = G + p.y * CS;
+        }
+        it.setAttribute("opacity", 1);
+        gsap.set(it, { x: fx, y: fy, opacity: 1, rotation: 0, scale: .8 });
+        gsap.to(it, { x: h.x, y: h.y, scale: 1, duration: .6, ease: "power2.inOut" });
+        gsap.fromTo(it, { rotation: 0 }, { rotation: -360, duration: .6, ease: "power1.inOut" });
+      }, "<.3");
+      tl.add(pushTo(xs[s]), "+=.5").add(T({ armL: 0, armR: 0, lean: 0 }, .3)).add(() => { at = s; hero.pup.face("idle"); });
       return S.run(tl);
     },
     fail(timeout) {

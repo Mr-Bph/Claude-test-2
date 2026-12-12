@@ -398,9 +398,8 @@ html[data-theme="dark"] .zoomframe{background:#f3efff}
 .tsNode.done{background:#fff;color:#1d1640;border:.18rem solid #fff}
 .tsNode .tick{position:absolute;top:-.5rem;right:-.4rem;background:var(--good);color:#fff;border-radius:50%;width:1.5rem;height:1.5rem;font-size:1rem;display:flex;align-items:center;justify-content:center;border:.15rem solid #fff}
 .tsNode.pop{animation:pop .6s}
-.tsNode.slip{background:#ffb347;color:#1d1640;border:.18rem solid #fff}
-.tsNode .tick.back{background:#ff7a1a}
-.tsDebt{font-size:.75em;font-weight:800;opacity:.9;margin-left:.3rem}
+.tsNode.lost{animation:tsLost 1.4s ease-out}
+@keyframes tsLost{0%,30%{background:#ff7a1a;color:#fff;transform:scale(1.08)}100%{transform:none}}
 .tsQRow{display:flex;gap:1.2rem;align-items:center;justify-content:space-between}
 .tsQRow .tsQText{flex:1;min-width:0}
 .tsMedia{display:flex;justify-content:flex-end;align-items:center;flex:none;max-width:52%}

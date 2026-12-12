@@ -344,6 +344,14 @@ SCENE_BUILDERS.blake = function screensScene(host, person, goal, stations) {
       }
       return S.run(tl);
     },
+    retreat(s) {
+      stopRoutine();
+      total -= HOURS[sel[s]] || 0;
+      const tl = settle(gsap.timeline()).add(S.oops(hero, "Battery died!"))
+        .add(() => S.untick(signs[s].querySelector(".bl-tick")), "<")
+        .add(S.turned(hero, walkTo(xs[s]))).add(() => { at = s; hero.pup.face("idle"); });
+      return S.run(tl);
+    },
     fail(timeout) {
       stopRoutine();
       const k = sel[at], x = xs[at], p = scr[at], tl = settle(gsap.timeline());

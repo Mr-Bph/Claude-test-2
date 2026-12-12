@@ -163,7 +163,7 @@ SCENE_BUILDERS.karl = function ginScene(host, person, goal, stations) {
   const held = { on: false, tilt: 0, k: null, level: 1 }, liqH = { v: 1 };
   let heldG = null;
   const SLOTS = [[42, 300], [56, 300], [70, 300], [84, 300], [49, 292], [63, 292], [77, 292], [91, 292], [35, 292], [98, 300]];
-  let filled = 0;
+  let filled = 0; const crated = [];
 
   let follow = null, routine = null, drop = null, sweatT = null, at = 0;
   S.addTicker(() => {
@@ -203,7 +203,7 @@ SCENE_BUILDERS.karl = function ginScene(host, person, goal, stations) {
       .add(() => {
         m.remove();
         const into = n >= 4 && n < 8 ? crateBack : crateFront, b = el("g", { transform: `translate(${sx} ${sy - 6})` }, into), inner = el("g", {}, b);
-        inner.innerHTML = bottleSVG(k, .62);
+        inner.innerHTML = bottleSVG(k, .62); crated.push(b);
         gsap.fromTo(inner, { y: -16 }, { y: 0, duration: .35, ease: "bounce.out" });
         gsap.fromTo(st, { armL: -14 }, { armL: 0, duration: .5, ease: "elastic.out(1,.4)" });
       });
@@ -278,6 +278,19 @@ SCENE_BUILDERS.karl = function ginScene(host, person, goal, stations) {
           .add(collect(j), "-=.3").add(() => { tick(j); S.say(hero, stations[j].l + " ✓"); }, "<")
           .add(walkTo(xs[j + 1]), "-=.45").add(() => { at = j + 1; hero.pup.face("idle"); });
       }
+      return S.run(tl);
+    },
+    retreat(s) {
+      stopRoutine();
+      const tl = settle(gsap.timeline()).add(S.oops(hero, "Hmm… re-taste that one"))
+        .add(() => {
+          S.untick(signs[s].querySelector(".gn-tick"));
+          const b = crated.pop(); if (!b) return;
+          filled = Math.max(0, filled - 1);
+          gsap.to(b, { y: "-=40", opacity: 0, duration: .5, ease: "power2.out", onComplete: () => b.remove() });
+          gsap.fromTo(st, { armL: -14 }, { armL: 0, duration: .5, ease: "elastic.out(1,.4)" });
+        }, "<")
+        .add(S.turned(hero, walkTo(xs[s]))).add(() => { at = s; hero.pup.face("idle"); });
       return S.run(tl);
     },
     fail(timeout) {
