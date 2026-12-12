@@ -1,5 +1,5 @@
 {
- "_help": "Each puzzle: a photo in raw/, a 4:3 crop (cx = horizontal centre, 0-1) and a list of edits. Coordinates are pixels on the 1000x750 working image (see the grid sheet that make_spot.py saves). Edit types: hue (recolour pixels in a box whose hue is in [from_lo, from_hi] degrees to 'to' degrees), inpaint (paint over a box from its surroundings), patch (cover a box with a copy shifted by dx, dy). x, y, r place the answer circle; desc is what the host sees.",
+ "_help": "Each puzzle: a photo in raw/, a 4:3 crop (cx = horizontal centre, 0-1) a list of edits, and optional cleanup edits applied to both photos (e.g. to paint out a brand logo). Coordinates are pixels on the 1000x750 working image (see the grid sheet that make_spot.py saves). Edit types: hue (recolour pixels in a box whose hue is in [from_lo, from_hi] degrees to 'to' degrees), inpaint (paint over a box from its surroundings), patch (cover a box with a copy shifted by dx, dy). x, y, r place the answer circle; desc is what the host sees.",
  "puzzles": [
   {
    "id": "bathing-boxes-close",
@@ -170,6 +170,1110 @@
      "y": 132,
      "r": 36,
      "desc": "The sign on the pole is missing"
+    }
+   ]
+  },
+  {
+   "id": "beach-huts",
+   "name": "🏖️ Beach huts",
+   "raw": "beach-huts.jpg",
+   "cx": 0.5,
+   "credit": "Wapster · CC BY 2.0",
+   "src": "https://www.flickr.com/photos/wapster/3000564298",
+   "edits": [
+    {
+     "type": "hue",
+     "box": [
+      398,
+      300,
+      508,
+      562
+     ],
+     "from_lo": 190,
+     "from_hi": 235,
+     "to": 150,
+     "sat": 0.3,
+     "x": 455,
+     "y": 430,
+     "r": 75,
+     "desc": "The middle door is green, not blue"
+    },
+    {
+     "type": "patch",
+     "box": [
+      915,
+      338,
+      965,
+      362
+     ],
+     "dx": 0,
+     "dy": 40,
+     "x": 940,
+     "y": 350,
+     "r": 38,
+     "desc": "The hut number 2385 is gone"
+    },
+    {
+     "type": "patch",
+     "box": [
+      650,
+      372,
+      673,
+      586
+     ],
+     "dx": -34,
+     "dy": 0,
+     "x": 661,
+     "y": 480,
+     "r": 62,
+     "desc": "A white post on the right hut is missing"
+    },
+    {
+     "type": "patch",
+     "box": [
+      829,
+      479,
+      849,
+      501
+     ],
+     "dx": 0,
+     "dy": 26,
+     "x": 839,
+     "y": 490,
+     "r": 32,
+     "desc": "A door handle on the right door is gone"
+    },
+    {
+     "type": "hue",
+     "box": [
+      62,
+      128,
+      262,
+      296
+     ],
+     "from_lo": 330,
+     "from_hi": 30,
+     "to": 215,
+     "sat": 0.25,
+     "x": 175,
+     "y": 210,
+     "r": 85,
+     "desc": "The left roof is blue"
+    }
+   ]
+  },
+  {
+   "id": "veg-display",
+   "name": "🥦 Veggie display",
+   "raw": "veg-display.jpg",
+   "cx": 0.5,
+   "credit": "Richard Eriksson · CC BY 2.0",
+   "src": "https://www.flickr.com/photos/sillygwailo/286137245",
+   "edits": [
+    {
+     "type": "hue",
+     "box": [
+      470,
+      62,
+      600,
+      128
+     ],
+     "from_lo": 340,
+     "from_hi": 25,
+     "to": 48,
+     "sat": 0.35,
+     "x": 535,
+     "y": 95,
+     "r": 60,
+     "desc": "The tomatoes at the back are yellow"
+    },
+    {
+     "type": "patch",
+     "box": [
+      730,
+      238,
+      783,
+      279
+     ],
+     "dx": 0,
+     "dy": -46,
+     "x": 757,
+     "y": 258,
+     "r": 40,
+     "desc": "The price card on the cabbages is gone"
+    },
+    {
+     "type": "hue",
+     "box": [
+      110,
+      548,
+      292,
+      652
+     ],
+     "from_lo": 65,
+     "from_hi": 160,
+     "to": 2,
+     "sat": 0.3,
+     "x": 200,
+     "y": 600,
+     "r": 75,
+     "desc": "The green chillies are red"
+    },
+    {
+     "type": "inpaint",
+     "box": [
+      776,
+      36,
+      896,
+      108
+     ],
+     "x": 835,
+     "y": 72,
+     "r": 62,
+     "desc": "The paper towel roll is gone"
+    },
+    {
+     "type": "hue",
+     "box": [
+      478,
+      283,
+      566,
+      336
+     ],
+     "from_lo": 40,
+     "from_hi": 70,
+     "to": 27,
+     "sat": 0.45,
+     "x": 522,
+     "y": 310,
+     "r": 45,
+     "desc": "The yellow peppers are orange"
+    }
+   ]
+  },
+  {
+   "id": "old-shelves",
+   "name": "🥫 Old shop shelves",
+   "raw": "old-shelves.jpg",
+   "cx": 0.5,
+   "credit": "Heather · CC BY 2.0",
+   "src": "https://www.flickr.com/photos/clizbiz/6957344679",
+   "edits": [
+    {
+     "type": "hue",
+     "box": [
+      858,
+      110,
+      948,
+      250
+     ],
+     "from_lo": 38,
+     "from_hi": 185,
+     "to": 228,
+     "sat": 0.1,
+     "x": 900,
+     "y": 180,
+     "r": 70,
+     "desc": "The green bottle is blue"
+    },
+    {
+     "type": "hue",
+     "box": [
+      708,
+      471,
+      804,
+      562
+     ],
+     "from_lo": 335,
+     "from_hi": 30,
+     "to": 215,
+     "sat": 0.3,
+     "x": 756,
+     "y": 516,
+     "r": 55,
+     "desc": "The right Minard box has blue stripes"
+    },
+    {
+     "type": "hue",
+     "box": [
+      242,
+      606,
+      322,
+      680
+     ],
+     "from_lo": 335,
+     "from_hi": 30,
+     "to": 125,
+     "sat": 0.3,
+     "x": 282,
+     "y": 643,
+     "r": 45,
+     "desc": "The red tin lid is green"
+    },
+    {
+     "type": "hue",
+     "box": [
+      258,
+      160,
+      400,
+      220
+     ],
+     "from_lo": 0,
+     "from_hi": 45,
+     "to": 205,
+     "sat": 0.3,
+     "x": 329,
+     "y": 188,
+     "r": 75,
+     "desc": "The HONEY label is blue"
+    },
+    {
+     "type": "patch",
+     "box": [
+      502,
+      0,
+      562,
+      134
+     ],
+     "dx": 64,
+     "dy": 0,
+     "x": 532,
+     "y": 65,
+     "r": 65,
+     "desc": "The metal bracket on the top shelf is gone"
+    }
+   ]
+  },
+  {
+   "id": "pantry",
+   "name": "🫙 The pantry",
+   "raw": "pantry.jpg",
+   "cx": 0.5,
+   "credit": "Joanna Alderson · CC BY 2.0",
+   "src": "https://www.flickr.com/photos/134876953@N03/21140056136",
+   "edits": [
+    {
+     "type": "hue",
+     "box": [
+      518,
+      424,
+      752,
+      546
+     ],
+     "from_lo": 335,
+     "from_hi": 25,
+     "to": 215,
+     "sat": 0.3,
+     "x": 635,
+     "y": 485,
+     "r": 90,
+     "desc": "The red bags in the basket are blue"
+    },
+    {
+     "type": "hue",
+     "box": [
+      338,
+      443,
+      527,
+      566
+     ],
+     "from_lo": 55,
+     "from_hi": 150,
+     "to": 28,
+     "sat": 0.3,
+     "x": 432,
+     "y": 500,
+     "r": 75,
+     "desc": "The green bag is orange"
+    },
+    {
+     "type": "patch",
+     "box": [
+      751,
+      513,
+      776,
+      582
+     ],
+     "dx": 30,
+     "dy": 0,
+     "x": 763,
+     "y": 547,
+     "r": 42,
+     "desc": "The door hinge on the right is gone"
+    },
+    {
+     "type": "hue",
+     "box": [
+      90,
+      488,
+      300,
+      552
+     ],
+     "from_lo": 335,
+     "from_hi": 25,
+     "to": 135,
+     "sat": 0.3,
+     "x": 195,
+     "y": 520,
+     "r": 70,
+     "desc": "The red tin lid is green"
+    },
+    {
+     "type": "hue",
+     "box": [
+      0,
+      0,
+      86,
+      106
+     ],
+     "from_lo": 335,
+     "from_hi": 30,
+     "to": 110,
+     "sat": 0.3,
+     "x": 40,
+     "y": 52,
+     "r": 55,
+     "desc": "The salsa jar label is green"
+    }
+   ]
+  },
+  {
+   "id": "fruit-market",
+   "name": "🍅 Fruit market",
+   "raw": "fruit-market.jpg",
+   "cx": 0.5,
+   "credit": "Matthew Hutchinson · CC BY 2.0",
+   "src": "https://www.flickr.com/photos/hiddenloop/4744110990",
+   "edits": [
+    {
+     "type": "hue",
+     "box": [
+      248,
+      132,
+      405,
+      300
+     ],
+     "from_lo": 12,
+     "from_hi": 45,
+     "to": 78,
+     "sat": 0.4,
+     "x": 328,
+     "y": 215,
+     "r": 85,
+     "desc": "The oranges are limes (green)"
+    },
+    {
+     "type": "patch",
+     "box": [
+      411,
+      471,
+      489,
+      561
+     ],
+     "dx": -76,
+     "dy": 0,
+     "x": 450,
+     "y": 515,
+     "r": 50,
+     "desc": "The 7.30 price tag on the asparagus is gone"
+    },
+    {
+     "type": "hue",
+     "box": [
+      445,
+      205,
+      595,
+      305
+     ],
+     "from_lo": 60,
+     "from_hi": 135,
+     "to": 4,
+     "sat": 0.3,
+     "x": 520,
+     "y": 255,
+     "r": 72,
+     "desc": "The green peppers are red"
+    },
+    {
+     "type": "hue",
+     "box": [
+      165,
+      155,
+      250,
+      262
+     ],
+     "from_lo": 28,
+     "from_hi": 70,
+     "to": 210,
+     "sat": 0.35,
+     "x": 207,
+     "y": 208,
+     "r": 55,
+     "desc": "The yellow pineapple label is blue"
+    },
+    {
+     "type": "patch",
+     "box": [
+      471,
+      77,
+      504,
+      107
+     ],
+     "dx": 33,
+     "dy": 0,
+     "x": 487,
+     "y": 92,
+     "r": 30,
+     "desc": "One of the little hanging signs is gone"
+    }
+   ]
+  },
+  {
+   "id": "vintage-market",
+   "name": "🛍️ Vintage market",
+   "raw": "vintage-market.jpg",
+   "cx": 0.5,
+   "credit": "Bex Walton · CC BY 2.0",
+   "src": "https://www.flickr.com/photos/bexwalton/19995383694",
+   "edits": [
+    {
+     "type": "hue",
+     "box": [
+      82,
+      298,
+      143,
+      390
+     ],
+     "from_lo": 185,
+     "from_hi": 255,
+     "to": 0,
+     "sat": 0.3,
+     "x": 112,
+     "y": 343,
+     "r": 52,
+     "desc": "The blue backpack is red"
+    },
+    {
+     "type": "hue",
+     "box": [
+      720,
+      236,
+      842,
+      320
+     ],
+     "from_lo": 185,
+     "from_hi": 255,
+     "to": 135,
+     "sat": 0.3,
+     "x": 780,
+     "y": 280,
+     "r": 62,
+     "desc": "The big blue lamp shade is green"
+    },
+    {
+     "type": "hue",
+     "box": [
+      421,
+      647,
+      483,
+      703
+     ],
+     "from_lo": 85,
+     "from_hi": 175,
+     "to": 355,
+     "sat": 0.3,
+     "x": 452,
+     "y": 675,
+     "r": 42,
+     "desc": "The little green case is red"
+    },
+    {
+     "type": "patch",
+     "box": [
+      711,
+      537,
+      763,
+      593
+     ],
+     "dx": -56,
+     "dy": 0,
+     "x": 737,
+     "y": 565,
+     "r": 42,
+     "desc": "The white teapot is gone"
+    },
+    {
+     "type": "patch",
+     "box": [
+      232,
+      148,
+      282,
+      170
+     ],
+     "dx": 0,
+     "dy": -26,
+     "x": 257,
+     "y": 159,
+     "r": 36,
+     "desc": "The street light has lost its lamp"
+    }
+   ]
+  },
+  {
+   "id": "party-spread",
+   "name": "🎂 Party spread",
+   "raw": "party-spread.jpg",
+   "cx": 0.5,
+   "credit": "Rex Roof · CC BY 2.0",
+   "src": "https://www.flickr.com/photos/rexroof/3778280547",
+   "edits": [
+    {
+     "type": "hue",
+     "box": [
+      325,
+      285,
+      415,
+      350
+     ],
+     "from_lo": 250,
+     "from_hi": 330,
+     "to": 105,
+     "sat": 0.2,
+     "x": 370,
+     "y": 317,
+     "r": 50,
+     "desc": "The purple cauliflower is green"
+    },
+    {
+     "type": "hue",
+     "box": [
+      705,
+      80,
+      775,
+      126
+     ],
+     "from_lo": 335,
+     "from_hi": 30,
+     "to": 100,
+     "sat": 0.3,
+     "x": 740,
+     "y": 103,
+     "r": 42,
+     "desc": "The red dip in the prawn ring is green"
+    },
+    {
+     "type": "hue",
+     "box": [
+      660,
+      205,
+      732,
+      252
+     ],
+     "from_lo": 320,
+     "from_hi": 25,
+     "to": 235,
+     "sat": 0.2,
+     "x": 696,
+     "y": 228,
+     "r": 42,
+     "desc": "The cherries are blue"
+    },
+    {
+     "type": "hue",
+     "box": [
+      375,
+      372,
+      446,
+      444
+     ],
+     "from_lo": 38,
+     "from_hi": 70,
+     "to": 5,
+     "sat": 0.4,
+     "x": 410,
+     "y": 408,
+     "r": 45,
+     "desc": "The yellow capsicum strips are red"
+    },
+    {
+     "type": "patch",
+     "box": [
+      20,
+      140,
+      134,
+      194
+     ],
+     "dx": 100,
+     "dy": 0,
+     "x": 77,
+     "y": 167,
+     "r": 62,
+     "desc": "The coaster on the windowsill is gone"
+    }
+   ],
+   "cleanup": [
+    {
+     "type": "inpaint",
+     "box": [
+      672,
+      572,
+      836,
+      702
+     ]
+    }
+   ]
+  },
+  {
+   "id": "canal-boat",
+   "name": "🚤 Canal boat",
+   "raw": "canal-boat.jpg",
+   "cx": 0.5,
+   "credit": "Ruth Hartnup · CC BY 2.0",
+   "src": "https://www.flickr.com/photos/ruthanddave/4653378057",
+   "edits": [
+    {
+     "type": "patch",
+     "box": [
+      832,
+      386,
+      909,
+      451
+     ],
+     "dx": 76,
+     "dy": 0,
+     "x": 870,
+     "y": 418,
+     "r": 50,
+     "desc": "The dog on the path is gone"
+    },
+    {
+     "type": "hue",
+     "box": [
+      448,
+      420,
+      586,
+      596
+     ],
+     "from_lo": 335,
+     "from_hi": 25,
+     "to": 215,
+     "sat": 0.3,
+     "x": 515,
+     "y": 505,
+     "r": 85,
+     "desc": "The big red name panel is blue"
+    },
+    {
+     "type": "hue",
+     "box": [
+      95,
+      335,
+      216,
+      676
+     ],
+     "from_lo": 70,
+     "from_hi": 175,
+     "to": 0,
+     "sat": 0.2,
+     "x": 160,
+     "y": 500,
+     "r": 95,
+     "desc": "The green flag is red"
+    },
+    {
+     "type": "patch",
+     "box": [
+      659,
+      271,
+      693,
+      303
+     ],
+     "dx": 46,
+     "dy": 0,
+     "x": 676,
+     "y": 288,
+     "r": 32,
+     "desc": "The little blue flag on the roof is gone"
+    },
+    {
+     "type": "hue",
+     "box": [
+      355,
+      350,
+      406,
+      391
+     ],
+     "from_lo": 325,
+     "from_hi": 25,
+     "to": 52,
+     "sat": 0.3,
+     "x": 380,
+     "y": 372,
+     "r": 35,
+     "desc": "The red flowers at the front are yellow"
+    }
+   ]
+  },
+  {
+   "id": "kitchen",
+   "name": "🍳 The kitchen",
+   "raw": "kitchen.jpg",
+   "cx": 0.5,
+   "credit": "Dru Bloomfield · CC BY 2.0",
+   "src": "https://www.flickr.com/photos/athomeinscottsdale/5321714367",
+   "edits": [
+    {
+     "type": "patch",
+     "box": [
+      216,
+      38,
+      276,
+      74
+     ],
+     "dx": 72,
+     "dy": 0,
+     "x": 246,
+     "y": 56,
+     "r": 40,
+     "desc": "A ceiling light is gone"
+    },
+    {
+     "type": "patch",
+     "box": [
+      798,
+      482,
+      952,
+      548
+     ],
+     "dx": 0,
+     "dy": 84,
+     "feather": 5,
+     "x": 876,
+     "y": 515,
+     "r": 70,
+     "desc": "The fruit bowl on the bench is gone"
+    },
+    {
+     "type": "patch",
+     "box": [
+      397,
+      373,
+      425,
+      421
+     ],
+     "dx": 32,
+     "dy": 0,
+     "x": 411,
+     "y": 397,
+     "r": 35,
+     "desc": "The coffee maker is gone"
+    },
+    {
+     "type": "patch",
+     "box": [
+      316,
+      544,
+      510,
+      634
+     ],
+     "dx": 0,
+     "dy": 92,
+     "feather": 5,
+     "x": 412,
+     "y": 590,
+     "r": 80,
+     "desc": "The striped rug is gone"
+    },
+    {
+     "type": "patch",
+     "box": [
+      712,
+      137,
+      760,
+      168
+     ],
+     "dx": -62,
+     "dy": 0,
+     "x": 736,
+     "y": 152,
+     "r": 35,
+     "desc": "The ceiling vent above the fridge is gone"
+    }
+   ]
+  },
+  {
+   "id": "donuts",
+   "name": "🍩 A box of donuts",
+   "raw": "donuts.jpg",
+   "cx": 0.5,
+   "credit": "Tony Alter · CC BY 2.0",
+   "src": "https://www.flickr.com/photos/78428166@N00/6978346402",
+   "edits": [
+    {
+     "type": "hue",
+     "box": [
+      85,
+      48,
+      298,
+      232
+     ],
+     "from_lo": 180,
+     "from_hi": 245,
+     "to": 145,
+     "sat": 0.3,
+     "x": 190,
+     "y": 135,
+     "r": 95,
+     "desc": "The top-left blue donut is green"
+    },
+    {
+     "type": "inpaint",
+     "box": [
+      738,
+      66,
+      840,
+      164
+     ],
+     "x": 788,
+     "y": 115,
+     "r": 55,
+     "desc": "The cream on the top-right donut is gone"
+    },
+    {
+     "type": "hue",
+     "box": [
+      555,
+      435,
+      737,
+      517
+     ],
+     "from_lo": 10,
+     "from_hi": 45,
+     "to": 215,
+     "sat": 0.4,
+     "x": 645,
+     "y": 478,
+     "r": 65,
+     "desc": "The orange sprinkles on the bottom pink-iced donut are blue"
+    },
+    {
+     "type": "patch",
+     "box": [
+      596,
+      303,
+      654,
+      359
+     ],
+     "dx": 62,
+     "dy": 0,
+     "feather": 4,
+     "x": 625,
+     "y": 331,
+     "r": 40,
+     "desc": "The cookie in the middle donut's mouth is gone"
+    },
+    {
+     "type": "patch",
+     "box": [
+      92,
+      543,
+      184,
+      630
+     ],
+     "dx": 243,
+     "dy": -12,
+     "feather": 6,
+     "x": 138,
+     "y": 587,
+     "r": 55,
+     "desc": "The bottom-left chocolate donut has a cream blob"
+    }
+   ]
+  },
+  {
+   "id": "library",
+   "name": "📚 The library",
+   "raw": "library.jpg",
+   "cx": 0.5,
+   "credit": "Shay Moradi · CC BY 2.0",
+   "src": "https://www.flickr.com/photos/organised/8831035",
+   "edits": [
+    {
+     "type": "hue",
+     "box": [
+      425,
+      285,
+      757,
+      418
+     ],
+     "from_lo": 38,
+     "from_hi": 72,
+     "to": 205,
+     "sat": 0.3,
+     "x": 590,
+     "y": 352,
+     "r": 120,
+     "desc": "The yellow books are blue"
+    },
+    {
+     "type": "patch",
+     "box": [
+      150,
+      321,
+      264,
+      349
+     ],
+     "dx": 0,
+     "dy": 28,
+     "x": 207,
+     "y": 335,
+     "r": 60,
+     "desc": "The middle SERENDIPITY sign is gone"
+    },
+    {
+     "type": "hue",
+     "box": [
+      70,
+      88,
+      151,
+      148
+     ],
+     "from_lo": 335,
+     "from_hi": 30,
+     "to": 215,
+     "sat": 0.3,
+     "x": 110,
+     "y": 118,
+     "r": 50,
+     "desc": "The red notice on the tall shelf is blue"
+    },
+    {
+     "type": "hue",
+     "box": [
+      266,
+      253,
+      346,
+      322
+     ],
+     "from_lo": 38,
+     "from_hi": 72,
+     "to": 125,
+     "sat": 0.3,
+     "x": 306,
+     "y": 288,
+     "r": 45,
+     "desc": "The yellow table at the back is green"
+    },
+    {
+     "type": "hue",
+     "box": [
+      365,
+      134,
+      405,
+      190
+     ],
+     "from_lo": 60,
+     "from_hi": 160,
+     "to": 0,
+     "sat": 0.25,
+     "x": 385,
+     "y": 162,
+     "r": 32,
+     "desc": "The green book on display at the back is red"
+    }
+   ]
+  },
+  {
+   "id": "gingerbread",
+   "name": "🎄 Gingerbread houses",
+   "raw": "gingerbread.jpg",
+   "cx": 0.5,
+   "credit": "Shane McGraw · CC BY 2.0",
+   "src": "https://www.flickr.com/photos/darkseid/3125761918",
+   "edits": [
+    {
+     "type": "hue",
+     "box": [
+      62,
+      378,
+      348,
+      500
+     ],
+     "from_lo": 320,
+     "from_hi": 25,
+     "to": 190,
+     "sat": 0.12,
+     "x": 205,
+     "y": 430,
+     "r": 100,
+     "desc": "The front house has a blue roof"
+    },
+    {
+     "type": "hue",
+     "box": [
+      366,
+      428,
+      397,
+      563
+     ],
+     "x": 381,
+     "y": 495,
+     "r": 62,
+     "desc": "The candy cane by the front house is green and white",
+     "from_lo": 320,
+     "from_hi": 30,
+     "to": 125,
+     "sat": 0.25
+    },
+    {
+     "type": "patch",
+     "box": [
+      259,
+      322,
+      296,
+      362
+     ],
+     "dx": -33,
+     "dy": 0,
+     "feather": 3,
+     "x": 277,
+     "y": 341,
+     "r": 28,
+     "desc": "The green gumdrop on the front roof is red"
+    },
+    {
+     "type": "hue",
+     "box": [
+      484,
+      496,
+      551,
+      543
+     ],
+     "x": 517,
+     "y": 520,
+     "r": 42,
+     "desc": "The big red gumdrop in front of the middle house is yellow",
+     "from_lo": 320,
+     "from_hi": 30,
+     "to": 48,
+     "sat": 0.25
+    },
+    {
+     "type": "hue",
+     "box": [
+      851,
+      227,
+      899,
+      266
+     ],
+     "from_lo": 320,
+     "from_hi": 30,
+     "to": 125,
+     "sat": 0.25,
+     "x": 875,
+     "y": 246,
+     "r": 32,
+     "desc": "The peppermint on the tower is green"
     }
    ]
   }

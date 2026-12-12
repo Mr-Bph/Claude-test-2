@@ -67,7 +67,9 @@ def grid(arr):
 cfg = json.load(open(os.path.join(HERE, "puzzles.json")))
 meta, images = [], {}
 for p in cfg["puzzles"]:
-    a = load(p); b = a.copy()
+    a = load(p)
+    for e in p.get("cleanup", []): a = apply(a, e)   # applied to both photos (e.g. painting out a brand logo); not a difference
+    b = a.copy()
     for e in p["edits"]: b = apply(b, e)
     grid(a).save(os.path.join(OUT, p["id"] + "_grid.png"))
     chk = Image.new("RGB", (W * 2 + 20, H), "white"); chk.paste(Image.fromarray(a), (0, 0)); chk.paste(Image.fromarray(b), (W + 20, 0))
