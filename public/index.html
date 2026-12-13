@@ -6534,7 +6534,7 @@ const runQuestion = (kind) => {
   if (kind === "zoom") {
     const pool = zoomPhotoPool(); if (pool.length < 4) return null;
     const x = App.deck("run-zoom", pool, y => y.a).next();
-    return { c: "🔍 Zoom in", q: "What's this close-up?", img: zoomImg(x.photo), focus: rand(x.focus), a: [x.a, ...runOthers(pool, x.a, y => y.a)], f: `It's ${/^[aeiou]/i.test(x.a) ? "an" : "a"} ${x.a.toLowerCase()}!`, credit: x.credit };
+    return { c: "🔍 Zoom in", q: "What's this close-up?", open: true, img: zoomImg(x.photo), focus: rand(x.focus), a: [x.a, ...runOthers(pool, x.a, y => y.a)], f: `It's ${/^[aeiou]/i.test(x.a) ? "an" : "a"} ${x.a.toLowerCase()}!`, credit: x.credit };
   }
   const pool = S.xmas ? TRIVIA.concat(XMAS_TRIVIA) : TRIVIA;
   return App.deck("trivia", pool, x => x.q).next();
@@ -6562,7 +6562,7 @@ GAME_DEFS.streak = {
   desc: "Answer trivia as a team to help a teammate reach their goal.",
   rules: ["Answer trivia together. Every correct answer moves your teammate one step closer to their goal.",
           "Streak: the first wrong answer ends it. Run: a wrong answer sets you back one step."],
-  keys: [["1–4", "Answer"], ["Space", "Next / show answer"], ["Y / N", "Mark emoji & eyes answers (Run)"], ["H", "50:50"]],
+  keys: [["1–4", "Answer"], ["Space", "Next / show answer"], ["Y / N", "Mark emoji, eyes & close-up answers (Run)"], ["H", "50:50"]],
   intro(s) {
     const p = s.streakCfg.person, goal = s.streakCfg.goal, t = s.cfg.total, run = s.streakCfg.mode === "run";
     const within = t % 60 === 0 ? `${t / 60} minutes` : `the ${fmtTime(t)} left`;
