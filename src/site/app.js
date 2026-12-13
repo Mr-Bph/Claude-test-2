@@ -1219,6 +1219,7 @@ GAME_DEFS.streak = {
             <div class="tsWorld" id="tsWorld"></div><div class="tsBadge" id="tsBadge"></div>
             <div id="tsTrackWrap" class="tsTrackMini"></div></div></div>`;
         const world = $("#tsWorld");
+        SceneKit.pace = run ? 1.5 : 1;   // Run mode moves quicker, so the scene keeps up with the questions
         try { sc = Scenes.create(world, p, goal, streakStations(p, goal)); } catch (e) { console.error(e); sc = null; }
         if (sc) sc.intro();
         else { world.innerHTML = `<div class="tsHead"><div class="tsMii" id="tsMii"></div><div class="tsBubble" id="tsBubble"></div></div>`; flat("idle", rand(["Let's go team!", "You've got this!", "No pressure… 😅", "Help me out here!"])); }
@@ -1573,14 +1574,15 @@ const App = {
         <div class="lbl">Display & sound</div><div class="row">
           <button class="chip ${S.dark ? "on" : ""}" data-t="dark">🌙 Dark mode</button>
           <button class="chip ${S.mute ? "on" : ""}" data-t="mute">🔇 Mute</button>
-          <button class="chip ${S.legendPin ? "on" : ""}" data-t="legendPin">⌨️ Always show keys</button></div>
+          <button class="chip ${S.legendPin ? "on" : ""}" data-t="legendPin">⌨️ Always show keys</button>
+          <button class="chip ${S.calmMotion ? "on" : ""}" data-t="calmMotion" title="Team Streak characters jump straight to each result instead of animating">🐢 Calm animations</button></div>
         <div class="lbl">No-repeat history</div>
         <div class="note" style="margin:.2rem 0 .4rem">Seen in this browser so far: ${this.historyStats()}</div>
         <div class="row"><button class="btn bad small" data-r="hist">🗑️ Reset history</button><span class="note" id="histnote">The app avoids items you've seen in recent sessions${this.storageOK() ? "." : " (browser storage is unavailable, so history only lasts this session)."}</span></div>
         <div class="foot"><span class="note">Content counts: ${SPOT_SCENES.length} spot-the-difference scenes (new every time) · ${TOP_FIVE.length} Top Five lists · ${GUESS_YEAR.length} Guess the Year sets · ${ZOOM_PHOTOS.length} zoom photos + ${ZOOM_ITEMS.length} emoji · ${EMOJI_PUZZLES.length} emoji puzzles · ${HIGHER_LOWER_DECKS.reduce((a, d) => a + d.items.length, 0)} higher/lower items · ${ODD_ONE_OUT.length} odd-one-outs · ${DRAWINGS.length} drawings · ${CELEBRITIES.length} famous faces</span><button class="btn primary" data-x="close">Done</button></div>`;
       const m = w.querySelector(".modal");
       $$("[data-k]", m).forEach(b => b.onclick = () => { const v = b.dataset.v; S[b.dataset.k] = isNaN(+v) ? v : +v; saveSettings(); draw(); });
-      $$("[data-t]", m).forEach(b => b.onclick = () => { const k = b.dataset.t; S[k] = k === "snow" ? S.snow === false : !S[k]; saveSettings();
+      $$("[data-t]", m).forEach(b => b.onclick = () => { const k = b.dataset.t; S[k] = k === "snow" ? S.snow === false : !S[k]; saveSettings(); REDUCED_MOTION = !!S.calmMotion;
         this.applyTheme(); if (k === "xmas" && S.xmas) Sound.jingle(); this.renderUtil(); this.renderLegend(true); draw(); });
       $$("[data-xm]", m).forEach(b => b.onclick = () => { S.xmasMix = b.dataset.xm === "1"; saveSettings(); draw(); });
       $("[data-r=credits]", m).onclick = () => this.credits();

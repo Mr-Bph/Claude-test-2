@@ -5,9 +5,11 @@
        idle life (breathing, head bob, random tilts, blinks, hair follow-through)
        + the current pose (state values that GSAP tweens: arms, legs, lean, jump…)
    - Actions return GSAP timelines so scenes can sequence and overlap them.
-   - prefers-reduced-motion: no idle loops; scenes jump timelines to their end.
+   - Calm animations (a Settings toggle, off by default): no idle loops; scenes jump timelines to their end.
+     Deliberately NOT tied to the OS prefers-reduced-motion flag: managed work laptops often have it on, and the
+     scenes are the point of Team Streak on a shared screen. The host chooses in Settings instead.
    ===================================================================== */
-const REDUCED_MOTION = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } })();
+let REDUCED_MOTION = (() => { try { return !!JSON.parse(localStorage.getItem("tcg.settings") || "{}").calmMotion; } catch (e) { return false; } })();
 
 function Puppet(svg, P) {
   const q = s => svg.querySelector(s);
@@ -30,7 +32,7 @@ function Puppet(svg, P) {
     const tilt = st.tilt * idle + st.headTilt;
     st.hairVel += ((tilt - st.hairRot) * 90 - st.hairVel * 9) * dt; st.hairRot += st.hairVel * dt;
     // walk cycle
-    if (st.walk > .001) st.walkPh += dt * 2 * Math.PI * st.hz;
+    if (st.walk > .001) st.walkPh += dt * 2 * Math.PI * st.hz * (typeof SceneKit !== "undefined" ? SceneKit.pace : 1);  // legs keep up with sped-up scenes
     const w = Math.sin(st.walkPh) * st.walk, wb = Math.abs(Math.cos(st.walkPh)) * st.walk;
     const breath = Math.sin(st.t * 2 * Math.PI / per) * idle, bob = Math.sin(st.t * 2 * Math.PI / per - .6) * idle;
     T(parts.root, `translate(0 ${(st.jumpY - wb * 7).toFixed(2)}) rotate(${(st.lean + w * 2).toFixed(2)} 120 320) translate(120 320) scale(${st.sx.toFixed(3)} ${st.sy.toFixed(3)}) translate(-120 -320)`);

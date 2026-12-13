@@ -2844,9 +2844,11 @@ return { makeRig, setExpression, figure, HELD, EXPRESSIONS, mix, light, dark };
        idle life (breathing, head bob, random tilts, blinks, hair follow-through)
        + the current pose (state values that GSAP tweens: arms, legs, lean, jump…)
    - Actions return GSAP timelines so scenes can sequence and overlap them.
-   - prefers-reduced-motion: no idle loops; scenes jump timelines to their end.
+   - Calm animations (a Settings toggle, off by default): no idle loops; scenes jump timelines to their end.
+     Deliberately NOT tied to the OS prefers-reduced-motion flag: managed work laptops often have it on, and the
+     scenes are the point of Team Streak on a shared screen. The host chooses in Settings instead.
    ===================================================================== */
-const REDUCED_MOTION = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } })();
+let REDUCED_MOTION = (() => { try { return !!JSON.parse(localStorage.getItem("tcg.settings") || "{}").calmMotion; } catch (e) { return false; } })();
 
 function Puppet(svg, P) {
   const q = s => svg.querySelector(s);
@@ -2869,7 +2871,7 @@ function Puppet(svg, P) {
     const tilt = st.tilt * idle + st.headTilt;
     st.hairVel += ((tilt - st.hairRot) * 90 - st.hairVel * 9) * dt; st.hairRot += st.hairVel * dt;
     // walk cycle
-    if (st.walk > .001) st.walkPh += dt * 2 * Math.PI * st.hz;
+    if (st.walk > .001) st.walkPh += dt * 2 * Math.PI * st.hz * (typeof SceneKit !== "undefined" ? SceneKit.pace : 1);  // legs keep up with sped-up scenes
     const w = Math.sin(st.walkPh) * st.walk, wb = Math.abs(Math.cos(st.walkPh)) * st.walk;
     const breath = Math.sin(st.t * 2 * Math.PI / per) * idle, bob = Math.sin(st.t * 2 * Math.PI / per - .6) * idle;
     T(parts.root, `translate(0 ${(st.jumpY - wb * 7).toFixed(2)}) rotate(${(st.lean + w * 2).toFixed(2)} 120 320) translate(120 320) scale(${st.sx.toFixed(3)} ${st.sy.toFixed(3)}) translate(-120 -320)`);
@@ -2996,6 +2998,7 @@ const SVGNS = "http://www.w3.org/2000/svg";
 
 const SceneKit = {
   W: 640, H: 400, GROUND: 336, K: .5,       // view size, ground line, character scale
+  pace: 1,                                  // playback speed of scene actions (Run mode plays them faster)
   el(tag, attrs = {}, parent) { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; },
   html(parent, markup) { parent.insertAdjacentHTML("beforeend", markup); return parent.lastElementChild; },
 
@@ -3075,7 +3078,7 @@ const SceneKit = {
       // One action at a time: a new action fast-forwards the one still playing.
       run(tl) {
         if (busy && busy.progress() < 1) busy.progress(1);
-        busy = tl;
+        busy = tl; tl.timeScale(SceneKit.pace);
         S.idle = new Promise(res => { tl.eventCallback("onComplete", res); if (REDUCED_MOTION) tl.progress(1); if (tl.progress() === 1) res(); });
         return S.idle;
       },
@@ -6719,6 +6722,7 @@ GAME_DEFS.streak = {
             <div class="tsWorld" id="tsWorld"></div><div class="tsBadge" id="tsBadge"></div>
             <div id="tsTrackWrap" class="tsTrackMini"></div></div></div>`;
         const world = $("#tsWorld");
+        SceneKit.pace = run ? 1.5 : 1;   // Run mode moves quicker, so the scene keeps up with the questions
         try { sc = Scenes.create(world, p, goal, streakStations(p, goal)); } catch (e) { console.error(e); sc = null; }
         if (sc) sc.intro();
         else { world.innerHTML = `<div class="tsHead"><div class="tsMii" id="tsMii"></div><div class="tsBubble" id="tsBubble"></div></div>`; flat("idle", rand(["Let's go team!", "You've got this!", "No pressure… 😅", "Help me out here!"])); }
@@ -7073,14 +7077,15 @@ const App = {
         <div class="lbl">Display & sound</div><div class="row">
           <button class="chip ${S.dark ? "on" : ""}" data-t="dark">🌙 Dark mode</button>
           <button class="chip ${S.mute ? "on" : ""}" data-t="mute">🔇 Mute</button>
-          <button class="chip ${S.legendPin ? "on" : ""}" data-t="legendPin">⌨️ Always show keys</button></div>
+          <button class="chip ${S.legendPin ? "on" : ""}" data-t="legendPin">⌨️ Always show keys</button>
+          <button class="chip ${S.calmMotion ? "on" : ""}" data-t="calmMotion" title="Team Streak characters jump straight to each result instead of animating">🐢 Calm animations</button></div>
         <div class="lbl">No-repeat history</div>
         <div class="note" style="margin:.2rem 0 .4rem">Seen in this browser so far: ${this.historyStats()}</div>
         <div class="row"><button class="btn bad small" data-r="hist">🗑️ Reset history</button><span class="note" id="histnote">The app avoids items you've seen in recent sessions${this.storageOK() ? "." : " (browser storage is unavailable, so history only lasts this session)."}</span></div>
         <div class="foot"><span class="note">Content counts: ${SPOT_SCENES.length} spot-the-difference scenes (new every time) · ${TOP_FIVE.length} Top Five lists · ${GUESS_YEAR.length} Guess the Year sets · ${ZOOM_PHOTOS.length} zoom photos + ${ZOOM_ITEMS.length} emoji · ${EMOJI_PUZZLES.length} emoji puzzles · ${HIGHER_LOWER_DECKS.reduce((a, d) => a + d.items.length, 0)} higher/lower items · ${ODD_ONE_OUT.length} odd-one-outs · ${DRAWINGS.length} drawings · ${CELEBRITIES.length} famous faces</span><button class="btn primary" data-x="close">Done</button></div>`;
       const m = w.querySelector(".modal");
       $$("[data-k]", m).forEach(b => b.onclick = () => { const v = b.dataset.v; S[b.dataset.k] = isNaN(+v) ? v : +v; saveSettings(); draw(); });
-      $$("[data-t]", m).forEach(b => b.onclick = () => { const k = b.dataset.t; S[k] = k === "snow" ? S.snow === false : !S[k]; saveSettings();
+      $$("[data-t]", m).forEach(b => b.onclick = () => { const k = b.dataset.t; S[k] = k === "snow" ? S.snow === false : !S[k]; saveSettings(); REDUCED_MOTION = !!S.calmMotion;
         this.applyTheme(); if (k === "xmas" && S.xmas) Sound.jingle(); this.renderUtil(); this.renderLegend(true); draw(); });
       $$("[data-xm]", m).forEach(b => b.onclick = () => { S.xmasMix = b.dataset.xm === "1"; saveSettings(); draw(); });
       $("[data-r=credits]", m).onclick = () => this.credits();

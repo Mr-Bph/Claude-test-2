@@ -23,6 +23,7 @@ const SVGNS = "http://www.w3.org/2000/svg";
 
 const SceneKit = {
   W: 640, H: 400, GROUND: 336, K: .5,       // view size, ground line, character scale
+  pace: 1,                                  // playback speed of scene actions (Run mode plays them faster)
   el(tag, attrs = {}, parent) { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; },
   html(parent, markup) { parent.insertAdjacentHTML("beforeend", markup); return parent.lastElementChild; },
 
@@ -102,7 +103,7 @@ const SceneKit = {
       // One action at a time: a new action fast-forwards the one still playing.
       run(tl) {
         if (busy && busy.progress() < 1) busy.progress(1);
-        busy = tl;
+        busy = tl; tl.timeScale(SceneKit.pace);
         S.idle = new Promise(res => { tl.eventCallback("onComplete", res); if (REDUCED_MOTION) tl.progress(1); if (tl.progress() === 1) res(); });
         return S.idle;
       },
