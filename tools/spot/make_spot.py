@@ -41,7 +41,12 @@ def apply(img, e):
         sel = ((hdeg >= lo) & (hdeg <= hi)) if lo <= hi else ((hdeg >= lo) | (hdeg <= hi))
         sel &= sat >= e.get("sat", .2)
         box = np.zeros(sel.shape, bool); box[y0:y1, x0:x1] = True; sel &= box
+        if "seed" in e:   # only the matching region joined to this point (e.g. a whole roof, not its neighbour)
+            n, lab = cv2.connectedComponents(cv2.morphologyEx(sel.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)))
+            sx, sy = e["seed"]; sel &= lab == lab[sy, sx]
         out = hsv.copy(); out[..., 0][sel] = e["to"] * 256 / 360
+        if "satx" in e: out[..., 1][sel] = np.clip(out[..., 1][sel] * e["satx"], 0, 255)   # tone down (a bright green reads as neon)
+        if "valx" in e: out[..., 2][sel] = np.clip(out[..., 2][sel] * e["valx"], 0, 255)
         new = cv2.cvtColor(out.astype(np.uint8), cv2.COLOR_HSV2RGB_FULL)
         m = cv2.GaussianBlur(sel.astype(np.float32), (0, 0), 1.2)[..., None]
         return (new * m + img * (1 - m)).astype(np.uint8)

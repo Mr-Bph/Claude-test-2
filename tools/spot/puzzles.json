@@ -191,12 +191,14 @@
      ],
      "from_lo": 190,
      "from_hi": 235,
-     "to": 150,
+     "to": 145,
      "sat": 0.3,
      "x": 455,
      "y": 430,
      "r": 75,
-     "desc": "The middle door is green, not blue"
+     "desc": "The middle door is green, not blue",
+     "satx": 0.65,
+     "valx": 0.8
     },
     {
      "type": "patch",
@@ -246,19 +248,23 @@
     {
      "type": "hue",
      "box": [
-      62,
-      128,
-      262,
-      296
+      40,
+      110,
+      340,
+      330
      ],
      "from_lo": 330,
      "from_hi": 30,
      "to": 215,
      "sat": 0.25,
-     "x": 175,
-     "y": 210,
-     "r": 85,
-     "desc": "The left roof is blue"
+     "x": 190,
+     "y": 225,
+     "r": 100,
+     "desc": "The left roof is blue",
+     "seed": [
+      180,
+      220
+     ]
     }
    ]
   },
@@ -408,7 +414,9 @@
      "x": 282,
      "y": 643,
      "r": 45,
-     "desc": "The red tin lid is green"
+     "desc": "The red tin lid is green",
+     "satx": 0.65,
+     "valx": 0.85
     },
     {
      "type": "hue",
@@ -548,19 +556,25 @@
     {
      "type": "hue",
      "box": [
-      248,
-      132,
-      405,
-      300
+      245,
+      128,
+      448,
+      328
      ],
      "from_lo": 12,
      "from_hi": 45,
-     "to": 78,
-     "sat": 0.4,
-     "x": 328,
-     "y": 215,
-     "r": 85,
-     "desc": "The oranges are limes (green)"
+     "to": 50,
+     "sat": 0.5,
+     "x": 340,
+     "y": 225,
+     "r": 95,
+     "desc": "The oranges are lemons (yellow)",
+     "seed": [
+      320,
+      190
+     ],
+     "satx": 0.9,
+     "valx": 1.0
     },
     {
      "type": "patch",
@@ -1024,7 +1038,8 @@
      "x": 190,
      "y": 135,
      "r": 95,
-     "desc": "The top-left blue donut is green"
+     "desc": "The top-left blue donut is green",
+     "satx": 0.8
     },
     {
      "type": "inpaint",
@@ -1155,12 +1170,14 @@
      ],
      "from_lo": 38,
      "from_hi": 72,
-     "to": 125,
+     "to": 120,
      "sat": 0.3,
      "x": 306,
      "y": 288,
      "r": 45,
-     "desc": "The yellow table at the back is green"
+     "desc": "The yellow table at the back is green",
+     "satx": 0.6,
+     "valx": 0.85
     },
     {
      "type": "hue",
